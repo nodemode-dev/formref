@@ -314,7 +314,7 @@ class Agents:
         self.cli_turns += 1
         self.cli_active.append(turn_id)
         try:
-            process = await asyncio.create_subprocess_exec(*agent_lookup.start_argv(runners.argv(runner, binary, prompt, token, API_URL, config["model"], mcp_file)),
+            process = await asyncio.create_subprocess_exec(*agent_lookup.start_argv(runners.argv(runner, binary, prompt, token, API_URL, config["model"], mcp_file), env),
                                                            cwd=str(ROOT), env=env, stdin=asyncio.subprocess.DEVNULL,
                                                            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, limit=8 * 1024 * 1024)
             self.processes[turn_id] = process

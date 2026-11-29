@@ -359,13 +359,49 @@ def _quote(word: str, fish: bool) -> str:
     return "'" + word.replace("'", "'\"'\"'") + "'"
 
 
+SHIM_TARGET = re.compile(r'"%~?dp0%?\\([^"%]+\.(?:js|cjs|mjs))"\s+%\*', re.IGNORECASE)
+CMD_ALWAYS = re.compile(r'[\x00-\x1f\x7f%"!]')
+CMD_UNQUOTED = re.compile(r"[&|<>^(),;=]")
+
+
+def _shim_target(shim: str, env: dict) -> list[str] | None:
+    try:
+        text = Path(shim).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    match = SHIM_TARGET.search(text)
+    if not match:
+        return None
+    folder = Path(shim).parent
+    script = folder.joinpath(*match.group(1).replace("/", "\\").split("\\"))
+    if not script.is_file():
+        return None
+    beside = folder / "node.exe"
+    node = str(beside) if beside.is_file() else shutil.which("node", path=env.get("PATH"))
+    return [node, str(script)] if node else None
+
+
+def _cmd_safe(words: list[str]) -> None:
+    for word in words:
+        if CMD_ALWAYS.search(word) or (CMD_UNQUOTED.search(word) and not (" " in word or "\t" in word)):
+            raise ValueError("This text cannot be passed to a .cmd or .bat program on Windows: it holds a line break, a quote, "
+                             "% or ! or a command character. Point FormRef at the program's .exe or node script instead.")
+
+
 def start_argv(cmd: list, env: dict | None = None, platform: str | None = None) -> list[str]:
     """How a program is started, the same for a tab, Chat and a check: through the person's login shell on macOS and Linux
-    (exec, so the process is the program), directly on Windows with the command interpreter in front of a .cmd or .bat."""
+    (exec, so the process is the program), directly on Windows. A .cmd or .bat that only starts a node script is replaced
+    by node and that script; any other runs under the command interpreter, given only words it reads as plain text."""
     words = [str(c) for c in cmd]
     env = os.environ if env is None else env
     if windows(platform):
-        return [env.get("COMSPEC") or "cmd.exe", "/c", *words] if words[0].lower().endswith((".cmd", ".bat")) else words
+        if not words[0].lower().endswith((".cmd", ".bat")):
+            return words
+        target = _shim_target(words[0], env)
+        if target:
+            return [*target, *words[1:]]
+        _cmd_safe(words)
+        return [env.get("COMSPEC") or "cmd.exe", "/c", *words]
     shell = login_shell(env, platform)
     fish = Path(shell).name == "fish"
     return [shell, "-l", "-c", "exec " + " ".join(_quote(w, fish) for w in words)]
