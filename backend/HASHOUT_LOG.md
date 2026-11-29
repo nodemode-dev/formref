@@ -8,6 +8,7 @@
 
 ## Contents
 
+- [Unreleased · Google sign-in return, Windows shims, one service per data folder, panel turn tools, model import size](#unreleased--google-sign-in-return-windows-shims-one-service-per-data-folder-panel-turn-tools-model-import-size)
 - [Unreleased · The window key, and the agent access fixes](#unreleased--the-window-key-and-the-agent-access-fixes)
 - [Unreleased · agents sync copies the skills to .agents/skills](#unreleased--agents-sync-copies-the-skills-to-agentsskills)
 - [Unreleased · agents/manifest.json says what the app offers agents](#unreleased--agentsmanifestjson-says-what-the-app-offers-agents)
@@ -61,6 +62,22 @@
 - [v0.2.0 · Canvas settings and snapping through MCP](#v020--canvas-settings-and-snapping-through-mcp)
 - [v0.1.0 · Local board service and SDK MCP](#v010--local-board-service-and-sdk-mcp)
 - [boot_backend.bat](#boot_backendbat)
+
+## Unreleased · Google sign-in return, Windows shims, one service per data folder, panel turn tools, model import size
+
+- refers-to: `app/main.py` :: SIGN_IN_RETURNS, MODEL_IMPORT, local_access, lifespan; `app/routers/cloud.py` :: google_callback; `app/agent/agent_lookup.py` (the family's file, now 1.1.0) :: start_argv, _shim_target, _cmd_safe; `app/agent_manifest.py` :: LOOKUP_HASHES; `app/core/startup.py` :: hold, let_go; `app/agent/service.py` :: _agent_folder, Agents.allows, confirm, _cli; `app/core/config.py` :: max_model_bytes; `app/routers/boards.py` :: read_upload, models_import
+
+The Google return. Google sends the browser back to `GET /api/cloud/google/callback` as a cross-site navigation with no Origin, which the no-Origin cross-site refusal blocked. That one read is let through; it does nothing without the single-use sign-in state. The page escapes the message it shows.
+
+Windows shims. A panel turn passes the message, with line breaks and quotes, as one argument, and the command interpreter cannot carry that through a `.cmd`. The finder reads an npm shim and starts what it wraps directly with an argv list: its node script with the node beside it or on PATH, or the `.exe` it names, so no interpreter is involved. Any other `.cmd` or `.bat` still goes through `cmd.exe /c`, which reads `& | < > ^ ( ) ! %` and `"` even inside quotes, so every word, the program's own path included, must hold none of them and no control character, with or without a space. A name ending in dots or spaces after `.cmd` or `.bat` counts as one. Anything else is refused with a sentence that points at the `.exe`, the node script, or standard input or a file for long text. The finder moved to 1.1.0 and its hash is recorded; the other family copies need the same version.
+
+One service per data folder. Only the frozen engine took `engine.lock`, so a service the MCP server, `./formref serve` or `./formref dev` started let the desktop engine run beside it over the same folder. The service now takes the lock in its lifespan, unless its own process already holds it (the frozen engine), with its parent as the shell, refuses to start while another holds it, and removes the lock when it stops.
+
+Panel turn tools. Codex and Cursor panel turns ran in the app folder and depended on the checkout's MCP files at a fixed port. They now run in the `AgentTabs` folder that program tabs use, whose files point at the running service and send the turn's token from `FORMREF_AGENT_TOKEN`. With a token of their own, the rule that let any tokenless caller act as the running Codex or Cursor turn is gone.
+
+Model import size. The person cutout and sharp cutout files are near 180 MB. Model imports have their own 256 MiB limit, in the request check and in `read_upload`, and are still checked against the pinned hash.
+
+Run: the suite with the release board engine; the new tests fail on the previous code.
 
 ## Unreleased · The window key, and the agent access fixes
 

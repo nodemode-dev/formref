@@ -2,6 +2,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 
@@ -55,7 +56,7 @@ def test_an_expired_ticket_is_refused(bare, monkeypatch):
 
 def _launch(env_extra):
     port = free_port()
-    env = dict(os.environ, FORMREF_PORT=str(port), **env_extra)
+    env = dict(os.environ, FORMREF_PORT=str(port), FORMREF_DATA_DIR=tempfile.mkdtemp(prefix="key-", dir=os.path.dirname(os.environ["FORMREF_DATA_DIR"])), **env_extra)
     env.pop("FORMREF_WINDOW_KEY_STDOUT", None) if "FORMREF_WINDOW_KEY_STDOUT" not in env_extra else None
     proc = subprocess.Popen([sys.executable, "formref_engine.py"], cwd=BACKEND, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     base = f"http://127.0.0.1:{port}"

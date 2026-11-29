@@ -284,6 +284,23 @@ def claim(data: Path, shell: int) -> tuple[Path, int]:
     return path, held if state == LEFTOVER else 0
 
 
+def hold(data: Path) -> bool:
+    if number(read_lock(data / LOCK_NAME).get("pid")) == os.getpid():
+        return False
+    data.mkdir(parents=True, exist_ok=True)
+    claim(data, shell_pid() or os.getppid())
+    return True
+
+
+def let_go(data: Path) -> None:
+    path = data / LOCK_NAME
+    if number(read_lock(path).get("pid")) == os.getpid():
+        try:
+            path.unlink()
+        except OSError:
+            pass
+
+
 def shell_pid() -> int:
     raw = os.environ.get(SHELL_ENV, "").strip()
     return int(raw) if raw.isascii() and raw.isdigit() else 0

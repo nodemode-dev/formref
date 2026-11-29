@@ -127,3 +127,13 @@ def test_a_plain_terminal_does_not_inherit_the_key_variable(monkeypatch):
     env = terminal.base_env()
     assert "FORMREF_WINDOW_KEY_STDOUT" not in env
     assert not any(re.search(r"window.?key", k, re.I) for k in env)
+
+
+@pytest.mark.parametrize("runner", ["codex", "cursor"])
+def test_a_running_codex_or_cursor_turn_does_not_let_in_an_outside_caller(bare, reset_agents, runner):
+    reset_agents.cli_turns = 1
+    reset_agents.cli_active.append("t2")
+    reset_agents.turns["t2"] = {"runner": runner}
+    assert reset_agents.allows("outside") is False
+    r = bare.post("/api/boards", json={"title": "x"}, headers={"x-formref-client": "outside"})
+    assert r.status_code == 403 and r.json()["code"] == "outside_agents_off"

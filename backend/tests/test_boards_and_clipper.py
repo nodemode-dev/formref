@@ -146,3 +146,18 @@ def test_resetting_the_token_unpairs_the_old_one(client):
     assert new != old
     assert client.get("/api/clip/boards", headers={**EXTENSION, "x-formref-clip-token": old}).status_code == 401
     assert client.get("/api/clip/boards", headers={**EXTENSION, "x-formref-clip-token": new}).status_code == 200
+
+
+def test_a_model_file_larger_than_an_asset_can_be_imported_and_is_still_checked(client):
+    big = b"\0" * (70 * 1024 * 1024)
+    r = client.post("/api/models/person-cutout/import", files={"file": ("u2net_human_seg.onnx", big, "application/octet-stream")})
+    assert r.status_code == 422 and "SHA-256" in r.json()["detail"]
+    r = client.post("/api/assets", files={"file": ("big.png", big, "image/png")})
+    assert r.status_code == 413
+
+
+def test_a_model_import_above_its_own_limit_is_refused_before_it_is_read(client):
+    from app.core.config import settings
+
+    r = client.post("/api/models/person-cutout/import", content=b"x", headers={"content-length": str(settings.max_model_bytes + 2 * 1024 * 1024), "content-type": "application/octet-stream"})
+    assert r.status_code == 413

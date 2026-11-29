@@ -26,7 +26,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 PROGRAMS: dict = {
     "claude": {"title": "Claude Code", "names": ("claude",), "setting": "claudeBin",
                "install": "curl -fsSL https://claude.ai/install.sh | bash", "install_windows": "irm https://claude.ai/install.ps1 | iex",
@@ -359,13 +359,59 @@ def _quote(word: str, fish: bool) -> str:
     return "'" + word.replace("'", "'\"'\"'") + "'"
 
 
+SHIM_TARGET = re.compile(r'"%~?dp0%?\\([^"%]+\.(?:js|cjs|mjs|exe))"\s+%\*', re.IGNORECASE)
+CMD_REFUSED = re.compile(r'[\x00-\x1f\x7f&|<>^()!%"]')
+
+
+def _shim_target(shim: str, env: dict) -> list[str] | None:
+    """The program an npm-style .cmd shim wraps, as an argv prefix: the .exe itself, or node and the script."""
+    try:
+        text = Path(shim).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    match = SHIM_TARGET.search(text)
+    if not match:
+        return None
+    folder = Path(shim).parent
+    target = folder.joinpath(*match.group(1).replace("/", "\\").split("\\"))
+    if not target.is_file():
+        return None
+    if target.suffix.lower() == ".exe":
+        return [str(target)]
+    beside = folder / "node.exe"
+    node = str(beside) if beside.is_file() else shutil.which("node", path=env.get("PATH"))
+    return [node, str(target)] if node else None
+
+
+def _batch(program: str) -> bool:
+    return program.rstrip(" .").lower().endswith((".cmd", ".bat"))
+
+
+def _cmd_safe(words: list[str]) -> None:
+    """The command interpreter reads & | < > ^ ( ) ! % and " even inside quotes, and a .cmd re-reads its arguments, so
+    every word given to it, the program's own path included, must hold none of them and no control character."""
+    for word in words:
+        if CMD_REFUSED.search(word):
+            raise ValueError("This text cannot be passed to a .cmd or .bat program on Windows: it holds a line break, a "
+                             "control character or one of & | < > ^ ( ) ! % \". Point FormRef at the program's .exe or node "
+                             "script instead, or pass long text through standard input or a file if the program supports it.")
+
+
 def start_argv(cmd: list, env: dict | None = None, platform: str | None = None) -> list[str]:
     """How a program is started, the same for a tab, Chat and a check: through the person's login shell on macOS and Linux
-    (exec, so the process is the program), directly on Windows with the command interpreter in front of a .cmd or .bat."""
+    (exec, so the process is the program), directly on Windows. A .cmd or .bat that only starts a node script is replaced
+    by node and that script, and one that only starts an .exe by that .exe, each with the words as an argv list; any other
+    runs under the command interpreter, and only when no word holds a character the interpreter would read."""
     words = [str(c) for c in cmd]
     env = os.environ if env is None else env
     if windows(platform):
-        return [env.get("COMSPEC") or "cmd.exe", "/c", *words] if words[0].lower().endswith((".cmd", ".bat")) else words
+        if not _batch(words[0]):
+            return words
+        target = _shim_target(words[0], env)
+        if target:
+            return [*target, *words[1:]]
+        _cmd_safe(words)
+        return [env.get("COMSPEC") or "cmd.exe", "/c", *words]
     shell = login_shell(env, platform)
     fish = Path(shell).name == "fish"
     return [shell, "-l", "-c", "exec " + " ".join(_quote(w, fish) for w in words)]

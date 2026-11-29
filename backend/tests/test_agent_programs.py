@@ -1,4 +1,5 @@
 import json
+import re
 import os
 import stat
 from pathlib import Path
@@ -234,3 +235,21 @@ def test_a_missing_program_or_an_unknown_kind_is_refused(client, nothing_install
 def test_starting_a_program_tab_needs_the_window_key(bare, stand_ins):
     r = bare.post("/api/terminal/agent", json={"kind": "codex"})
     assert r.status_code == 403 and r.json() == REFUSED
+
+
+@pytest.mark.parametrize("runner, name", [("codex", "codex"), ("cursor", "cursor-agent")])
+def test_a_codex_or_cursor_panel_turn_runs_in_the_folder_that_gives_it_the_board_tools(client, stand_ins, own_shell, runner, name):
+    from app.agent import programs
+
+    seen = own_shell / f"{runner}-seen"
+    (stand_ins / name).write_text(f'#!/bin/sh\nif [ "$1" = "--version" ]; then echo "{name} 0.99.1"; exit 0; fi\npwd -P > "{seen}"\necho "$FORMREF_AGENT_TOKEN" >> "{seen}"\n')
+    board = client.post("/api/boards", json={"title": f"{runner} turn"}).json()["board"]["id"]
+    with client.stream("POST", "/api/agent/turns", json={"board_id": board, "message": "tidy", "runner": runner}) as r:
+        assert r.status_code == 200
+        "".join(r.iter_text())
+    where, token = seen.read_text().splitlines()
+    folder = programs.workdir()
+    assert Path(where) == folder.resolve()
+    assert re.fullmatch(r"[0-9a-f]{32}", token)
+    assert programs.TOKEN_VAR in (folder / ".codex" / "config.toml").read_text()
+    assert programs.TOKEN_VAR in (folder / ".cursor" / "mcp.json").read_text()
