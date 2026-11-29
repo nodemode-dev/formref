@@ -1,5 +1,16 @@
 # FormRef changelog
 
+## v0.46.2 · 2026-11-29
+
+Google Drive sign-in finishes, Codex and Cursor work from the Agent panel in the installed app and on Windows, and one data folder is served by one FormRef at a time.
+
+- Signing in to Google Drive now finishes. Before, the page Google returns you to was turned away, so the sign-in could never complete.
+- Codex and Cursor turns from the Agent panel now have the board tools in the installed app. They run in the same agent folder as the program tabs, which points at the FormRef that is running.
+- The setting that allows or refuses outside agents now applies in the same way while a Codex or Cursor turn is running.
+- On Windows, Codex and Cursor installed with npm now start from the Agent panel, also with messages that hold line breaks and quotes. FormRef starts the program the npm launcher wraps directly. Any other .cmd or .bat program is started only with plain words, and otherwise FormRef says why and suggests the program's .exe, its node script, or passing long text through standard input or a file.
+- Only one FormRef service can use a data folder at a time. A service started by the command line, the MCP server or the desktop app now holds the folder while it runs, and a second one is refused instead of writing over the first one's boards.
+- The person cutout and sharp cutout model files, near 180 MB each, can now be imported from a file you already have. Model imports have their own 256 MiB limit and are still checked against the published file.
+
 ## v0.46.1 · 2026-11-20
 
 A picture's caption can be read in the light themes again.
