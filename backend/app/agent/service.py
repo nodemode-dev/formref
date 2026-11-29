@@ -22,7 +22,6 @@ SNAPSHOT_KEYS = ("items", "connections", "settings", "title", "background")
 BULK = 10
 CONFIRM_SECONDS = 300
 MOVES = {"transform": "Move or resize", "pack": "Pack", "sort": "Sort and lay out", "distribute": "Distribute", "align": "Align", "snap": "Snap", "normalize": "Resize"}
-TOKENLESS = ("codex", "cursor")
 TOKEN_FOLDER = "AgentTokens"
 ASKED = tuple((method, re.compile(pattern), words) for method, pattern, words in (
     ("POST", r"/api/boards", "create a board"),
@@ -151,17 +150,12 @@ class Agents:
     def allows(self, client: str) -> bool:
         if client in self.tokens:
             return True
-        if client == "outside" and self.tokenless_turn() is not None:
-            return True
         return bool(self.settings()["outside_agents"])
 
     def refuse(self, agent: str | None, method: str, path: str) -> None:
         name = "".join(c for c in (agent or "") if c.isprintable())[:64].strip()
         self.refusal = {"id": uuid.uuid4().hex, "agent": name, "what": asked(method, path), "answers": list(ANSWERS), "always": "all", "expires": None, "held": False}
         self.refusals += 1
-
-    def tokenless_turn(self) -> str | None:
-        return next((t for t in reversed(self.cli_active) if self.turns.get(t, {}).get("runner") in TOKENLESS), None)
 
     async def available(self) -> list[dict]:
         rows = []
@@ -240,7 +234,7 @@ class Agents:
 
     async def confirm(self, client: str, summary: str) -> bool:
         """Hold a risky write from a panel turn until the person answers in the Agent panel."""
-        turn_id = self.token_turn.get(client) or (self.tokenless_turn() if client == "outside" else None)
+        turn_id = self.token_turn.get(client)
         queue = self.queues.get(turn_id or "")
         if queue is None or turn_id in self.approved or not self.settings()["confirm_changes"]:
             return True
