@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 import ipaddress
 import logging
 import mimetypes
+import re
 from urllib.parse import urlparse
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, FileResponse
@@ -61,6 +62,7 @@ app = FastAPI(title="FormRef", version=VERSION, lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origin_regex=r"^(https?://(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?|(chrome|moz)-extension://[a-z0-9-]+)$", allow_credentials=False, allow_methods=["GET", "POST", "DELETE", "OPTIONS"], allow_headers=["Content-Type", "X-FormRef-Clip-Token"], expose_headers=["Content-Disposition", "X-FormRef-Scale", "X-FormRef-Width", "X-FormRef-Height"])
 
 SIGN_IN_RETURNS = {("GET", "/api/cloud/google/callback")}
+MODEL_IMPORT = re.compile(r"/api/models/[^/]+/import")
 
 @app.middleware("http")
 async def local_access(request: Request, call_next):
@@ -81,9 +83,10 @@ async def local_access(request: Request, call_next):
         return JSONResponse(status_code=403, content={"detail": "Origin is not an allowed local application."})
     length = request.headers.get("content-length")
     if length:
+        limit = settings.max_model_bytes if request.method == "POST" and MODEL_IMPORT.fullmatch(request.url.path) else settings.max_upload_bytes
         try:
-            if int(length) > settings.max_upload_bytes + 1024 * 1024:
-                return JSONResponse(status_code=413, content={"detail": "Request exceeds the 64 MiB upload limit."})
+            if int(length) > limit + 1024 * 1024:
+                return JSONResponse(status_code=413, content={"detail": f"Request exceeds the {limit // (1024 * 1024)} MiB upload limit."})
         except ValueError:
             return JSONResponse(status_code=400, content={"detail": "Invalid request content length."})
     client = request.headers.get("x-formref-client")

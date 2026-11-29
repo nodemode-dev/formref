@@ -27,7 +27,8 @@ from ..agent.service import agents
 
 router = APIRouter(prefix="/api")
 
-async def read_upload(file: UploadFile):
+async def read_upload(file: UploadFile, limit: int = 0):
+    limit = limit or settings.max_upload_bytes
     chunks = []
     size = 0
     while True:
@@ -35,9 +36,9 @@ async def read_upload(file: UploadFile):
         if not chunk:
             break
         size += len(chunk)
-        if size > settings.max_upload_bytes:
+        if size > limit:
             await file.close()
-            raise HTTPException(status_code=413, detail="Uploads are limited to 64 MiB.")
+            raise HTTPException(status_code=413, detail=f"Uploads are limited to {limit // (1024 * 1024)} MiB.")
         chunks.append(chunk)
     await file.close()
     return b"".join(chunks)
@@ -227,7 +228,7 @@ def models_download(model: str):
 
 @router.post("/models/{model}/import")
 async def models_import(model: str, file: UploadFile = File(...)):
-    data = await read_upload(file)
+    data = await read_upload(file, settings.max_model_bytes)
     return await asyncio.to_thread(cutout_models.import_file, model, file.filename or "", data)
 
 @router.delete("/models/{model}")

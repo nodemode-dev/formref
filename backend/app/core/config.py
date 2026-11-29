@@ -12,6 +12,7 @@ class Settings:
     engine_path: Path
     max_upload_bytes: int = 64 * 1024 * 1024
     max_archive_bytes: int = 256 * 1024 * 1024
+    max_model_bytes: int = 256 * 1024 * 1024
     max_image_pixels: int = 64_000_000
     max_export_pixels: int = 32_000_000
     max_export_edge: int = 8192
