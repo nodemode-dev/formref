@@ -63,6 +63,12 @@ def loopback_url(value) -> bool:
         return False
 
 
+def _agent_folder() -> Path:
+    from .programs import workdir
+
+    return workdir()
+
+
 class Agents:
     def __init__(self):
         self.tokens: set[str] = set()
@@ -311,11 +317,12 @@ class Agents:
         base = {k: v for k, v in os.environ.items() if k != "FORMREF_WINDOW_KEY_STDOUT"}
         env = agent_lookup.child_env(binary, base=base, extra={"FORMREF_API_URL": API_URL, "FORMREF_AGENT_TOKEN": token}, shell_timeout=10.0)
         mcp_file = self.token_file(token, {"mcpServers": {"formref": runners.mcp_server(token, API_URL)}}) if runner == "claude" else ""
+        folder = ROOT if runner == "claude" else await asyncio.to_thread(_agent_folder)
         self.cli_turns += 1
         self.cli_active.append(turn_id)
         try:
             process = await asyncio.create_subprocess_exec(*agent_lookup.start_argv(runners.argv(runner, binary, prompt, token, API_URL, config["model"], mcp_file), env),
-                                                           cwd=str(ROOT), env=env, stdin=asyncio.subprocess.DEVNULL,
+                                                           cwd=str(folder), env=env, stdin=asyncio.subprocess.DEVNULL,
                                                            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, limit=8 * 1024 * 1024)
             self.processes[turn_id] = process
             async for raw in process.stdout:
