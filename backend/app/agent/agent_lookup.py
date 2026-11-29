@@ -359,12 +359,12 @@ def _quote(word: str, fish: bool) -> str:
     return "'" + word.replace("'", "'\"'\"'") + "'"
 
 
-SHIM_TARGET = re.compile(r'"%~?dp0%?\\([^"%]+\.(?:js|cjs|mjs))"\s+%\*', re.IGNORECASE)
-CMD_ALWAYS = re.compile(r'[\x00-\x1f\x7f%"!]')
-CMD_UNQUOTED = re.compile(r"[&|<>^(),;=]")
+SHIM_TARGET = re.compile(r'"%~?dp0%?\\([^"%]+\.(?:js|cjs|mjs|exe))"\s+%\*', re.IGNORECASE)
+CMD_REFUSED = re.compile(r'[\x00-\x1f\x7f&|<>^()!%"]')
 
 
 def _shim_target(shim: str, env: dict) -> list[str] | None:
+    """The program an npm-style .cmd shim wraps, as an argv prefix: the .exe itself, or node and the script."""
     try:
         text = Path(shim).read_text(encoding="utf-8", errors="replace")
     except OSError:
@@ -373,16 +373,14 @@ def _shim_target(shim: str, env: dict) -> list[str] | None:
     if not match:
         return None
     folder = Path(shim).parent
-    script = folder.joinpath(*match.group(1).replace("/", "\\").split("\\"))
-    if not script.is_file():
+    target = folder.joinpath(*match.group(1).replace("/", "\\").split("\\"))
+    if not target.is_file():
         return None
+    if target.suffix.lower() == ".exe":
+        return [str(target)]
     beside = folder / "node.exe"
     node = str(beside) if beside.is_file() else shutil.which("node", path=env.get("PATH"))
-    return [node, str(script)] if node else None
-
-
-def _spaced(word: str) -> bool:
-    return " " in word or "\t" in word
+    return [node, str(target)] if node else None
 
 
 def _batch(program: str) -> bool:
@@ -390,17 +388,20 @@ def _batch(program: str) -> bool:
 
 
 def _cmd_safe(words: list[str]) -> None:
-    shifted = _spaced(words[0])
+    """The command interpreter reads & | < > ^ ( ) ! % and " even inside quotes, and a .cmd re-reads its arguments, so
+    every word given to it, the program's own path included, must hold none of them and no control character."""
     for word in words:
-        if CMD_ALWAYS.search(word) or (CMD_UNQUOTED.search(word) and (shifted or not _spaced(word))):
-            raise ValueError("This text cannot be passed to a .cmd or .bat program on Windows: it holds a line break, a quote, "
-                             "% or ! or a command character. Point FormRef at the program's .exe or node script instead.")
+        if CMD_REFUSED.search(word):
+            raise ValueError("This text cannot be passed to a .cmd or .bat program on Windows: it holds a line break, a "
+                             "control character or one of & | < > ^ ( ) ! % \". Point FormRef at the program's .exe or node "
+                             "script instead, or pass long text through standard input or a file if the program supports it.")
 
 
 def start_argv(cmd: list, env: dict | None = None, platform: str | None = None) -> list[str]:
     """How a program is started, the same for a tab, Chat and a check: through the person's login shell on macOS and Linux
     (exec, so the process is the program), directly on Windows. A .cmd or .bat that only starts a node script is replaced
-    by node and that script; any other runs under the command interpreter, given only words it reads as plain text."""
+    by node and that script, and one that only starts an .exe by that .exe, each with the words as an argv list; any other
+    runs under the command interpreter, and only when no word holds a character the interpreter would read."""
     words = [str(c) for c in cmd]
     env = os.environ if env is None else env
     if windows(platform):
