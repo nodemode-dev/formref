@@ -18,6 +18,7 @@ LOOKUP = ROOT / "backend" / "app" / "agent" / "agent_lookup.py"
 LOOKUP_HASHES = {
     "1.0.0": "252ea9bb9419d4990f174f91914f09800497bc69e98f849f5643bbf4217cc3f3",
     "1.0.1": "62667f9b68b7d101e1896ce617240424e33b7e498c560bc79d45f0ab26c77d51",
+    "1.1.0": "6e67ab1290619ec9ef6376df8ff9a891e765df8ecc9f2ed5458b6db1b89eb076",
 }
 
 
