@@ -69,3 +69,29 @@ def test_a_shim_whose_script_is_missing_falls_back_to_the_checked_interpreter(sh
 def test_an_exe_is_started_directly(tmp_path):
     exe = str(tmp_path / "codex.exe")
     assert agent_lookup.start_argv([exe, "exec", PROMPT], ENV, "win32") == [exe, "exec", PROMPT]
+
+
+@pytest.fixture
+def spaced_cmd(tmp_path):
+    folder = tmp_path / "Program Files"
+    folder.mkdir()
+    path = folder / "tool.cmd"
+    path.write_text("@echo off\r\nsomething.exe %*\r\n")
+    return str(path)
+
+
+@pytest.mark.parametrize("word", ["a & b", "x (y)", "p | q"])
+def test_a_cmd_in_a_folder_with_a_space_refuses_command_characters_in_any_word(spaced_cmd, word):
+    with pytest.raises(ValueError):
+        agent_lookup.start_argv([spaced_cmd, word], ENV, "win32")
+
+
+def test_a_cmd_in_a_folder_with_a_space_takes_plain_words(spaced_cmd):
+    assert agent_lookup.start_argv([spaced_cmd, "--version", "two words"], ENV, "win32") == [ENV["COMSPEC"], "/c", spaced_cmd, "--version", "two words"]
+
+
+@pytest.mark.parametrize("suffix", [".cmd.", ".CMD ", ".Bat", ".bat. ."])
+def test_a_batch_name_with_any_case_or_trailing_dots_goes_through_the_check(tmp_path, suffix):
+    program = str(tmp_path / ("tool" + suffix))
+    with pytest.raises(ValueError):
+        agent_lookup.start_argv([program, "-p", PROMPT], ENV, "win32")

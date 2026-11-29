@@ -381,9 +381,18 @@ def _shim_target(shim: str, env: dict) -> list[str] | None:
     return [node, str(script)] if node else None
 
 
+def _spaced(word: str) -> bool:
+    return " " in word or "\t" in word
+
+
+def _batch(program: str) -> bool:
+    return program.rstrip(" .").lower().endswith((".cmd", ".bat"))
+
+
 def _cmd_safe(words: list[str]) -> None:
+    shifted = _spaced(words[0])
     for word in words:
-        if CMD_ALWAYS.search(word) or (CMD_UNQUOTED.search(word) and not (" " in word or "\t" in word)):
+        if CMD_ALWAYS.search(word) or (CMD_UNQUOTED.search(word) and (shifted or not _spaced(word))):
             raise ValueError("This text cannot be passed to a .cmd or .bat program on Windows: it holds a line break, a quote, "
                              "% or ! or a command character. Point FormRef at the program's .exe or node script instead.")
 
@@ -395,7 +404,7 @@ def start_argv(cmd: list, env: dict | None = None, platform: str | None = None) 
     words = [str(c) for c in cmd]
     env = os.environ if env is None else env
     if windows(platform):
-        if not words[0].lower().endswith((".cmd", ".bat")):
+        if not _batch(words[0]):
             return words
         target = _shim_target(words[0], env)
         if target:
