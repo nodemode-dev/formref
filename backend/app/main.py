@@ -51,6 +51,8 @@ async def lifespan(app):
 app = FastAPI(title="FormRef", version=VERSION, lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origin_regex=r"^(https?://(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?|(chrome|moz)-extension://[a-z0-9-]+)$", allow_credentials=False, allow_methods=["GET", "POST", "DELETE", "OPTIONS"], allow_headers=["Content-Type", "X-FormRef-Clip-Token"], expose_headers=["Content-Disposition", "X-FormRef-Scale", "X-FormRef-Width", "X-FormRef-Height"])
 
+SIGN_IN_RETURNS = {("GET", "/api/cloud/google/callback")}
+
 @app.middleware("http")
 async def local_access(request: Request, call_next):
     host = urlparse("http://" + request.headers.get("host", "")).hostname
@@ -64,7 +66,7 @@ async def local_access(request: Request, call_next):
         if not local:
             return JSONResponse(status_code=403, content={"detail": "FormRef accepts local clients only."})
     origin = request.headers.get("origin")
-    if not origin and request.headers.get("sec-fetch-site", "").strip().lower() == "cross-site":
+    if not origin and request.headers.get("sec-fetch-site", "").strip().lower() == "cross-site" and (request.method, request.url.path) not in SIGN_IN_RETURNS:
         return JSONResponse(status_code=403, content={"detail": "Origin is not an allowed local application."})
     if origin and not origins.allowed(origin, request.headers.get("host", ""), request.url.path):
         return JSONResponse(status_code=403, content={"detail": "Origin is not an allowed local application."})

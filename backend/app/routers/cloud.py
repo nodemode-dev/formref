@@ -1,4 +1,5 @@
 import asyncio
+import html
 import re
 import uuid
 
@@ -44,7 +45,7 @@ def start(name: str, request: Request):
 @router.get("/google/callback", response_class=HTMLResponse)
 def google_callback(state: str = "", code: str = "", error: str = ""):
     status, message = cloud.google_callback(state, code, error)
-    page = f"<!doctype html><meta charset=utf-8><title>FormRef</title><body style='font:15px system-ui;margin:48px;background:#111113;color:#ececee'><p>{message}</p>"
+    page = f"<!doctype html><meta charset=utf-8><title>FormRef</title><body style='font:15px system-ui;margin:48px;background:#111113;color:#ececee'><p>{html.escape(message)}</p>"
     return HTMLResponse(page, status_code=status)
 
 
