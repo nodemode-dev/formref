@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, FileResponse
 from starlette.middleware.cors import CORSMiddleware
-from .core import engine_log, origins
+from .core import engine_log, origins, startup
 from .core.window_key import WindowKeyGuard
 from .core.config import ROOT, VERSION, settings
 from .core.engine import broker, EngineError
@@ -41,12 +41,21 @@ log = logging.getLogger("formref")
 @asynccontextmanager
 async def lifespan(app):
     engine_log.join()
+    try:
+        held = startup.hold(settings.data_dir)
+    except startup.Busy as err:
+        log.error("%s", err)
+        raise
     log.info("FormRef %s using %s", VERSION, settings.data_dir)
-    terminal.start(asyncio.get_running_loop())
-    async with mcp_server.session_manager.run():
-        yield
-    terminal.close_all()
-    broker.close()
+    try:
+        terminal.start(asyncio.get_running_loop())
+        async with mcp_server.session_manager.run():
+            yield
+        terminal.close_all()
+        broker.close()
+    finally:
+        if held:
+            startup.let_go(settings.data_dir)
 
 app = FastAPI(title="FormRef", version=VERSION, lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origin_regex=r"^(https?://(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?|(chrome|moz)-extension://[a-z0-9-]+)$", allow_credentials=False, allow_methods=["GET", "POST", "DELETE", "OPTIONS"], allow_headers=["Content-Type", "X-FormRef-Clip-Token"], expose_headers=["Content-Disposition", "X-FormRef-Scale", "X-FormRef-Width", "X-FormRef-Height"])

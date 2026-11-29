@@ -220,3 +220,34 @@ def test_a_frozen_engine_started_alone_with_no_app_near_it_says_so_and_serves_no
     assert done.returncode == 4
     assert "formref-engine is a part of FormRef and serves nothing on its own. Open FormRef instead." in done.stderr
     assert not (data / "engine.lock").exists()
+
+
+def test_a_service_started_without_the_app_holds_the_folder_so_the_app_engine_waits(tmp_path):
+    env = engine_env(tmp_path)
+    port = env["FORMREF_PORT"]
+    shell = stand_in()
+    served = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", port], cwd=BACKEND, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        assert wait_for(lambda: (tmp_path / "engine.lock").is_file() and json.loads((tmp_path / "engine.lock").read_text()).get("pid") == served.pid)
+        assert json.loads((tmp_path / "engine.lock").read_text())["shell"] == os.getpid()
+        second = subprocess.run([sys.executable, "formref_engine.py"], cwd=BACKEND, env=engine_env(tmp_path, FORMREF_SHELL_PID=str(shell.pid)), capture_output=True, text=True, timeout=60)
+        assert second.returncode == 2 and f"formref is already running on {tmp_path} (engine process {served.pid})." in second.stderr
+        again = subprocess.run([sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(free_port())], cwd=BACKEND, env=engine_env(tmp_path), capture_output=True, text=True, timeout=60)
+        assert again.returncode != 0 and "already running" in again.stderr
+        assert served.poll() is None
+        assert wait_for(lambda: _answers(port))
+        served.terminate()
+        assert served.wait(timeout=10) is not None
+        assert not (tmp_path / "engine.lock").exists()
+    finally:
+        stop(shell, served)
+
+
+def _answers(port):
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=1) as r:
+            return r.status == 200
+    except OSError:
+        return False
