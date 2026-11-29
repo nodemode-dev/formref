@@ -123,7 +123,9 @@ The boards' other content (notes, tables, swatches, shapes) is own work, Apache-
 
 ## License texts and lockfiles
 
-`licenses/third-party/` retains installed dependency license texts and a package metadata inventory. Frontend and Rust lockfiles identify exact transitive versions. Native core notices live under `native/licenses/`.
+`THIRD-PARTY-NOTICES.txt` at the repository root holds the full licence texts (copyright lines, conditions and disclaimers) of everything the app ships: the Python runtime, every Python package frozen into the engine on macOS, Linux and Windows and the PyInstaller bootloader, the JavaScript packages built into the window (production dependencies only), every Rust crate the desktop shell and the board engine compile from (a crate that publishes no licence file is listed with its SPDX licence and repository and says so), and the model weights FormRef bundles or downloads. The desktop bundle carries it beside `LICENSE` and `NOTICE.md`, the frozen engine carries it too, and Settings > About shows it from `/api/notices`. `python setup/notices.py` writes it (`--wheels` reads packages only another platform installs from downloaded wheels) and `python setup/notices.py --check` fails in CI when something ships without a notice. This file stays the human list.
+
+`licenses/third-party/` retains an earlier copy of installed dependency license texts and a package metadata inventory. Frontend and Rust lockfiles identify exact transitive versions. Native core notices live under `native/licenses/`.
 
 ## Font notices
 

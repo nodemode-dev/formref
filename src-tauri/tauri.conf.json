@@ -59,7 +59,7 @@
     "longDescription": "FormRef is a local reference board: pictures, notes, documents, swatches, links and drawings on an endless canvas, with see-through and always-on-top window modes, iStack and .bee import, exports and an agent panel. Its engine runs inside the app on a loopback port and stops when the app quits.",
     "copyright": "Copyright 2026 nodemode-ai.",
     "externalBin": ["binaries/formref-engine", "binaries/formref-core"],
-    "resources": { "../LICENSE": "LICENSE", "../NOTICE.md": "NOTICE.md", "../licenses/": "licenses/" },
+    "resources": { "../LICENSE": "LICENSE", "../NOTICE.md": "NOTICE.md", "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt", "../licenses/": "licenses/" },
     "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
     "linux": {
       "deb": {

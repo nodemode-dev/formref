@@ -20,6 +20,7 @@ rm -rf build/pyinstaller dist-engine
   --paths "$backend" \
   --add-data "$root/frontend/dist:frontend/dist" \
   --add-data "$backend/app/bundled_models:app/bundled_models" \
+  --add-data "$root/THIRD-PARTY-NOTICES.txt:." \
   --collect-submodules app --collect-submodules uvicorn --collect-submodules mcp.server --collect-submodules mcp.shared --collect-submodules mcp.client --hidden-import mcp.types --exclude-module mcp.cli --collect-submodules websockets \
   --collect-submodules fontTools.ttLib.tables --hidden-import fontTools.subset --hidden-import pypdfium2 --hidden-import resvg_py \
   --hidden-import ptyprocess --collect-submodules keyring --copy-metadata keyring \

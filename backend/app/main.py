@@ -6,11 +6,11 @@ import mimetypes
 import re
 from urllib.parse import urlparse
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi.responses import JSONResponse, FileResponse, PlainTextResponse
 from starlette.middleware.cors import CORSMiddleware
 from .core import engine_log, origins, startup
 from .core.window_key import WindowKeyGuard
-from .core.config import ROOT, VERSION, settings
+from .core.config import ROOT, VERSION, notices_path, settings
 from .core.engine import broker, EngineError
 from .core.extensions import registry
 from .core.store import MissingBoard, RevisionConflict
@@ -134,6 +134,19 @@ async def storage_error(request, exc):
 @app.get("/api/health")
 def health():
     return {"status": "ok", "app": "formref", "version": VERSION, "engine": "rust", "engine_built": settings.engine_path.is_file(), "protocol": "formref-board-v1"}
+
+NOTICES_CAP = 16 * 1024 * 1024
+
+@app.get("/api/notices", response_class=PlainTextResponse)
+def notices():
+    try:
+        with open(notices_path(), "r", encoding="utf-8") as handle:
+            text = handle.read(NOTICES_CAP + 1)
+    except OSError:
+        return JSONResponse(status_code=404, content={"detail": "The third-party notices are not in this build."})
+    if len(text) > NOTICES_CAP:
+        return JSONResponse(status_code=500, content={"detail": "The third-party notices file is larger than expected."})
+    return PlainTextResponse(text)
 
 @app.get("/api/capabilities")
 def capabilities():

@@ -123,16 +123,17 @@ def selfcheck() -> int:
             info[name.lower()] = getattr(module, "__version__", "ok")
         except Exception as exc:
             info[name.lower()] = f"missing: {exc}"
-    from app.core.config import ROOT, VERSION
+    from app.core.config import NOTICES_NAME, ROOT, VERSION
     from app.main import app
 
     info["formref"] = VERSION
     info["routes"] = len(app.routes)
     info["dist_bundled"] = (ROOT / "frontend" / "dist" / "index.html").is_file()
     info["model_bundled"] = os.path.isfile(os.path.join(resource_dir(), "app", "bundled_models", "u2netp.onnx"))
+    info["notices_bundled"] = (ROOT / NOTICES_NAME).is_file()
     print(json.dumps(info))
     missing = [key for key, value in info.items() if isinstance(value, str) and value.startswith("missing")]
-    return 1 if missing or not info["dist_bundled"] or not info["model_bundled"] else 0
+    return 1 if missing or not info["dist_bundled"] or not info["model_bundled"] or not info["notices_bundled"] else 0
 
 
 def serve() -> int:

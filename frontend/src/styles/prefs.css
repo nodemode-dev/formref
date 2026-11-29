@@ -59,6 +59,8 @@
 .prefs-group .check-row > input { flex: none; }
 .prefs-dlg .field-description, .prefs-dlg .muted { font-size: 11.5px; line-height: 1.45; }
 .prefs-note { padding: 0 var(--space-1); }
+.prefs-notices summary { cursor: pointer; color: var(--text-secondary); font-size: 12px; }
+.prefs-notices-text { height: 320px; margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 10.5px/1.5 var(--font-mono); color: var(--text-muted); background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius); }
 .prefs-secbody > p.field-description, .prefs-group > p.field-description { min-height: calc(var(--prefs-lines, 1) * 1.45em); }
 .prefs-sec[data-section="Window"] .prefs-note { --prefs-lines: 2; }
 .prefs-sec:is([data-section="Vector tools"], [data-section="Window"], [data-section="Browser clipper"], [data-section="Cloud storage"]) .prefs-group > p.field-description { --prefs-lines: 3; }
