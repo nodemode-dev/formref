@@ -8,6 +8,7 @@
 
 ## Contents
 
+- [Unreleased · The family's canonical program finder 1.1.0](#unreleased--the-familys-canonical-program-finder-110)
 - [Unreleased · Google sign-in return, Windows shims, one service per data folder, panel turn tools, model import size](#unreleased--google-sign-in-return-windows-shims-one-service-per-data-folder-panel-turn-tools-model-import-size)
 - [Unreleased · The window key, and the agent access fixes](#unreleased--the-window-key-and-the-agent-access-fixes)
 - [Unreleased · agents sync copies the skills to .agents/skills](#unreleased--agents-sync-copies-the-skills-to-agentsskills)
@@ -62,6 +63,14 @@
 - [v0.2.0 · Canvas settings and snapping through MCP](#v020--canvas-settings-and-snapping-through-mcp)
 - [v0.1.0 · Local board service and SDK MCP](#v010--local-board-service-and-sdk-mcp)
 - [boot_backend.bat](#boot_backendbat)
+
+## Unreleased · The family's canonical program finder 1.1.0
+
+- refers-to: `app/agent/agent_lookup.py` (the family's file, 1.1.0, copied byte for byte from FormVis `backend/app/services/agent_lookup.py`, sha256 313fcd40541199c920314516026a0b225aeb4915e9a5dc26bf51d1ba05f1da8e) :: plain_name, batch_file, shim_target, cmd_safe, CommandLineRefused, start_argv; `app/agent_manifest.py` :: LOOKUP_HASHES; `app/main.py` :: command_line_refused; `tests/test_windows_start.py`
+
+FormRef's 1.1.0 was its own build of the Windows starter; the family now shares one 1.1.0, so the file was replaced as a whole and the recorded hash for 1.1.0 changed with it. What it adds over FormRef's copy: pnpm shims (NODE_PATH allowed, not carried over) and bun shims are followed as well as npm ones, with one runner required across the shim's lines; a `::$DATA` stream name counts as part of the `.cmd` or `.bat` name; and a program path with a space may not hold `@` or be followed by an empty word or one with a space, since `cmd /c` would drop its quotes. FormRef had no wrapper of its own around the finder, so nothing else was removed.
+
+The refusal is now `CommandLineRefused`, an `OSError`, where FormRef's copy raised `ValueError`. The callers already catch `OSError` (Chat's turn, the panel turn's `Exception`), but a Claude Code or program tab opened through the window would have reached the service's storage handler and shown "Local storage operation failed". `main.py` maps `CommandLineRefused` to 422 with its own sentence and the code `command_line_refused`, ahead of the `OSError` handler.
 
 ## Unreleased · Google sign-in return, Windows shims, one service per data folder, panel turn tools, model import size
 

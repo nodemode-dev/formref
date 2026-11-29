@@ -25,7 +25,7 @@ from .routers.searches import router as searches_router
 from .routers.practice import router as practice_router
 from .routers.demos import router as demos_router
 from .agent.service import agents
-from .agent import terminal
+from .agent import agent_lookup, terminal
 from .mcp_server import mcp as mcp_server
 
 mimetypes.add_type("text/javascript", ".js")
@@ -121,6 +121,10 @@ async def engine_error(request, exc):
 @app.exception_handler(ValueError)
 async def bad_input(request, exc):
     return JSONResponse(status_code=422, content={"detail": str(exc)})
+
+@app.exception_handler(agent_lookup.CommandLineRefused)
+async def command_line_refused(request, exc):
+    return JSONResponse(status_code=422, content={"detail": str(exc), "code": "command_line_refused"})
 
 @app.exception_handler(OSError)
 async def storage_error(request, exc):
