@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.47.0 · Bar menus stay under the bar](#v0470--bar-menus-stay-under-the-bar)
 - [Unreleased · Settings > About shows the third-party licence texts](#unreleased--settings--about-shows-the-third-party-licence-texts)
 - [Unreleased · The page holds the window key](#unreleased--the-page-holds-the-window-key)
 - [Unreleased · A reload tries the kept key first](#unreleased--a-reload-tries-the-kept-key-first)
@@ -75,6 +76,26 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.47.0 · Bar menus stay under the bar
+
+- refers-to: `src/ui/menu.ts` :: MENU_SHARE, MENU_PAD, menuCap, PopupMenu.floor, PopupMenu.openUnder, PopupMenu.openBeside, MenuBar.open
+
+FORM-MENU-OVERLAP-FIX 1.2.0, rules 1 to 4. `MenuBar.open` placed its menus with `openAt`, the right-click routine. Its cap was the room under the point with a 120 px minimum, and when the menu still did not fit it was flipped above the point and clamped to 4 px from the window top, so in a short window a long menu (Edit, View) covered the bar. Submenus clamped their top to 4 px from the window top too, and had no cap of their own beyond the stylesheet's `calc(100vh - 8px)`.
+
+`openUnder` is the bar's routine now: the top is the button's bottom edge plus 4 and nothing moves it up; `max-height` is `menuCap(y)`, the smaller of three quarters of the window and the room down to 4 px from the bottom, set while the panel is `visibility: hidden` and before it is measured, so it never paints at another size. The menu keeps that top as its `floor`. `openBeside` reads the floor of the root menu, takes the same cap before measuring and never places a submenu above the floor; it still opens beside its row. The window closes an open menu on resize, which is how the cap follows the window height. Removed from `MenuBar.open` and `openBeside`:
+
+```ts
+b.menu.openAt(r.left, r.bottom + 4);
+```
+
+```ts
+this.panel.scrollTop = 0;
+const w = this.panel.offsetWidth, h = this.panel.offsetHeight, pad = 4;
+const right = row.right - 2, left = row.left - w + 2;
+const x = right + w <= window.innerWidth - pad ? right : Math.max(pad, left);
+const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
+```
 
 ## Unreleased · Settings > About shows the third-party licence texts
 

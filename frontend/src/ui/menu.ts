@@ -34,6 +34,9 @@ function setText(node: HTMLElement, text: string): void { if (node.textContent !
 function setClass(node: Element, name: string, on: boolean): void { if (node.classList.contains(name) !== on) node.classList.toggle(name, on); }
 function setDisabled(node: HTMLButtonElement, on: boolean): void { if (node.disabled !== on) node.disabled = on; }
 
+const MENU_SHARE = 0.75, MENU_PAD = 4;
+export const menuCap = (top: number): number => Math.max(0, Math.min(Math.floor(window.innerHeight * MENU_SHARE), Math.floor(window.innerHeight - top - MENU_PAD)));
+
 /** Items without the ids no command answers to; a submenu left empty goes too, and no separator is left leading, trailing or doubled. */
 export function trimMenu(items: MenuItem[], commands: MenuCommands): MenuItem[] {
   const out: MenuItem[] = [];
@@ -55,6 +58,7 @@ export class PopupMenu {
   private key = '';
   private openSub: PopupMenu | null = null;
   private subTop = 0;
+  private floor: number | null = null;
   onClose: (() => void) | null = null;
 
   constructor(private readonly commands: MenuCommands, private readonly parent: PopupMenu | null = null) {
@@ -164,16 +168,33 @@ export class PopupMenu {
     this.panel.style.visibility = '';
   }
 
-  /** A submenu beside its row: to the right, or to the left when the right has no room. */
+  /** A bar menu just under its button: never moved up, capped to three quarters of the window and the room below, the rest scrolls. */
+  openUnder(x: number, y: number): void {
+    this.floor = y;
+    this.refresh();
+    this.panel.style.visibility = 'hidden';
+    this.panel.hidden = false;
+    this.panel.style.maxHeight = `${menuCap(y)}px`;
+    this.panel.scrollTop = 0;
+    const w = this.panel.offsetWidth;
+    const left = Math.max(MENU_PAD, Math.min(x, window.innerWidth - w - MENU_PAD));
+    this.panel.style.left = `${Math.round(left)}px`;
+    this.panel.style.top = `${Math.round(y)}px`;
+    this.panel.style.visibility = '';
+  }
+
+  /** A submenu beside its row: to the right, or to the left when the right has no room; never above its root menu's floor. */
   private openBeside(row: DOMRect): void {
     this.refresh();
     this.panel.style.visibility = 'hidden';
     this.panel.hidden = false;
+    const floor = this.root().floor, pad = MENU_PAD;
+    this.panel.style.maxHeight = floor === null ? '' : `${menuCap(floor)}px`;
     this.panel.scrollTop = 0;
-    const w = this.panel.offsetWidth, h = this.panel.offsetHeight, pad = 4;
+    const w = this.panel.offsetWidth, h = this.panel.offsetHeight;
     const right = row.right - 2, left = row.left - w + 2;
     const x = right + w <= window.innerWidth - pad ? right : Math.max(pad, left);
-    const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
+    const y = Math.max(floor ?? pad, Math.min(row.top - pad, window.innerHeight - h - pad));
     this.panel.style.left = `${Math.round(x)}px`;
     this.panel.style.top = `${Math.round(y)}px`;
     this.panel.style.visibility = '';
@@ -346,7 +367,7 @@ export class MenuBar {
     this.openIndex = i;
     setClass(b.btn, 'is-open', true);
     const r = b.btn.getBoundingClientRect();
-    b.menu.openAt(r.left, r.bottom + 4);
+    b.menu.openUnder(r.left, r.bottom + 4);
     if (keyboard) b.menu.items()[0]?.focus();
   }
 
