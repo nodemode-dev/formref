@@ -61,3 +61,32 @@ def test_the_desktop_bundle_and_the_frozen_engine_carry_the_notices():
     assert '"../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"' in conf
     assert '--add-data "$root/THIRD-PARTY-NOTICES.txt:."' in (ROOT / "backend" / "freeze_engine").read_text(encoding="utf-8")
     assert '--add-data "%ROOT%\\THIRD-PARTY-NOTICES.txt;."' in (ROOT / "backend" / "freeze_engine.bat").read_text(encoding="utf-8")
+
+
+def test_packages_without_a_licence_file_carry_the_kept_text_and_its_source(notices):
+    text = (ROOT / "THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8")
+    sections = {(s.kind, s.name, s.version): s for s in notices.parse(text)}
+    kept = notices.notices_texts.available()
+    assert kept, "setup/licence_texts holds no texts"
+    for kind, entry in kept:
+        section = next(s for (k, n, v), s in sections.items() if k == kind and f"{n}-{v}" == entry)
+        assert section.files, f"{kind} {entry} has no licence text"
+        assert " below " in section.note and (" at " in section.note or "reconstructed from the SPDX" in section.note)
+    assert not any("its SPDX licence and repository are given above" in s.note for s in sections.values())
+    assert not any(s.note.endswith("its licence is given above.") for s in sections.values())
+
+
+def test_the_kept_text_names_the_upstream_ref_or_the_spdx_text(notices):
+    files, note = notices.notices_texts.vendored("crate", "ndk-sys", "0.6.0+11769913")
+    assert [name for name, _ in files] == ["LICENSE-APACHE", "LICENSE-MIT"]
+    assert "https://github.com/rust-mobile/ndk (folder ndk-sys) at 49bbbba16c58ff63cb8a0ad0eca5a9fb7ecaec25" in note
+    files, note = notices.notices_texts.vendored("crate", "selectors", "0.38.0")
+    assert "Mozilla Public License" in files[0][1]
+    assert "reconstructed from the SPDX MPL-2.0 text (spdx/license-list-data v3.29.0)" in note
+    assert notices.notices_texts.vendored("crate", "serde_json", "0.0.0") is None
+
+
+def test_the_check_names_a_kept_text_nothing_uses(notices, tmp_path, monkeypatch):
+    (tmp_path / "crate" / "gone-1.0.0").mkdir(parents=True)
+    monkeypatch.setattr(notices.notices_texts, "ROOT", str(tmp_path))
+    assert notices.check() == ["setup/licence_texts/crate/gone-1.0.0 is kept but nothing listed uses it"]
