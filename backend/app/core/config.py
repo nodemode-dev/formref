@@ -4,13 +4,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(getattr(sys, "_MEIPASS", "")).resolve() if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[3]
-VERSION = "0.46.1"
-NOTICES_NAME = "THIRD-PARTY-NOTICES.txt"
-
-
-def notices_path() -> Path:
-    """The full third-party licence texts: beside the frozen engine's files, or at the repository root from source."""
-    return ROOT / NOTICES_NAME
+VERSION = "0.46.2"
 
 @dataclass(frozen=True)
 class Settings:
