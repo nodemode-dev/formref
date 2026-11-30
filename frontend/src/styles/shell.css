@@ -64,13 +64,13 @@
 .menu-sep { height: 1px; margin: var(--space-1) var(--space-2); background: var(--border-color); }
 @property --menu-more { syntax: '<number>'; inherits: false; initial-value: 0; }
 .menu:not([hidden]) { display: flex; flex-direction: column; }
-.menu-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; --menu-more: 0; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - min(88px, 40%)), rgb(0 0 0 / calc(1 - var(--menu-more))) calc(100% - min(22px, 10%))); mask-image: linear-gradient(to bottom, #000 calc(100% - min(88px, 40%)), rgb(0 0 0 / calc(1 - var(--menu-more))) calc(100% - min(22px, 10%))); transition: --menu-more 160ms ease-out; }
-.menu-more { position: absolute; left: 50%; bottom: 6px; width: 56px; height: 12px; margin-left: -28px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--glass-border); border-radius: 999px; background: var(--glass-bg); color: var(--text-secondary); pointer-events: none; opacity: 0; transition: opacity 160ms ease-out; }
-.menu-more svg { width: 12px; height: 8px; }
-.menu.has-more > .menu-list { --menu-more: 1; scroll-padding-block-end: min(88px, 40%); transition-duration: 490ms; }
-.menu.has-more > .menu-more { opacity: 1; transition-duration: 490ms; }
-.menu.no-fade > .menu-list, .menu.no-fade > .menu-more { transition: none; }
-@media (prefers-reduced-motion: reduce) { .menu-list, .menu-more { transition: none; } }
+.menu-list, .ctx-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; --menu-more: 0; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - min(88px, 40%)), rgb(0 0 0 / calc(1 - var(--menu-more))) calc(100% - min(22px, 10%))); mask-image: linear-gradient(to bottom, #000 calc(100% - min(88px, 40%)), rgb(0 0 0 / calc(1 - var(--menu-more))) calc(100% - min(22px, 10%))); transition: --menu-more 160ms ease-out; }
+.menu-more, .ctx-more { position: absolute; left: 50%; bottom: 6px; width: 56px; height: 12px; margin-left: -28px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--glass-border); border-radius: 999px; background: var(--glass-bg); color: var(--text-secondary); pointer-events: none; opacity: 0; transition: opacity 160ms ease-out; }
+.menu-more svg, .ctx-more svg { width: 12px; height: 8px; }
+.menu.has-more > .menu-list, .ctx-menu.has-more > .ctx-list { --menu-more: 1; scroll-padding-block-end: min(88px, 40%); transition-duration: 490ms; }
+.menu.has-more > .menu-more, .ctx-menu.has-more > .ctx-more { opacity: 1; transition-duration: 490ms; }
+.menu.no-fade > .menu-list, .menu.no-fade > .menu-more, .ctx-menu.no-fade > .ctx-list, .ctx-menu.no-fade > .ctx-more { transition: none; }
+@media (prefers-reduced-motion: reduce) { .menu-list, .menu-more, .ctx-list, .ctx-more { transition: none; } }
 
 .dock { position: relative; overflow: hidden; }
 .workspace > .editor { grid-column: 2; }
@@ -97,7 +97,7 @@
 :root:not([data-right-panel="agent"]) [data-panel="agent"],
 :root[data-right-panel="agent"] [data-panel="inspector"] { display: none; }
 
-.ctx-menu { position: fixed; z-index: var(--z-dropdown); min-width: 236px; max-width: 320px; max-height: calc(100vh - var(--space-4)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-1); background: var(--bg-node); border: 1px solid var(--glass-border); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); color: var(--text-primary); font-size: 12px; }
+.ctx-menu { position: fixed; z-index: var(--z-dropdown); min-width: 236px; max-width: 320px; max-height: calc(100vh - var(--space-4)); display: flex; flex-direction: column; overflow: hidden; padding: var(--space-1); background: var(--bg-node); border: 1px solid var(--glass-border); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); color: var(--text-primary); font-size: 12px; }
 .ctx-item { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); width: 100%; height: 28px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: inherit; font: inherit; text-align: left; cursor: default; }
 .ctx-item:hover:not(:disabled), .ctx-item:focus-visible { background: var(--accent-soft); color: var(--text-primary); outline: none; }
 .ctx-item:disabled { color: var(--text-muted); opacity: .55; }

@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.47.0 · Right-click menus keep under the bar](#v0470--right-click-menus-keep-under-the-bar)
 - [v0.47.0 · The more-below hint](#v0470--the-more-below-hint)
 - [v0.47.0 · Bar menus stay under the bar](#v0470--bar-menus-stay-under-the-bar)
 - [Unreleased · Settings > About shows the third-party licence texts](#unreleased--settings--about-shows-the-third-party-licence-texts)
@@ -77,6 +78,32 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.47.0 · Right-click menus keep under the bar
+
+- refers-to: `src/ui/context-menu.ts` :: MORE, ContextMenu.floor, show, layer, place, showMore; `src/ui/menu.ts` :: barFloor, PopupMenu.openAt; `src/styles/shell.css` :: `.ctx-menu`, `.ctx-list`, `.ctx-more`
+
+FORM-MENU-OVERLAP-FIX 1.2.0, rule 5 and section 3b. `ContextMenu` is FormRef's own right-click renderer, apart from the bar's `PopupMenu`; every menu opened at a point goes through `show`: the board, item and connection menus (`app/gestures.ts`), tag chips and the tag cloud's More (`app/tag-cloud.ts`), the rating button (`app/rating.ts`) and saved searches (`app/saved-search.ts`). Its `place` clamped the top to `MARGIN` (8 px) from the window top, with only the stylesheet's `calc(100vh - var(--space-4))` as a cap, so a long menu opened low in a short window was pushed up over the bar.
+
+`show` takes the floor once per opening: the bottom of `.menubar` plus 4, or `MARGIN` when the bar does not show (the macOS system menu hides it with `display: none`, which `barFloor` reads as height 0). `place` sets `max-height: menuCap(floor)` on the still hidden layer before measuring, keeps the old pointer-corner placement (left of the point when the right has no room, submenus to the left of their row, shifted up when the bottom has no room) and only raises the top clamp from `MARGIN` to the floor. Submenus use the same floor and cap. Each layer is now a card holding `.ctx-list` and the `.ctx-more` pill, with the same CSS and timings as the bar menus and `showMore(layer, true)` before it is revealed. `ContextMenu` closes on resize, so the cap follows the window. The unused `PopupMenu.openAt` gets the same floor, cap and hint, so no point-anchored path is left with the old clamp. `tag-suggest` is a suggestion list under a text field, not a menu at a point, and is unchanged. Removed:
+
+```ts
+for (const entry of entries) layer.append(this.row(entry, depth));
+layer.addEventListener('scroll', () => this.trim(depth + 1), { passive: true });
+```
+
+```ts
+layer.style.top = `${Math.max(MARGIN, top)}px`;
+```
+
+```ts
+this.panel.style.maxHeight = `${Math.max(120, window.innerHeight - y - 4)}px`;
+const top = Math.max(4, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - 4));
+```
+
+```css
+.ctx-menu { overflow-y: auto; overscroll-behavior: contain; }
+```
 
 ## v0.47.0 · The more-below hint
 

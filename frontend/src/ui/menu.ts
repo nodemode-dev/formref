@@ -36,6 +36,7 @@ function setDisabled(node: HTMLButtonElement, on: boolean): void { if (node.disa
 
 const MENU_SHARE = 0.75, MENU_PAD = 4;
 export const menuCap = (top: number): number => Math.max(0, Math.min(Math.floor(window.innerHeight * MENU_SHARE), Math.floor(window.innerHeight - top - MENU_PAD)));
+export const barFloor = (): number => { const r = document.querySelector('.menubar')?.getBoundingClientRect(); return r && r.height > 0 ? r.bottom + MENU_PAD : MENU_PAD; };
 
 /** Items without the ids no command answers to; a submenu left empty goes too, and no separator is left leading, trailing or doubled. */
 export function trimMenu(items: MenuItem[], commands: MenuCommands): MenuItem[] {
@@ -154,19 +155,21 @@ export class PopupMenu {
     s?.close();
   }
 
-  /** Refreshes labels, checks and enabled states, then shows the menu at x, y, kept within the window; a menu taller than the window scrolls. */
+  /** Refreshes labels, checks and enabled states, then shows the menu at the point x, y, flipped when there is no room, never above the menu bar, with the bar menus' cap. */
   openAt(x: number, y: number): void {
+    this.floor = barFloor();
     this.refresh();
-    this.panel.style.maxHeight = `${Math.max(120, window.innerHeight - y - 4)}px`;
     this.panel.style.visibility = 'hidden';
     this.panel.hidden = false;
+    this.panel.style.maxHeight = `${menuCap(this.floor)}px`;
     this.list.scrollTop = 0;
     const { width: w, height: h } = this.panel.getBoundingClientRect();
     const fitsRight = x + w <= window.innerWidth - 4, fitsBelow = y + h <= window.innerHeight - 4;
     const left = Math.max(4, Math.min(fitsRight ? x : x - w, window.innerWidth - w - 4));
-    const top = Math.max(4, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - 4));
+    const top = Math.max(this.floor, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - 4));
     this.panel.style.left = `${Math.round(left)}px`;
     this.panel.style.top = `${Math.round(top)}px`;
+    this.showMore(true);
     this.panel.style.visibility = '';
   }
 
