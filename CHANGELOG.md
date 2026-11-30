@@ -1,5 +1,14 @@
 # FormRef changelog
 
+## v0.47.0 · 2026-11-30
+
+Menus never cover the menu bar, and a long menu shows that it has more rows below.
+
+- A menu from the menu bar opens just under its name and stays there. Before, a long menu such as Edit or View in a short window was moved up over the menu bar. It is now at most three quarters of the window tall, and the rest scrolls.
+- Submenus open beside their row as before, but never above the menu bar, with the same height limit.
+- Right-click menus, and the menus of the tag cloud, the rating button and saved searches, still open where you click, but no longer go over the menu bar and take the same height limit. Before, a long one opened low in a short window was pushed up over the bar.
+- A menu with more rows than fit fades out at its bottom and shows a small down arrow there until you reach the last row. A menu that fits looks as before. With reduced motion turned on, it shows and hides without fading.
+
 ## v0.46.2 · 2026-11-29
 
 Google Drive sign-in finishes, Codex and Cursor work from the Agent panel in the installed app and on Windows, and one data folder is served by one FormRef at a time.

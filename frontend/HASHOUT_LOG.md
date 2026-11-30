@@ -8,6 +8,9 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.47.0 · Right-click menus keep under the bar](#v0470--right-click-menus-keep-under-the-bar)
+- [v0.47.0 · The more-below hint](#v0470--the-more-below-hint)
+- [v0.47.0 · Bar menus stay under the bar](#v0470--bar-menus-stay-under-the-bar)
 - [Unreleased · Settings > About shows the third-party licence texts](#unreleased--settings--about-shows-the-third-party-licence-texts)
 - [Unreleased · The page holds the window key](#unreleased--the-page-holds-the-window-key)
 - [Unreleased · A reload tries the kept key first](#unreleased--a-reload-tries-the-kept-key-first)
@@ -75,6 +78,69 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.47.0 · Right-click menus keep under the bar
+
+- refers-to: `src/ui/context-menu.ts` :: MORE, ContextMenu.floor, show, layer, place, showMore; `src/ui/menu.ts` :: barFloor, PopupMenu.openAt; `src/styles/shell.css` :: `.ctx-menu`, `.ctx-list`, `.ctx-more`
+
+FORM-MENU-OVERLAP-FIX 1.2.0, rule 5 and section 3b. `ContextMenu` is FormRef's own right-click renderer, apart from the bar's `PopupMenu`; every menu opened at a point goes through `show`: the board, item and connection menus (`app/gestures.ts`), tag chips and the tag cloud's More (`app/tag-cloud.ts`), the rating button (`app/rating.ts`) and saved searches (`app/saved-search.ts`). Its `place` clamped the top to `MARGIN` (8 px) from the window top, with only the stylesheet's `calc(100vh - var(--space-4))` as a cap, so a long menu opened low in a short window was pushed up over the bar.
+
+`show` takes the floor once per opening: the bottom of `.menubar` plus 4, or `MARGIN` when the bar does not show (the macOS system menu hides it with `display: none`, which `barFloor` reads as height 0). `place` sets `max-height: menuCap(floor)` on the still hidden layer before measuring, keeps the old pointer-corner placement (left of the point when the right has no room, submenus to the left of their row, shifted up when the bottom has no room) and only raises the top clamp from `MARGIN` to the floor. Submenus use the same floor and cap. Each layer is now a card holding `.ctx-list` and the `.ctx-more` pill, with the same CSS and timings as the bar menus and `showMore(layer, true)` before it is revealed. `ContextMenu` closes on resize, so the cap follows the window. The unused `PopupMenu.openAt` gets the same floor, cap and hint, so no point-anchored path is left with the old clamp. `tag-suggest` is a suggestion list under a text field, not a menu at a point, and is unchanged. Removed:
+
+```ts
+for (const entry of entries) layer.append(this.row(entry, depth));
+layer.addEventListener('scroll', () => this.trim(depth + 1), { passive: true });
+```
+
+```ts
+layer.style.top = `${Math.max(MARGIN, top)}px`;
+```
+
+```ts
+this.panel.style.maxHeight = `${Math.max(120, window.innerHeight - y - 4)}px`;
+const top = Math.max(4, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - 4));
+```
+
+```css
+.ctx-menu { overflow-y: auto; overscroll-behavior: contain; }
+```
+
+## v0.47.0 · The more-below hint
+
+- refers-to: `src/ui/menu.ts` :: PopupMenu.list, the constructor, setItems, items, showSub, openAt, openUnder, openBeside, showMore; `src/styles/shell.css` :: `.menu`, `--menu-more`, `.menu-list`, `.menu-more`, `.has-more`, `.no-fade`
+
+FORM-MENU-OVERLAP-FIX 1.2.0, rule 8 and section 3a. A bar menu or submenu cut off by the cap shows a fade over its last rows and a 56 by 12 px pill with a thin down chevron, 6 px above its bottom edge, while rows remain below. The panel is now a card that does not scroll, holding `.menu-list`, which does, and the pill. The fade is a `mask-image` on the list, so the rows fade into the card's own `--bg-node` and the border and shadow are untouched; a gradient painted over the rows, or a mask on the card, would show as a band or fade the card. The pill takes `--glass-bg`, `--glass-border` and `--text-secondary` and cannot be clicked.
+
+`--menu-more` is a registered `@property` so the mask can animate: out over 160 ms at the last row (the base rule), back in over 490 ms (`.has-more`), since the transition of the state entered is the one that runs. `showMore(true)` runs while the panel is still `visibility: hidden`, with `no-fade` on for one forced style read, so a menu opens with the hint already in place and never fades it in. `scroll-padding-block-end` keeps a row focused with the arrow keys out of the fade. Reduced motion shows and hides it with no fade. Rows, separators and submenu rows go into the list; `items()`, `subTop` and every `scrollTop = 0` read the list. Nothing outside `menu.ts` reads the panel's children or `scrollTop`. Removed from the constructor and from `.menu`:
+
+```ts
+this.panel = el<HTMLElement>('<div class="menu" role="menu" data-no-i18n hidden></div>');
+this.panel.addEventListener('scroll', () => { if (this.panel.scrollTop !== this.subTop) this.closeSub(); }, { passive: true });
+```
+
+```css
+overflow-y: auto; overscroll-behavior: contain;
+```
+
+## v0.47.0 · Bar menus stay under the bar
+
+- refers-to: `src/ui/menu.ts` :: MENU_SHARE, MENU_PAD, menuCap, PopupMenu.floor, PopupMenu.openUnder, PopupMenu.openBeside, MenuBar.open
+
+FORM-MENU-OVERLAP-FIX 1.2.0, rules 1 to 4. `MenuBar.open` placed its menus with `openAt`, the right-click routine. Its cap was the room under the point with a 120 px minimum, and when the menu still did not fit it was flipped above the point and clamped to 4 px from the window top, so in a short window a long menu (Edit, View) covered the bar. Submenus clamped their top to 4 px from the window top too, and had no cap of their own beyond the stylesheet's `calc(100vh - 8px)`.
+
+`openUnder` is the bar's routine now: the top is the button's bottom edge plus 4 and nothing moves it up; `max-height` is `menuCap(y)`, the smaller of three quarters of the window and the room down to 4 px from the bottom, set while the panel is `visibility: hidden` and before it is measured, so it never paints at another size. The menu keeps that top as its `floor`. `openBeside` reads the floor of the root menu, takes the same cap before measuring and never places a submenu above the floor; it still opens beside its row. The window closes an open menu on resize, which is how the cap follows the window height. Removed from `MenuBar.open` and `openBeside`:
+
+```ts
+b.menu.openAt(r.left, r.bottom + 4);
+```
+
+```ts
+this.panel.scrollTop = 0;
+const w = this.panel.offsetWidth, h = this.panel.offsetHeight, pad = 4;
+const right = row.right - 2, left = row.left - w + 2;
+const x = right + w <= window.innerWidth - pad ? right : Math.max(pad, left);
+const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
+```
 
 ## Unreleased · Settings > About shows the third-party licence texts
 

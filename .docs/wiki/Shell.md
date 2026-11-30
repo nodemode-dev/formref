@@ -8,7 +8,7 @@ Every action lives once in `frontend/src/app/commands.ts` with its label, icon a
 
 ## Menubar
 
-File, Edit, View, Insert, Images, Organize, Window and Help sit in the top bar on Windows and Linux and in the macOS menu bar on a Mac (View, Menus in Window moves them into the window there). The tree is a list of command ids in `frontend/src/app/menus.ts`; labels, keys and enabled states come from the command table. F10 opens the first menu, Alt with a menu's first letter opens that menu unless the combination is a shortcut, and a menu taller than the window scrolls. In a narrow window the menubar scrolls sideways.
+File, Edit, View, Insert, Images, Organize, Window and Help sit in the top bar on Windows and Linux and in the macOS menu bar on a Mac (View, Menus in Window moves them into the window there). The tree is a list of command ids in `frontend/src/app/menus.ts`; labels, keys and enabled states come from the command table. F10 opens the first menu, Alt with a menu's first letter opens that menu unless the combination is a shortcut. A menu opens just under its name and never covers the menubar; it is at most three quarters of the window tall and the rest scrolls, with a fade and a small down arrow at its bottom while rows remain below. Submenus keep under the menubar too. In a narrow window the menubar scrolls sideways.
 
 ## Home
 
@@ -20,7 +20,7 @@ Preferences (Ctrl+,) is one window: a rail of categories on the left (General, C
 
 ## Right-click menu
 
-Right-click the canvas or a selection for iStack's menu in iStack's order: File, Edit, Canvas, Organize, Images, Layer, Lock, Add Note, Draw Mode, Slideshow, Delete, then FormRef's Insert and Ask Agent. Menus open in the overlay layer and close on Escape or an outside click.
+Right-click the canvas or a selection for iStack's menu in iStack's order: File, Edit, Canvas, Organize, Images, Layer, Lock, Add Note, Draw Mode, Slideshow, Delete, then FormRef's Insert and Ask Agent. Menus open in the overlay layer at the pointer and close on Escape or an outside click. They never go above the menubar's bottom edge, take the same three-quarter height limit as the menubar's menus, and show the same more-below hint.
 
 ## Board tabs
 

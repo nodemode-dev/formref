@@ -1,5 +1,6 @@
 import { icon } from './icons';
 import type { IconName } from './icons';
+import { barFloor, menuCap } from './menu';
 
 export type MenuEntry =
   | { separator: true }
@@ -9,10 +10,12 @@ export type MenuEntry =
 type ActionEntry = Extract<MenuEntry, { label: string }>;
 
 const MARGIN = 8;
+const MORE = '<svg viewBox="0 0 12 8"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 export class ContextMenu {
   private readonly layers: HTMLElement[] = [];
   private restoreFocus: HTMLElement | null = null;
+  private floor = MARGIN;
 
   constructor(private readonly root: HTMLElement) {
     document.addEventListener('pointerdown', event => {
@@ -28,6 +31,7 @@ export class ContextMenu {
 
   show(entries: MenuEntry[], x: number, y: number) {
     this.close();
+    this.floor = Math.max(MARGIN, barFloor());
     this.restoreFocus = document.activeElement as HTMLElement | null;
     const layer = this.layer(entries, 0);
     this.place(layer, x, y, null);
@@ -45,9 +49,17 @@ export class ContextMenu {
     layer.className = 'ctx-menu';
     layer.setAttribute('role', 'menu');
     layer.style.visibility = 'hidden';
-    for (const entry of entries) layer.append(this.row(entry, depth));
+    const list = document.createElement('div');
+    list.className = 'ctx-list';
+    list.setAttribute('role', 'none');
+    const more = document.createElement('div');
+    more.className = 'ctx-more';
+    more.setAttribute('aria-hidden', 'true');
+    more.innerHTML = MORE;
+    for (const entry of entries) list.append(this.row(entry, depth));
+    layer.append(list, more);
     layer.addEventListener('keydown', event => this.keys(event, layer, depth));
-    layer.addEventListener('scroll', () => this.trim(depth + 1), { passive: true });
+    list.addEventListener('scroll', () => { this.trim(depth + 1); this.showMore(layer); }, { passive: true });
     this.root.append(layer);
     this.layers.push(layer);
     return layer;
@@ -123,14 +135,27 @@ export class ContextMenu {
   }
 
   private place(layer: HTMLElement, x: number, y: number, anchor: DOMRect | null) {
+    layer.style.maxHeight = `${menuCap(this.floor)}px`;
     const { width, height } = layer.getBoundingClientRect();
     let left = x;
     let top = y;
     if (left + width > window.innerWidth - MARGIN) left = anchor ? anchor.left - width + 2 : window.innerWidth - width - MARGIN;
     if (top + height > window.innerHeight - MARGIN) top = Math.max(MARGIN, window.innerHeight - height - MARGIN);
     layer.style.left = `${Math.max(MARGIN, left)}px`;
-    layer.style.top = `${Math.max(MARGIN, top)}px`;
+    layer.style.top = `${Math.max(this.floor, top)}px`;
+    this.showMore(layer, true);
     layer.style.visibility = '';
+  }
+
+  private showMore(layer: HTMLElement, instant = false) {
+    const list = layer.firstElementChild as HTMLElement;
+    const more = list.scrollHeight - list.clientHeight - list.scrollTop > 1;
+    if (instant) layer.classList.add('no-fade');
+    if (layer.classList.contains('has-more') !== more) layer.classList.toggle('has-more', more);
+    if (instant) {
+      void getComputedStyle(layer.lastElementChild ?? layer).opacity;
+      layer.classList.remove('no-fade');
+    }
   }
 
   private items(layer: HTMLElement): HTMLButtonElement[] {
