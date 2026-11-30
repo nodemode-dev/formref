@@ -53,6 +53,7 @@ export const itemsOf = (def: MenuDef, commands: MenuCommands): MenuItem[] => tri
 
 export class PopupMenu {
   readonly panel: HTMLElement;
+  private readonly list: HTMLElement;
   private rows: Array<{ id: string; node: HTMLButtonElement }> = [];
   private subs: Array<{ sub: SubMenu; node: HTMLButtonElement; menu: PopupMenu }> = [];
   private key = '';
@@ -62,10 +63,11 @@ export class PopupMenu {
   onClose: (() => void) | null = null;
 
   constructor(private readonly commands: MenuCommands, private readonly parent: PopupMenu | null = null) {
-    this.panel = el<HTMLElement>('<div class="menu" role="menu" data-no-i18n hidden></div>');
+    this.panel = el<HTMLElement>('<div class="menu" role="menu" data-no-i18n hidden><div class="menu-list" role="none"></div><div class="menu-more" aria-hidden="true"><svg viewBox="0 0 12 8"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>');
+    this.list = q(this.panel, '.menu-list');
     document.getElementById('overlay-root')?.appendChild(this.panel);
     this.panel.addEventListener('contextmenu', (e) => e.preventDefault());
-    this.panel.addEventListener('scroll', () => { if (this.panel.scrollTop !== this.subTop) this.closeSub(); }, { passive: true });
+    this.list.addEventListener('scroll', () => { if (this.list.scrollTop !== this.subTop) this.closeSub(); this.showMore(); }, { passive: true });
   }
 
   get isOpen(): boolean { return !this.panel.hidden; }
@@ -78,11 +80,11 @@ export class PopupMenu {
     this.key = key;
     this.closeSub();
     for (const s of this.subs) s.menu.dispose();
-    this.panel.replaceChildren();
+    this.list.replaceChildren();
     this.rows = [];
     this.subs = [];
     for (const item of items) {
-      if (item === '-') { this.panel.appendChild(el<HTMLElement>('<div class="menu-sep"></div>')); continue; }
+      if (item === '-') { this.list.appendChild(el<HTMLElement>('<div class="menu-sep"></div>')); continue; }
       if (isSub(item)) {
         const node = el<HTMLButtonElement>('<button class="menu-item menu-sub" role="menuitem" aria-haspopup="menu" type="button"><span class="menu-check"></span><span class="menu-label"></span><span class="menu-keys"></span></button>');
         q(node, '.menu-keys').append(icon('chevron-right'));
@@ -92,7 +94,7 @@ export class PopupMenu {
         node.addEventListener('pointerenter', () => this.showSub(menu, node));
         node.addEventListener('click', () => this.showSub(menu, node));
         this.subs.push({ sub: item, node, menu });
-        this.panel.appendChild(node);
+        this.list.appendChild(node);
         continue;
       }
       const cmd = this.commands.get(item);
@@ -102,7 +104,7 @@ export class PopupMenu {
       node.addEventListener('pointerenter', () => this.closeSub());
       node.addEventListener('click', () => { this.root().close(); this.commands.run(item); });
       this.rows.push({ id: item, node });
-      this.panel.appendChild(node);
+      this.list.appendChild(node);
     }
   }
 
@@ -114,7 +116,7 @@ export class PopupMenu {
   private root(): PopupMenu { let m: PopupMenu = this; while (m.parent) m = m.parent; return m; }
 
   /** The rows a key can reach, in order: the enabled commands and submenu rows. */
-  items(): HTMLButtonElement[] { return Array.from(this.panel.children).filter((n): n is HTMLButtonElement => n instanceof HTMLButtonElement && !n.disabled); }
+  items(): HTMLButtonElement[] { return Array.from(this.list.children).filter((n): n is HTMLButtonElement => n instanceof HTMLButtonElement && !n.disabled); }
 
   /** This menu or, following the open submenus, the innermost one showing. */
   deepest(): PopupMenu { let m: PopupMenu = this; while (m.openSub?.isOpen) m = m.openSub; return m; }
@@ -140,7 +142,7 @@ export class PopupMenu {
     if (this.openSub === menu && menu.isOpen) return;
     this.closeSub();
     this.openSub = menu;
-    this.subTop = this.panel.scrollTop;
+    this.subTop = this.list.scrollTop;
     setClass(row, 'is-open', true);
     menu.onClose = () => setClass(row, 'is-open', false);
     menu.openBeside(row.getBoundingClientRect());
@@ -158,7 +160,7 @@ export class PopupMenu {
     this.panel.style.maxHeight = `${Math.max(120, window.innerHeight - y - 4)}px`;
     this.panel.style.visibility = 'hidden';
     this.panel.hidden = false;
-    this.panel.scrollTop = 0;
+    this.list.scrollTop = 0;
     const { width: w, height: h } = this.panel.getBoundingClientRect();
     const fitsRight = x + w <= window.innerWidth - 4, fitsBelow = y + h <= window.innerHeight - 4;
     const left = Math.max(4, Math.min(fitsRight ? x : x - w, window.innerWidth - w - 4));
@@ -175,11 +177,12 @@ export class PopupMenu {
     this.panel.style.visibility = 'hidden';
     this.panel.hidden = false;
     this.panel.style.maxHeight = `${menuCap(y)}px`;
-    this.panel.scrollTop = 0;
+    this.list.scrollTop = 0;
     const w = this.panel.offsetWidth;
     const left = Math.max(MENU_PAD, Math.min(x, window.innerWidth - w - MENU_PAD));
     this.panel.style.left = `${Math.round(left)}px`;
     this.panel.style.top = `${Math.round(y)}px`;
+    this.showMore(true);
     this.panel.style.visibility = '';
   }
 
@@ -190,14 +193,24 @@ export class PopupMenu {
     this.panel.hidden = false;
     const floor = this.root().floor, pad = MENU_PAD;
     this.panel.style.maxHeight = floor === null ? '' : `${menuCap(floor)}px`;
-    this.panel.scrollTop = 0;
+    this.list.scrollTop = 0;
     const w = this.panel.offsetWidth, h = this.panel.offsetHeight;
     const right = row.right - 2, left = row.left - w + 2;
     const x = right + w <= window.innerWidth - pad ? right : Math.max(pad, left);
     const y = Math.max(floor ?? pad, Math.min(row.top - pad, window.innerHeight - h - pad));
     this.panel.style.left = `${Math.round(x)}px`;
     this.panel.style.top = `${Math.round(y)}px`;
+    this.showMore(true);
     this.panel.style.visibility = '';
+  }
+
+  /** The more-below hint shows while rows remain under the list's bottom edge; instant sets it with no fade, for the first painted frame. */
+  private showMore(instant = false): void {
+    const l = this.list;
+    const more = this.root().floor !== null && !this.panel.hidden && l.scrollHeight - l.clientHeight - l.scrollTop > 1;
+    if (instant) setClass(this.panel, 'no-fade', true);
+    setClass(this.panel, 'has-more', more);
+    if (instant) { void getComputedStyle(this.panel.lastElementChild ?? this.panel).opacity; setClass(this.panel, 'no-fade', false); }
   }
 
   private refresh(): void {

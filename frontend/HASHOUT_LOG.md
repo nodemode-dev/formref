@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.47.0 · The more-below hint](#v0470--the-more-below-hint)
 - [v0.47.0 · Bar menus stay under the bar](#v0470--bar-menus-stay-under-the-bar)
 - [Unreleased · Settings > About shows the third-party licence texts](#unreleased--settings--about-shows-the-third-party-licence-texts)
 - [Unreleased · The page holds the window key](#unreleased--the-page-holds-the-window-key)
@@ -76,6 +77,23 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.47.0 · The more-below hint
+
+- refers-to: `src/ui/menu.ts` :: PopupMenu.list, the constructor, setItems, items, showSub, openAt, openUnder, openBeside, showMore; `src/styles/shell.css` :: `.menu`, `--menu-more`, `.menu-list`, `.menu-more`, `.has-more`, `.no-fade`
+
+FORM-MENU-OVERLAP-FIX 1.2.0, rule 8 and section 3a. A bar menu or submenu cut off by the cap shows a fade over its last rows and a 56 by 12 px pill with a thin down chevron, 6 px above its bottom edge, while rows remain below. The panel is now a card that does not scroll, holding `.menu-list`, which does, and the pill. The fade is a `mask-image` on the list, so the rows fade into the card's own `--bg-node` and the border and shadow are untouched; a gradient painted over the rows, or a mask on the card, would show as a band or fade the card. The pill takes `--glass-bg`, `--glass-border` and `--text-secondary` and cannot be clicked.
+
+`--menu-more` is a registered `@property` so the mask can animate: out over 160 ms at the last row (the base rule), back in over 490 ms (`.has-more`), since the transition of the state entered is the one that runs. `showMore(true)` runs while the panel is still `visibility: hidden`, with `no-fade` on for one forced style read, so a menu opens with the hint already in place and never fades it in. `scroll-padding-block-end` keeps a row focused with the arrow keys out of the fade. Reduced motion shows and hides it with no fade. Rows, separators and submenu rows go into the list; `items()`, `subTop` and every `scrollTop = 0` read the list. Nothing outside `menu.ts` reads the panel's children or `scrollTop`. Removed from the constructor and from `.menu`:
+
+```ts
+this.panel = el<HTMLElement>('<div class="menu" role="menu" data-no-i18n hidden></div>');
+this.panel.addEventListener('scroll', () => { if (this.panel.scrollTop !== this.subTop) this.closeSub(); }, { passive: true });
+```
+
+```css
+overflow-y: auto; overscroll-behavior: contain;
+```
 
 ## v0.47.0 · Bar menus stay under the bar
 
