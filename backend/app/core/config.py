@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(getattr(sys, "_MEIPASS", "")).resolve() if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[3]
-VERSION = "0.46.2"
+VERSION = "0.47.0"
 NOTICES_NAME = "THIRD-PARTY-NOTICES.txt"
 
 
