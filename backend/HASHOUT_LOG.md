@@ -8,6 +8,8 @@
 
 ## Contents
 
+- [Unreleased · Full third-party licence texts in every build](#unreleased--full-third-party-licence-texts-in-every-build)
+- [Unreleased · The family's canonical program finder 1.1.0](#unreleased--the-familys-canonical-program-finder-110)
 - [Unreleased · Google sign-in return, Windows shims, one service per data folder, panel turn tools, model import size](#unreleased--google-sign-in-return-windows-shims-one-service-per-data-folder-panel-turn-tools-model-import-size)
 - [Unreleased · The window key, and the agent access fixes](#unreleased--the-window-key-and-the-agent-access-fixes)
 - [Unreleased · agents sync copies the skills to .agents/skills](#unreleased--agents-sync-copies-the-skills-to-agentsskills)
@@ -62,6 +64,22 @@
 - [v0.2.0 · Canvas settings and snapping through MCP](#v020--canvas-settings-and-snapping-through-mcp)
 - [v0.1.0 · Local board service and SDK MCP](#v010--local-board-service-and-sdk-mcp)
 - [boot_backend.bat](#boot_backendbat)
+
+## Unreleased · Full third-party licence texts in every build
+
+- refers-to: `../setup/notices.py`, `../setup/notices_crates.py`, `../THIRD-PARTY-NOTICES.txt`; `app/core/config.py` :: NOTICES_NAME, notices_path; `app/main.py` :: notices; `formref_engine.py` :: selfcheck; `freeze_engine`, `freeze_engine.bat`; `../src-tauri/tauri.conf.json` :: bundle.resources; `tests/test_notices.py`
+
+NOTICE.md listed each component and `licenses/third-party/` kept some texts, but the app shipped no licence text for the several hundred Rust crates in the desktop shell, and the copy was not checked against what ships. `python setup/notices.py` (FormDAM's generator, adapted) writes `THIRD-PARTY-NOTICES.txt` at the repository root from four sources. Python: `requirements.txt` and everything it requires, markers evaluated for macOS, Linux and Windows at 3.12, with every licence, copying, notice or authors file the distribution lists, plus the interpreter's LICENSE.txt and PyInstaller, whose bootloader is embedded in the frozen engine (its GPL text carries the bootloader exception). A package only another platform installs (pywinpty, pywin32, pywin32-ctypes on Windows; jeepney and SecretStorage on Linux) is read from a wheel in the `--wheels` folder, or kept from the previous file. JavaScript: the packages `package-lock.json` does not mark dev, with the licence files from `node_modules`. Rust: every registry crate Cargo.lock reaches from `formref-desktop` and from `formref-core`, with the licence files from the cargo registry cache; a crate whose package carries no licence file is listed with its SPDX licence and repository and a note. Models: each entry in `core/models.py` MODELS, with its source, authors, whether it is bundled, and the Apache-2.0 text by reference to FormRef's own LICENSE. Identical texts are printed once at the end; written twice in the same environment the file is byte-identical.
+
+`--check` reads only the committed file, the requirement pins, the installed packages, the lock files and MODELS, so it runs in CI without cargo or the network; it fails when a pinned package, an installed package, a production npm package, a locked crate or a model has no section, or a section no longer ships. The file goes into the desktop bundle beside LICENSE and NOTICE.md, into the frozen engine (whose `--selfcheck` now fails without it), and `GET /api/notices` serves it as text, read once with a 16 MiB cap, 404 when it is not there.
+
+## Unreleased · The family's canonical program finder 1.1.0
+
+- refers-to: `app/agent/agent_lookup.py` (the family's file, 1.1.0, copied byte for byte from FormVis `backend/app/services/agent_lookup.py`, sha256 313fcd40541199c920314516026a0b225aeb4915e9a5dc26bf51d1ba05f1da8e) :: plain_name, batch_file, shim_target, cmd_safe, CommandLineRefused, start_argv; `app/agent_manifest.py` :: LOOKUP_HASHES; `app/main.py` :: command_line_refused; `tests/test_windows_start.py`
+
+FormRef's 1.1.0 was its own build of the Windows starter; the family now shares one 1.1.0, so the file was replaced as a whole and the recorded hash for 1.1.0 changed with it. What it adds over FormRef's copy: pnpm shims (NODE_PATH allowed, not carried over) and bun shims are followed as well as npm ones, with one runner required across the shim's lines; a `::$DATA` stream name counts as part of the `.cmd` or `.bat` name; and a program path with a space may not hold `@` or be followed by an empty word or one with a space, since `cmd /c` would drop its quotes. FormRef had no wrapper of its own around the finder, so nothing else was removed.
+
+The refusal is now `CommandLineRefused`, an `OSError`, where FormRef's copy raised `ValueError`. The callers already catch `OSError` (Chat's turn, the panel turn's `Exception`), but a Claude Code or program tab opened through the window would have reached the service's storage handler and shown "Local storage operation failed". `main.py` maps `CommandLineRefused` to 422 with its own sentence and the code `command_line_refused`, ahead of the `OSError` handler.
 
 ## Unreleased · Google sign-in return, Windows shims, one service per data folder, panel turn tools, model import size
 

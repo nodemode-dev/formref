@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [Unreleased · Settings > About shows the third-party licence texts](#unreleased--settings--about-shows-the-third-party-licence-texts)
 - [Unreleased · The page holds the window key](#unreleased--the-page-holds-the-window-key)
 - [Unreleased · A reload tries the kept key first](#unreleased--a-reload-tries-the-kept-key-first)
 - [Unreleased · A reset agent choice is told once](#unreleased--a-reset-agent-choice-is-told-once)
@@ -74,6 +75,12 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## Unreleased · Settings > About shows the third-party licence texts
+
+- refers-to: `src/ui/notices.ts` (new) :: registerNotices; `src/main.ts`; `index.html` :: #third-party-notices; `src/styles/prefs.css` :: .prefs-notices, .prefs-notices-text; `src/lib/i18n/tables/*.json`
+
+A closed `details` under the About sentence. The first time it is opened it reads `GET /api/notices` (a plain read, no window key) and puts the text into a scrolling `pre` of fixed height, so opening it moves nothing below the group and the panel does not grow with 1.6 MB of text. A failed read says so and tries again on the next opening. The `pre` is `data-no-i18n`; the summary and the two status sentences are in every full language table (es-MX and fr-CA fall back as they do for every key). Checked in headless Chromium against a running service: the summary reads "Third-party licence texts", the text arrives in full (1,637,161 characters) and the console has no errors.
 
 ## Unreleased · The page holds the window key
 

@@ -6,11 +6,11 @@ import mimetypes
 import re
 from urllib.parse import urlparse
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi.responses import JSONResponse, FileResponse, PlainTextResponse
 from starlette.middleware.cors import CORSMiddleware
 from .core import engine_log, origins, startup
 from .core.window_key import WindowKeyGuard
-from .core.config import ROOT, VERSION, settings
+from .core.config import ROOT, VERSION, notices_path, settings
 from .core.engine import broker, EngineError
 from .core.extensions import registry
 from .core.store import MissingBoard, RevisionConflict
@@ -25,7 +25,7 @@ from .routers.searches import router as searches_router
 from .routers.practice import router as practice_router
 from .routers.demos import router as demos_router
 from .agent.service import agents
-from .agent import terminal
+from .agent import agent_lookup, terminal
 from .mcp_server import mcp as mcp_server
 
 mimetypes.add_type("text/javascript", ".js")
@@ -122,6 +122,10 @@ async def engine_error(request, exc):
 async def bad_input(request, exc):
     return JSONResponse(status_code=422, content={"detail": str(exc)})
 
+@app.exception_handler(agent_lookup.CommandLineRefused)
+async def command_line_refused(request, exc):
+    return JSONResponse(status_code=422, content={"detail": str(exc), "code": "command_line_refused"})
+
 @app.exception_handler(OSError)
 async def storage_error(request, exc):
     log.error("Storage operation failed: %s", exc)
@@ -130,6 +134,19 @@ async def storage_error(request, exc):
 @app.get("/api/health")
 def health():
     return {"status": "ok", "app": "formref", "version": VERSION, "engine": "rust", "engine_built": settings.engine_path.is_file(), "protocol": "formref-board-v1"}
+
+NOTICES_CAP = 16 * 1024 * 1024
+
+@app.get("/api/notices", response_class=PlainTextResponse)
+def notices():
+    try:
+        with open(notices_path(), "r", encoding="utf-8") as handle:
+            text = handle.read(NOTICES_CAP + 1)
+    except OSError:
+        return JSONResponse(status_code=404, content={"detail": "The third-party notices are not in this build."})
+    if len(text) > NOTICES_CAP:
+        return JSONResponse(status_code=500, content={"detail": "The third-party notices file is larger than expected."})
+    return PlainTextResponse(text)
 
 @app.get("/api/capabilities")
 def capabilities():

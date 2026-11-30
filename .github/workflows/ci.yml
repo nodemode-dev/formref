@@ -82,6 +82,8 @@ jobs:
       - name: Family layers, MCP, terminal socket, boards, iStack and the clipper
         working-directory: backend
         run: python -m pytest tests -q -p no:cacheprovider
+      - name: Third-party notices cover what ships
+        run: python setup/notices.py --check
 
   window:
     runs-on: ubuntu-latest
