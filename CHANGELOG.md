@@ -1,5 +1,11 @@
 # FormRef changelog
 
+## v0.47.1 · 2026-11-30
+
+A small fix release for Windows. 0.47.0 was never published, so this release also carries everything listed under it.
+
+- On Windows the app builds again. The step that packs the engine stopped with "unrecognized arguments", because the licence notices file and the option after it ran together into one argument.
+
 ## v0.47.0 · 2026-11-30
 
 Menus never cover the menu bar, and a long menu shows that it has more rows below.
