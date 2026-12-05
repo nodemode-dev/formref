@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://formref.formai.studio/"><b>Download FormRef on formai.studio</b></a> ·
+  <a href="https://formref.formai.tools/"><b>Download FormRef on formai.tools</b></a> ·
   <a href="#run-it-from-source">Run it from source</a>
 </p>
 
@@ -114,9 +114,9 @@
 
 | Platform | Download | Release |
 |---|---|---|
-| macOS | [Download FormRef for macOS](https://formai.studio/get/formref/macos) | [FormRef releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formref-v&expanded=true) |
-| Windows | [Download FormRef for Windows](https://formai.studio/get/formref/windows) | [FormRef releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formref-v&expanded=true) |
-| Linux | [Download FormRef for Linux](https://formai.studio/get/formref/linux) | [FormRef releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formref-v&expanded=true) |
+| macOS | [Download FormRef for macOS](https://formai.tools/get/formref/macos) | [FormRef releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formref-v&expanded=true) |
+| Windows | [Download FormRef for Windows](https://formai.tools/get/formref/windows) | [FormRef releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formref-v&expanded=true) |
+| Linux | [Download FormRef for Linux](https://formai.tools/get/formref/linux) | [FormRef releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formref-v&expanded=true) |
 
 All FormRef builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler); this repo holds the source.
 
