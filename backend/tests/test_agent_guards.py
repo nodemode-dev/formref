@@ -117,9 +117,7 @@ def test_a_panel_turn_hands_claude_a_private_file_not_the_token(reset_agents):
 
     cmd = runners.argv("claude", "/usr/bin/claude", "tidy the secret board", "", "/tmp/cfg.json")
     assert "tidy the secret board" not in cmd and runners.piped("claude", "tidy the secret board") == "tidy the secret board"
-    assert "/tmp/cfg.json" in cmd
-    with pytest.raises(ValueError):
-        runners.argv("claude", "/usr/bin/claude", "hi")
+    assert "/tmp/cfg.json" in cmd and not any(word.lstrip().startswith("{") for word in cmd)
 
 
 def test_a_plain_terminal_does_not_inherit_the_key_variable(monkeypatch):

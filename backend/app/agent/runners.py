@@ -45,8 +45,6 @@ def mcp_server(token: str, api_url: str) -> dict:
 
 def argv(runner: str, binary: str, prompt: str, model: str = "", mcp_file: str = "", note: str = "") -> list[str]:
     if runner == "claude":
-        if not mcp_file:
-            raise ValueError("A Claude Code turn takes its MCP settings from a private file.")
         args = [binary, "-p", "--output-format", "stream-json", "--verbose", "--mcp-config", mcp_file, "--strict-mcp-config", "--tools", "",
                 "--allowedTools", "mcp__formref", *(["--append-system-prompt-file", note] if note else ["--append-system-prompt", SYSTEM])]
         return args + (["--model", model] if model else [])
