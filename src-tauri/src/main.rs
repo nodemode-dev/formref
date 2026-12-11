@@ -270,7 +270,7 @@ fn fail(app: &AppHandle, failure: engine_start::Failure, log: Option<&Path>) {
         let text = js_string(&message);
         let _ = splash.set_size(LogicalSize::new(640.0, 420.0));
         let _ = splash.center();
-        let _ = splash.eval(&format!(
+        let _ = splash.eval(format!(
             "var p=document.querySelector('p');p.textContent={text};p.style.height='auto';p.style.lineHeight='17px';p.style.padding='0 24px';p.style.whiteSpace='pre-wrap';p.style.overflowWrap='anywhere';p.style.userSelect='text';p.style.webkitUserSelect='text';document.body.style.paddingTop='24px';document.body.style.overflowY='auto';document.querySelector('.bar').style.display='none';"
         ));
         let _ = splash.show();

@@ -23,6 +23,13 @@ src-tauri/
   windows/hooks.nsh                  Windows installer: end the running sidecars before files change
 ```
 
+## v0.48.0 · clippy passes on the shell
+
+- refers-to: src/main.rs :: the splash's failure text (`splash.eval`)
+- kind: fix
+
+`cargo clippy --locked -- -D warnings` stopped on `needless_borrows_for_generic_args`: `WebviewWindow::eval` takes any `Into<String>`, so the formatted script is handed over as it is instead of borrowed. Behaviour is unchanged. CI does not run clippy on the shell; it was found running it for this release.
+
 ## v0.48.0 · The interface size is the window's page zoom
 
 - refers-to: src/ui_scale.rs :: saved, apply, ui_scale_get, ui_scale_set; src/main.rs :: main (invoke_handler, on_page_load); build.rs; permissions/window-controls.toml :: formref-ui-scale; capabilities/main-window.json; Cargo.toml :: serde_json; Cargo.lock
