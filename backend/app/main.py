@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, FileResponse, PlainTextResponse
 from starlette.middleware.cors import CORSMiddleware
-from .core import engine_log, origins, startup
+from .core import engine_log, origins, page_policy, startup
 from .core.window_key import WindowKeyGuard
 from .core.config import ROOT, VERSION, notices_path, settings
 from .core.engine import broker, EngineError
@@ -166,16 +166,19 @@ for mcp_route in MCP_HTTP.routes:
     app.router.routes.insert(0, mcp_route)
 
 @app.get("/{path:path}")
-def frontend(path: str):
+def frontend(path: str, request: Request):
     if path.startswith("api/"):
         return JSONResponse(status_code=404, content={"detail": "API route does not exist."})
     directory = (ROOT / "frontend" / "dist").resolve()
     candidate = (directory / path).resolve()
     if not candidate.is_relative_to(directory):
         return JSONResponse(status_code=404, content={"detail": "File does not exist."})
+    host = request.headers.get("host", "")
     if candidate.is_file():
+        if candidate.suffix.lower() == ".html":
+            return FileResponse(candidate, headers={"Content-Security-Policy": page_policy.header(candidate, host)})
         return FileResponse(candidate)
     index = directory / "index.html"
     if index.is_file():
-        return FileResponse(index, headers={"Cache-Control": "no-cache"})
+        return FileResponse(index, headers={"Cache-Control": "no-cache", "Content-Security-Policy": page_policy.header(index, host)})
     return JSONResponse(status_code=503, content={"detail": "Frontend is not built. Run ./formref build or ./formref dev."})

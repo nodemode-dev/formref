@@ -8,6 +8,7 @@
 
 ## Contents
 
+- [v0.48.1 · The window's pages carry a Content-Security-Policy](#v0481--the-windows-pages-carry-a-content-security-policy)
 - [v0.48.0 · Install tabs for the five agent programs](#v0480--install-tabs-for-the-five-agent-programs)
 - [v0.48.0 · Chat sends the message on standard input](#v0480--chat-sends-the-message-on-standard-input)
 - [v0.48.0 · The Terminal tab's shell on Windows](#v0480--the-terminal-tabs-shell-on-windows)
@@ -70,6 +71,18 @@
 - [v0.2.0 · Canvas settings and snapping through MCP](#v020--canvas-settings-and-snapping-through-mcp)
 - [v0.1.0 · Local board service and SDK MCP](#v010--local-board-service-and-sdk-mcp)
 - [boot_backend.bat](#boot_backendbat)
+
+## v0.48.1 · The window's pages carry a Content-Security-Policy
+
+- refers-to: `app/core/page_policy.py` (new) :: INLINE_SCRIPT, LOOPBACK_HOST, EMBED_FRAMES, script_hashes, header; `app/main.py` :: frontend; `../src-tauri/tauri.conf.json` :: app.security.csp, devCsp
+- kind: rationale
+- logged: v0.48.1 · 2026-12-11
+
+What reached the main window before this: nothing. The packaged shell opens it with `WebviewUrl::External` at the engine's `http://127.0.0.1:<port>/` (`open_main` in `src-tauri/src/main.rs`), and Tauri adds `app.security.csp` only to pages it serves itself from the bundle (the splash). In `tauri dev` the window loads Vite's page directly (Tauri 2.12 proxies the dev server only on mobile), so `devCsp` did not reach it either. The engine sent no policy header, so the hand-kept hash in `tauri.conf.json` had drifted with nothing to notice.
+
+`frontend` now sends `Content-Security-Policy` on every HTML file it serves from `frontend/dist` (index.html, its fallback for every other path, and splash.html). `page_policy.header` takes `script-src 'self'` plus the sha256 of each inline `<script>` without `src` in the file being served, read from the file itself (line endings normalised as the browser does) and cached by modification time and size, so a changed head script can never fall out of step again. The other directives are the shell's policy with three changes the window needs: `connect-src` adds `ws://<host>` for the terminal tabs' socket (the Host header is used only when it is a loopback name with an optional port, already enforced by `local_access`), `frame-src` lists the embed players `src/lib/media.ts` builds (YouTube's no-cookie host, Vimeo, Spotify, SoundCloud, Google Maps and its `www.google.com` redirect, OpenStreetMap) instead of `'none'`, which would have blanked every player card, and `ipc:` with `http://ipc.localhost` stay for Tauri's IPC. `style-src` keeps `'unsafe-inline'` because the window and the terminal set style attributes. A new embed service needs its host in `EMBED_FRAMES` and in both shell policies.
+
+Checked with the engine on a private port and headless Chrome at 4x CPU and a slow network: the header is on `/` and `/splash.html` and not on other files, its two hashes match the built page's two inline scripts, and a new board with a pasted picture, YouTube, OpenStreetMap and Vimeo cards, a Terminal tab (its socket accepted and the shell prompt shown) and Preferences logged no violation. A deliberate inline script and an `example.com` frame were both refused, so the policy is enforced.
 
 ## v0.48.0 · Install tabs for the five agent programs
 
