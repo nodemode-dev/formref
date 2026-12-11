@@ -47,8 +47,8 @@
     ],
     "security": {
       "capabilities": ["main-window"],
-      "csp": "default-src 'self'; script-src 'self' 'sha256-yBVVSQpNPuoZdx1EtiNlrAvz6wJCMF7+zoplR8Xa+Mg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'",
-      "devCsp": "default-src 'self'; script-src 'self' 'sha256-yBVVSQpNPuoZdx1EtiNlrAvz6wJCMF7+zoplR8Xa+Mg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost ws://localhost:5320 ws://127.0.0.1:5320; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'"
+      "csp": "default-src 'self'; script-src 'self' 'sha256-QZOlQLvGKkVCcHSME76xZ03qoYUI+lBKkTCwgTvMd40=' 'sha256-iPhXODpTHsZNz7lP2Zp+lze+1KfL5IujvBzH6e8HwvU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'",
+      "devCsp": "default-src 'self'; script-src 'self' 'sha256-QZOlQLvGKkVCcHSME76xZ03qoYUI+lBKkTCwgTvMd40=' 'sha256-iPhXODpTHsZNz7lP2Zp+lze+1KfL5IujvBzH6e8HwvU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost ws://localhost:5320 ws://127.0.0.1:5320; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'"
     }
   },
   "bundle": {

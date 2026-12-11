@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.48.0 · 26 themes with FORM-DARK, the FormRef accent for new users, readable text on any accent](#v0480--26-themes-with-form-dark-the-formref-accent-for-new-users-readable-text-on-any-accent)
 - [v0.48.0 · Interface size in Preferences, the View menu and the palette](#v0480--interface-size-in-preferences-the-view-menu-and-the-palette)
 - [v0.48.0 · The interface scale engine](#v0480--the-interface-scale-engine)
 - [v0.48.0 · The applications menu notice and its switch](#v0480--the-applications-menu-notice-and-its-switch)
@@ -84,6 +85,18 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.48.0 · 26 themes with FORM-DARK, the FormRef accent for new users, readable text on any accent
+
+- refers-to: `src/styles/tokens.css` :: `:root` (`--accent-color`, `--accent-contrast`, `--text-on-accent`), `:root[data-theme="form-dark"]`, `paper`, `mist`, `sage`, `blossom`, the light blocks; `index.html` :: `html[data-theme]`, the head script, `#theme-select`, `#accent-select`; `src/lib/accent.ts` (new) :: accentInk; `src/app/bindings.ts` :: OLED_THEMES, the `theme-select` and `accent-select` handlers; `src/app/commands/view.ts` :: preferences; `src/lib/i18n/tables/*.json`; `../src-tauri/tauri.conf.json` :: csp, devCsp
+
+The family offers 26 themes per app. FormRef had 29: FormDeck's 16 family themes and 13 of its own (90s, Duck, the four Pro themes, Classic, Solarized Dark, the two Adwaita themes, Breeze Dark, Soft Light, Soft Dark). Its own stay. The family set adds FORM-DARK and four light themes, Paper, Mist, Sage and Blossom, mapped onto FormRef's tokens (the family's grid lines become FormRef's dot colour: the board draws dots at 32% of `--grid-color`, so each new light theme uses its `--border-light`, as Sand does, and FORM-DARK uses `#777777`, as AMOLED Black does). To reach 26, family dark themes were dropped from the end of the family's order: Ember, Violet Haze, Slate, Mono, Deep Ocean, Rose Noir, Terminal Green and High Contrast. Their options stay in the list `hidden` and `disabled` and their token blocks stay, so a person who saved one keeps it, sees it named in the picker, and can switch away, but cannot pick it again. The picker offers 26: FORM-DARK first, then the rest in their old order, 13 of them light. FORM-DARK is FormPortal's AMOLED theme under that name, the same values as FormRef's AMOLED Black (true black window, panels, nodes and canvas, `#141414` inputs and menus); both carry the `data-oled` flag, set by the head script and the picker, so the black first paint and the Preferences group rule apply to both. AMOLED Black was already true black on every surface.
+
+New users get FORM-DARK and the FormRef accent `#c9a27a`: the head script's fallback, the `html` attribute, the Preferences command's fallback and the CSS default changed; the stored `formref-theme` and `formref-accent` keys and their meaning did not, so saved choices load as before. The shared `nodemode_ui_settings` record's default accent is FormRef's too.
+
+Text on the accent was `--text-on-accent`, set per theme (`#111111` on dark themes, `#ffffff` on light ones), whatever the accent. `--accent-ink` already names FormRef's stronger accent shade (hovered primary buttons, active rows), so the readable ink is `--accent-contrast`: black or white by contrast with the accent (`accentInk`, the family's formula), `#000000` for the default, set by the head script for a saved accent and by the accent picker as it changes. `--text-on-accent` is now `var(--accent-contrast)` for every theme, and the nine light blocks no longer set it (the light one by hand, the other eight by a short script repeating it). Primary buttons, their hover, the active Preferences tab and the comment badge all read it.
+
+The head script changed, so the CSP hash in `tauri.conf.json` was recomputed. The recorded hash already matched no script in the page (the bootstrap had grown since it was taken); both policies now list the bootstrap's hash and that of the small language script after it. The four new theme names are in all 23 full tables (FORM-DARK kept as written, as a name). Checked in Chromium on the built window: a new profile opens on FORM-DARK, black, with the tan accent and black text on it; a saved Paper with the old orange keeps both, with black text; a saved Ember keeps Ember, shown in the picker, which offers 26; a dark theme with a blue accent gets white text.
 
 ## v0.48.0 · Interface size in Preferences, the View menu and the palette
 

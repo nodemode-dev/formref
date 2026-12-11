@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="studio" data-left-dock="open" data-right-dock="open" data-right-panel="inspector">
+<html lang="en" data-theme="form-dark"data-left-dock="open" data-right-dock="open" data-right-panel="inspector">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -11,11 +11,16 @@
   <script>
     try {
       var root = document.documentElement, store = window.localStorage;
-      root.dataset.theme = store.getItem('formref-theme') || 'studio';
-      if ({ 'amoled': 1 }[root.dataset.theme] === 1) root.dataset.oled = '';
+      root.dataset.theme = store.getItem('formref-theme') || 'form-dark';
+      if ({ 'amoled': 1, 'form-dark': 1 }[root.dataset.theme] === 1) root.dataset.oled = '';
       root.dataset.illustrator = store.getItem('formref-illustrator') === 'on' ? 'on' : 'off';
       var accent = store.getItem('formref-accent');
-      if (accent) root.style.setProperty('--accent-color', accent);
+      if (accent && /^#[0-9a-fA-F]{6}$/.test(accent)) {
+        root.style.setProperty('--accent-color', accent);
+        var lin = function (c) { c = parseInt(accent.substr(c, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+        var lum = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
+        root.style.setProperty('--accent-contrast', (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05) ? '#000000' : '#ffffff');
+      }
       root.dataset.leftDock = store.getItem('formref-left-dock') === 'collapsed' ? 'collapsed' : 'open';
       root.dataset.rightDock = store.getItem('formref-right-dock') === 'collapsed' ? 'collapsed' : 'open';
       var panel = store.getItem('formref-right-panel');
@@ -578,22 +583,27 @@
       <h3 class="prefs-label">Appearance</h3>
       <label class="field-row"><span>Appearance</span>
         <select id="theme-select">
+          <option value="form-dark">FORM-DARK</option>
           <option value="studio">Studio Dark</option>
           <option value="light">Studio Light</option>
           <option value="midnight">Midnight</option>
           <option value="forest">Forest</option>
           <option value="sand">Sand</option>
-          <option value="mono">Mono</option>
+          <option value="mono" hidden disabled>Mono</option>
           <option value="nodemode-dark">NodeMode Dark</option>
           <option value="github-dark">GitHub Dark</option>
-          <option value="ember">Ember</option>
-          <option value="violet">Violet Haze</option>
-          <option value="slate">Slate</option>
-          <option value="ocean">Deep Ocean</option>
-          <option value="rose">Rose Noir</option>
-          <option value="terminal">Terminal Green</option>
-          <option value="contrast">High Contrast</option>
+          <option value="ember" hidden disabled>Ember</option>
+          <option value="violet" hidden disabled>Violet Haze</option>
+          <option value="slate" hidden disabled>Slate</option>
+          <option value="ocean" hidden disabled>Deep Ocean</option>
+          <option value="rose" hidden disabled>Rose Noir</option>
+          <option value="terminal" hidden disabled>Terminal Green</option>
+          <option value="contrast" hidden disabled>High Contrast</option>
           <option value="amoled">AMOLED Black</option>
+          <option value="paper">Paper</option>
+          <option value="mist">Mist</option>
+          <option value="sage">Sage</option>
+          <option value="blossom">Blossom</option>
           <option value="nineties">90s</option>
           <option value="duck">Duck</option>
           <option value="pro-dark">Pro Dark</option>
@@ -609,7 +619,7 @@
           <option value="soft-dark">Soft Dark</option>
         </select>
       </label>
-      <label class="field-row"><span>Accent</span><input id="accent-select" type="color" value="#f97316"></label>
+      <label class="field-row"><span>Accent</span><input id="accent-select" type="color" value="#c9a27a"></label>
       </section>
       <section class="prefs-group">
       <h3 class="prefs-label">Interface size</h3>

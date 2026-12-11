@@ -5,6 +5,7 @@ import { onPdfText } from './pdf-text';
 import { isColor } from '../lib/color';
 import { nativeInvoke } from '../lib/host';
 import type { NativeWindow } from '../lib/host';
+import { accentInk } from '../lib/accent';
 import { icon } from '../ui/icons';
 import { NOTE_FONTS } from '../ui/scene';
 import {
@@ -18,6 +19,8 @@ import type { CommandDef } from './commands';
 import { registry } from './registry';
 import { replaceActiveWithNext } from './tabs';
 import { textCommand } from './card-fit';
+
+const OLED_THEMES = new Set(['amoled', 'form-dark']);
 
 for (const node of document.querySelectorAll<HTMLElement>('[data-icon]')) node.prepend(icon(node.dataset.icon!));
 
@@ -322,16 +325,17 @@ $('theme-select').addEventListener('change', () => {
   const theme = $<HTMLSelectElement>('theme-select').value;
   const root = document.documentElement;
   root.dataset.theme = theme;
-  if (theme === 'amoled') { if (root.dataset.oled === undefined) root.dataset.oled = ''; } else if (root.dataset.oled !== undefined) delete root.dataset.oled;
+  if (OLED_THEMES.has(theme)) { if (root.dataset.oled === undefined) root.dataset.oled = ''; } else if (root.dataset.oled !== undefined) delete root.dataset.oled;
   try {
     localStorage.setItem('formref-theme', theme);
     const shared = JSON.parse(localStorage.getItem('nodemode_ui_settings') || '{}') as Record<string, unknown>;
-    localStorage.setItem('nodemode_ui_settings', JSON.stringify({ appearance: 3, accentColor: '#f97316', intensity: 1, ...shared, theme }));
+    localStorage.setItem('nodemode_ui_settings', JSON.stringify({ appearance: 3, accentColor: '#c9a27a', intensity: 1, ...shared, theme }));
   } catch { }
 });
 $('accent-select').addEventListener('input', () => {
   const color = $<HTMLInputElement>('accent-select').value;
   document.documentElement.style.setProperty('--accent-color', color);
+  document.documentElement.style.setProperty('--accent-contrast', accentInk(color));
   try { localStorage.setItem('formref-accent', color); } catch { }
 });
 $('cutout-tolerance').addEventListener('input', () => setText('cutout-tolerance-value', $<HTMLInputElement>('cutout-tolerance').value));
