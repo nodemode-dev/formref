@@ -109,6 +109,21 @@ def agent_open(body: AgentOpen, request: Request):
         return JSONResponse(status_code=409, content={"detail": str(e), "code": "tab_file"})
 
 
+class AgentInstall(BaseModel):
+    kind: Literal["claude", "codex", "cursor", "antigravity", "grok"]
+    cols: int = Field(default=100, ge=10, le=1000)
+    rows: int = Field(default=30, ge=4, le=500)
+
+
+@router.post("/agents/install")
+def agent_install(body: AgentInstall, request: Request):
+    _window_only(request)
+    try:
+        return programs.install_tab(body.kind, body.cols, body.rows)
+    except LookupError as e:
+        return JSONResponse(status_code=404, content={"detail": str(e), "code": "no_install"})
+
+
 class ChatSend(BaseModel):
     text: str = Field(min_length=1, max_length=20000)
     context: str = Field(default="", max_length=20000)

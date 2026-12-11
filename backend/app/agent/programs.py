@@ -2,6 +2,7 @@ import json
 import os
 import secrets
 import subprocess
+import threading
 import time
 from pathlib import Path
 
@@ -160,3 +161,37 @@ def open_tab(kind: str, cols: int = 100, rows: int = 30) -> dict:
     if filed:
         session.on_close.append(lambda: leave_tab_folder(folder, token, kind))
     return session.describe()
+
+
+NAMES = {"claude": "Claude Code", **TITLES}
+
+
+def install_argv(kind: str) -> list[str]:
+    words = agent_lookup.install_argv(kind)
+    if not words:
+        raise LookupError(f"FormRef has no install command for {NAMES.get(kind, kind)} on this computer.")
+    return words
+
+
+def _forget_when_done(session: terminal.Session) -> None:
+    def wait() -> None:
+        while session.alive:
+            time.sleep(1.0)
+        agent_lookup.forget()
+        _cache["value"] = None
+        claude_code._cache["value"] = None
+    threading.Thread(target=wait, name=f"install-{session.id}", daemon=True).start()
+
+
+def install_tab(kind: str, cols: int = 100, rows: int = 30) -> dict:
+    title = f"Install {NAMES[kind]}"
+    running = next((s for s in terminal.SESSIONS.values() if s.kind == "shell" and s.alive and s.title == title), None)
+    if running is not None:
+        return running.describe()
+    line = agent_lookup.install(kind)
+    session = terminal.open_session(str(Path.home()), cols, rows, title, install_argv(kind), terminal.base_env(), "shell")
+    shown = ("PS> " if agent_lookup.windows() else "$ ") + line + "\r\n"
+    session.keep(shown)
+    terminal._send(session, shown)
+    _forget_when_done(session)
+    return session.describe() | {"install": line}

@@ -8,6 +8,7 @@
 
 ## Contents
 
+- [v0.48.0 · Install tabs for the five agent programs](#v0480--install-tabs-for-the-five-agent-programs)
 - [v0.48.0 · Chat sends the message on standard input](#v0480--chat-sends-the-message-on-standard-input)
 - [v0.48.0 · The Terminal tab's shell on Windows](#v0480--the-terminal-tabs-shell-on-windows)
 - [v0.48.0 · Windows starts for Claude Code, Codex and Cursor](#v0480--windows-starts-for-claude-code-codex-and-cursor)
@@ -69,6 +70,12 @@
 - [v0.2.0 · Canvas settings and snapping through MCP](#v020--canvas-settings-and-snapping-through-mcp)
 - [v0.1.0 · Local board service and SDK MCP](#v010--local-board-service-and-sdk-mcp)
 - [boot_backend.bat](#boot_backendbat)
+
+## v0.48.0 · Install tabs for the five agent programs
+
+- refers-to: `app/agent/programs.py` :: NAMES, install_argv, _forget_when_done, install_tab; `app/routers/terminal.py` :: AgentInstall, agent_install
+
+`POST /api/agents/install {kind, cols, rows}` (the window only, with its key) opens a terminal tab of kind `shell` titled "Install <Program>" in the home folder, running `agent_lookup.install_argv(kind)`: the maker's install line through PowerShell on Windows and the login shell elsewhere, so no command interpreter reads it. The line is written at the top of the tab (`$ ` or `PS> ` before it) so the person sees what runs. A second request while that tab runs returns it; a kind with no line for this system answers 404 `no_install` with a sentence. When the tab's program ends, the finder's cache and both status caches are emptied, so the dock's next `agentStatus()` looks again and finds the new program. Follows formpdf's `agent_programs.install_tab`.
 
 ## v0.48.0 · Chat sends the message on standard input
 

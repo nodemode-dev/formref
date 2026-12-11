@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.48.0 · Install buttons and Install commands](#v0480--install-buttons-and-install-commands)
 - [v0.48.0 · A Grok tab and a Grok program field](#v0480--a-grok-tab-and-a-grok-program-field)
 - [v0.48.0 · The shared dock at module 2.3.1](#v0480--the-shared-dock-at-module-231)
 - [v0.47.0 · Right-click menus keep under the bar](#v0470--right-click-menus-keep-under-the-bar)
@@ -80,6 +81,12 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.48.0 · Install buttons and Install commands
+
+- refers-to: `src/dock-adapter.ts` :: formrefDock (install); `src/app/terminal.ts` :: installAgent, INSTALLS, registerTerminal; `src/lib/i18n/tables/*.json`
+
+The adapter gives the dock module's `install(kind, {cols, rows})`, which posts to `/api/agents/install` and returns the tab's record, so module 2.3.1 shows an Install button in the More agents row for a program that is not on the computer and in Claude Code's not-installed note, and opens the program once the install tab ends and the program is found. The palette has Install Claude Code, Install Codex, Install Cursor, Install Antigravity and Install Grok (group Terminal, window only), each calling the dock's own `install`, which opens the dock if needed. The five labels and the engine's refusal sentence are in all 23 full tables (German by hand, the rest by a short script after it); `i18n_check.py` counts are unchanged.
 
 ## v0.48.0 · A Grok tab and a Grok program field
 

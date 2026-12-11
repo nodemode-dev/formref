@@ -171,6 +171,7 @@ export function formrefDock(deps: DockDeps): DockAdapter<FormrefKind> {
       scrollback: 5000,
     },
     agentStatus: () => call<DockAgentStatus<FormrefKind>>('GET', '/api/agent/status'),
+    install: async (kind, o) => record(await call<TermInfo>('POST', '/api/agents/install', { kind, cols: o.cols, rows: o.rows })),
     chat: {
       pane: (host): DockOwnChat => {
         const chat = new ChatPane({ fail: deps.fail, handoff: (session) => deps.claude(undefined, session), select: deps.select, exists: deps.exists });

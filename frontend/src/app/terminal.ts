@@ -3,7 +3,7 @@ import { formrefDock, outsideAgents, type FormrefKind } from '../dock-adapter';
 import { showPanel } from '../ui/dock';
 import { S, consent, drawCamera, error, selection, setSelection, toast } from './editor';
 import { commandForKey } from './keys';
-import { registry } from './registry';
+import { registry, type CommandDef } from './registry';
 
 let dock: Dock<FormrefKind> | null = null;
 let bare = false;
@@ -67,7 +67,17 @@ export async function openChat(): Promise<void> {
   await mountDock().show('chat');
 }
 
+export async function installAgent(kind: 'claude' | 'codex' | 'cursor' | FormrefKind): Promise<void> {
+  await mountDock().install(kind);
+}
+
+const INSTALLS = [['claude', 'Install Claude Code'], ['codex', 'Install Codex'], ['cursor', 'Install Cursor'], ['antigravity', 'Install Antigravity'], ['grok', 'Install Grok']] as const;
+
 export function registerTerminal(): void {
+  registry.add(...INSTALLS.map(([kind, label]): CommandDef => ({
+    group: 'Terminal', id: `install-${kind}`, label, icon: 'import', agent: 'window-only', mutates: false, run: () => installAgent(kind).catch(error),
+    description: `Runs the maker's install command for ${label.slice(8)} on this computer in a new terminal tab in the dock, with the command shown; when it finishes FormRef looks for the program again and opens it.`,
+  })));
   registry.add(
     { group: 'Terminal', id: 'chat', label: 'Chat with Claude', icon: 'comment', keys: ['mod+alt+j'], agent: 'window-only', mutates: false, run: () => openChat().catch(error), description: 'Opens the Chat tab in the terminal dock: Claude answers in formatted text, working on the board through FormRef\'s tools, with every tool call shown.' },
     { group: 'Terminal', id: 'terminal', label: 'Show Terminal', icon: 'terminal', keys: ['mod+j'], checked: dockOpen, agent: 'window-only', mutates: false, run: () => toggleTerminal().catch(error), description: 'Shows or hides the terminal dock under the canvas; its shells keep running while hidden.' },
