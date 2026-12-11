@@ -431,6 +431,8 @@
  "Install Antigravity": "Antigravity'yi yükle",
  "Install Grok": "Grok'u yükle",
  "FormRef has no install command for {0} on this computer.": "FormRef'in bu bilgisayarda {0} için bir kurulum komutu yok.",
+ "Add to the applications menu (AppImage)": "Uygulamalar menüsüne ekle (AppImage)",
+ "FormRef was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormRef uygulamalar menünüze eklendi. Şimdi kaldırabilir ya da bunu istediğiniz zaman Tercihler'den kapatabilirsiniz.",
  "Claude Code starts in folder": "Claude Code şu klasörde başlar",
  "Claude is still answering; wait or press Stop.": "Claude hâlâ yanıtlıyor; bekleyin veya Durdur'a basın.",
  "Claude is working": "Claude çalışıyor",

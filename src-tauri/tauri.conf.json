@@ -60,7 +60,7 @@
     "copyright": "Copyright 2026 nodemode-ai.",
     "externalBin": ["binaries/formref-engine", "binaries/formref-core"],
     "resources": { "../LICENSE": "LICENSE", "../NOTICE.md": "NOTICE.md", "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt", "../licenses/": "licenses/" },
-    "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
     "linux": {
       "deb": {
         "recommends": ["gstreamer1.0-plugins-base", "gstreamer1.0-plugins-good", "gstreamer1.0-libav"]

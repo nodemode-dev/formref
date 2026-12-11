@@ -657,6 +657,7 @@
         <label class="check-row"><input id="native-decorations" type="checkbox" checked>Window decorations</label>
         <label class="field-row"><span>Window opacity</span><input id="native-opacity" type="range" min="20" max="100" step="5" value="100" aria-label="Window opacity"></label>
         <label class="check-row"><input id="native-click-through" type="checkbox">Click-through (Ctrl+Alt+K turns it off)</label>
+        <label id="desktop-entry-row" class="check-row" hidden><input id="desktop-entry" type="checkbox">Add to the applications menu (AppImage)</label>
         <p class="field-description">Ctrl+Alt+F (Cmd+Option+F on a Mac) brings FormRef to the front from any app, or hides it when it is in front. The tray icon does the same on click, and its menu holds Always on Top, Click-through and Quit.</p>
       </section>
       </div>
@@ -905,7 +906,7 @@
   </dialog>
 </div>
 
-<div id="toast-root" role="status" aria-live="polite"><span id="toast" hidden></span></div>
+<div id="toast-root" role="status" aria-live="polite"><span id="toast" hidden><span id="toast-text"></span><button id="toast-action" class="button compact" type="button" hidden></button></span></div>
 <input id="files-input" type="file" multiple hidden>
 <input id="import-input" type="file" accept=".formref,.zip,.istack,.json,.bee" hidden>
 <input id="relink-input" type="file" accept="image/*" hidden>

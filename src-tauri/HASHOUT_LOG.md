@@ -17,9 +17,19 @@ src-tauri/
   src/win_job.rs                     Windows: the job object that ends the engine with the app
   src/win_say.rs                     Windows: the message box that shows a start failure
   src/system_wayland.rs              Linux AppImage: restart once with the system's Wayland libraries
+  src/desktop_entry.rs               Linux AppImage: the applications menu entry and its switch
   binaries/                          Frozen sidecars per host triple (built, not tracked)
   windows/hooks.nsh                  Windows installer: end the running sidecars before files change
 ```
+
+## v0.48.0 · The AppImage in the applications menu
+
+- refers-to: src/desktop_entry.rs :: Spec, sync, status, set_enabled; src/main.rs :: DESKTOP, desktop_entry_status, desktop_entry_set, NoDesktopEntry, main (setup); build.rs; permissions/window-controls.toml :: formref-desktop-entry; capabilities/main-window.json; tauri.conf.json :: bundle.icon; icons/32x32.png, icons/128x128.png, icons/128x128@2x.png
+- kind: feature
+
+An AppImage is one file with no installer, so it never appeared in the desktop's applications menu. `desktop_entry.rs` is the family's module: on Linux, in `setup` (after the Wayland restart in `main()` has happened), `sync` writes `~/.local/share/applications/ai.nodemode.formref.desktop` pointing at the AppImage (Name FormRef, the bundle's short description as Comment, `Graphics;2DGraphics;Viewer;`, StartupWMClass from the executable), copies the AppImage's hicolor icons beside it, and refreshes the menu database; it keeps the entry when nothing changed, rewrites it when the AppImage moved, and does nothing outside an AppImage (deb and rpm have their own entry) or after the person turned it off (a `desktop-entry-off` file in the config folder). `desktop_entry_status` and `desktop_entry_set(on)` are the window's two commands, allowed by their own permission; on Windows and macOS they answer `{outcome: "none", appimage: false, enabled: false, path: ""}` with a small serialised struct, since the shell has no `serde_json` dependency of its own.
+
+`tauri.conf.json` listed one PNG, so the AppImage carried a single icon size and formcompiler's Linux menu check had none of the standard ones. The 32x32, 128x128 and 128x128@2x PNGs were made from `icons/icon.png` (512 px) with the repository's own `@tauri-apps/cli` (`tauri icon`, into a scratch folder; only those three files were kept) and are listed first.
 
 ## v0.48.0 · The AppImage on Wayland desktops
 

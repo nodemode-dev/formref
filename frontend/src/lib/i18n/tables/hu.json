@@ -431,6 +431,8 @@
  "Install Antigravity": "Antigravity telepítése",
  "Install Grok": "Grok telepítése",
  "FormRef has no install command for {0} on this computer.": "A FormRef nem ismer telepítési parancsot ezen a számítógépen ehhez: {0}.",
+ "Add to the applications menu (AppImage)": "Hozzáadás az alkalmazásmenühöz (AppImage)",
+ "FormRef was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "A FormRef bekerült az alkalmazásmenübe. Most eltávolíthatod, vagy bármikor kikapcsolhatod a Beállításokban.",
  "Claude Code starts in folder": "A Claude Code ebben a mappában indul",
  "Claude is still answering; wait or press Stop.": "A Claude még válaszol; várj, vagy nyomd meg a Leállítás gombot.",
  "Claude is working": "A Claude dolgozik",

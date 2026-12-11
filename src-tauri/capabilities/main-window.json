@@ -15,6 +15,7 @@
     "formref-window-start-drag",
     "formref-window-layout",
     "formref-app-ready",
+    "formref-desktop-entry",
     "core:event:allow-listen",
     "core:event:allow-unlisten"
   ]

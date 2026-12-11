@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(target_os = "linux")]
+mod desktop_entry;
 mod engine_start;
 mod reveal;
 #[cfg(target_os = "linux")]
@@ -26,6 +28,13 @@ use tauri::{AppHandle, Emitter, LogicalSize, Manager, RunEvent, WebviewUrl, Webv
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
 const ENGINE_PORT: u16 = 8320;
+#[cfg(target_os = "linux")]
+const DESKTOP: desktop_entry::Spec = desktop_entry::Spec {
+    id: "ai.nodemode.formref",
+    name: "FormRef",
+    comment: "Reference boards for images, ideas and creative work",
+    categories: "Graphics;2DGraphics;Viewer;",
+};
 
 struct Engine(Mutex<Option<Child>>);
 
@@ -516,6 +525,41 @@ fn window_place(window: WebviewWindow, x: f64, y: f64, width: f64, height: f64) 
     window_layout(window)
 }
 
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_status(app: AppHandle, state: tauri::State<'_, desktop_entry::DesktopEntry>) -> desktop_entry::Status {
+    desktop_entry::status(&app, &state, &DESKTOP)
+}
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_set(app: AppHandle, state: tauri::State<'_, desktop_entry::DesktopEntry>, on: bool) -> Result<desktop_entry::Status, String> {
+    desktop_entry::set_enabled(&app, &DESKTOP, on)?;
+    Ok(desktop_entry::status(&app, &state, &DESKTOP))
+}
+
+#[cfg(not(target_os = "linux"))]
+#[derive(Serialize)]
+struct NoDesktopEntry {
+    outcome: &'static str,
+    appimage: bool,
+    enabled: bool,
+    path: &'static str,
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_status() -> NoDesktopEntry {
+    NoDesktopEntry { outcome: "none", appimage: false, enabled: false, path: "" }
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_set(on: bool) -> NoDesktopEntry {
+    let _ = on;
+    desktop_entry_status()
+}
+
 #[tauri::command]
 fn window_start_drag(window: WebviewWindow) -> Result<(), String> {
     main_window_only(&window)?;
@@ -557,9 +601,16 @@ fn main() {
             window_start_drag,
             window_layout,
             window_place,
+            desktop_entry_status,
+            desktop_entry_set,
             reveal::app_ready
         ])
         .setup(move |app| {
+            #[cfg(target_os = "linux")]
+            {
+                app.manage(desktop_entry::DesktopEntry::default());
+                desktop_entry::sync(app.handle(), &DESKTOP);
+            }
             reveal::round_splash(app.handle());
             if cfg!(debug_assertions) {
                 open_main(app.handle(), None, None)?;

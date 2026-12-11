@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.48.0 · The applications menu notice and its switch](#v0480--the-applications-menu-notice-and-its-switch)
 - [v0.48.0 · Install buttons and Install commands](#v0480--install-buttons-and-install-commands)
 - [v0.48.0 · A Grok tab and a Grok program field](#v0480--a-grok-tab-and-a-grok-program-field)
 - [v0.48.0 · The shared dock at module 2.3.1](#v0480--the-shared-dock-at-module-231)
@@ -81,6 +82,12 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.48.0 · The applications menu notice and its switch
+
+- refers-to: `src/app/desktop-entry.ts` (new) :: registerDesktopEntry; `src/app/editor.ts` :: toast; `index.html` :: `#toast-text`, `#toast-action`, `#desktop-entry-row`; `src/styles/main.css` :: `#toast-action`; `src/main.ts`; `scripts/i18n_extra.json`; `src/lib/i18n/tables/*.json`
+
+In the desktop app the window asks `desktop_entry_status` once at start. When the shell has just added FormRef to the applications menu (`added`), one notice says so with a Remove button that calls `desktop_entry_set(false)`. The notice is the app's own toast: `toast` takes an optional action, its text now lives in `#toast-text` beside a `#toast-action` button that is hidden unless an action is given (the toast root lets no pointer through, the button alone takes clicks), and a toast with an action stays 15 seconds instead of 6. The fresh-node rule for a visible toast still holds and now also covers a toast that gains or loses its button, so the centred toast never changes width in place. Preferences, Window gets "Add to the applications menu (AppImage)", hidden unless the shell reports an AppImage, checked from `enabled`, and set through `desktop_entry_set`. The notice names Preferences, the name of FormRef's settings window. The extractor skips sentences that start with FormRef (a camel-case word), so the notice is listed in `i18n_extra.json`; both strings are in all 23 full tables (German by hand, the rest by a short script after it).
 
 ## v0.48.0 · Install buttons and Install commands
 

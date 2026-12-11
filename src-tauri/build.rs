@@ -8,6 +8,8 @@ fn main() {
                 "window_layout",
                 "window_place",
                 "app_ready",
+                "desktop_entry_status",
+                "desktop_entry_set",
             ]),
         ),
     )
