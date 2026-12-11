@@ -122,18 +122,26 @@ def test_a_cmd_in_a_folder_with_a_space_takes_plain_words(spaced_cmd):
 
 
 @pytest.mark.parametrize("word", ["two words", ""])
-def test_a_cmd_in_a_folder_with_a_space_refuses_a_word_that_needs_quotes(spaced_cmd, word):
-    with pytest.raises(agent_lookup.CommandLineRefused, match="drop its quotes"):
-        agent_lookup.start_argv([spaced_cmd, "--version", word], ENV, "win32")
+def test_a_cmd_in_a_folder_with_a_space_refuses_a_word_that_needs_quotes_unless_it_has_a_short_name(spaced_cmd, word):
+    short = agent_lookup.short_name(spaced_cmd)
+    if short == spaced_cmd:
+        with pytest.raises(agent_lookup.CommandLineRefused, match="drop its quotes"):
+            agent_lookup.start_argv([spaced_cmd, "--version", word], ENV, "win32")
+    else:
+        assert agent_lookup.start_argv([spaced_cmd, "--version", word], ENV, "win32") == [ENV["COMSPEC"], "/c", short, "--version", word]
 
 
-def test_a_cmd_in_a_folder_with_a_space_and_an_at_sign_is_refused(tmp_path):
+def test_a_cmd_in_a_folder_with_a_space_and_an_at_sign_is_refused_unless_it_has_a_short_name(tmp_path):
     folder = tmp_path / "me@work tools"
     folder.mkdir()
     path = folder / "tool.cmd"
     path.write_text("@echo off\r\nsomething.exe %*\r\n")
-    with pytest.raises(agent_lookup.CommandLineRefused):
-        agent_lookup.start_argv([str(path), "--version"], ENV, "win32")
+    short = agent_lookup.short_name(str(path))
+    if short == str(path):
+        with pytest.raises(agent_lookup.CommandLineRefused):
+            agent_lookup.start_argv([str(path), "--version"], ENV, "win32")
+    else:
+        assert agent_lookup.start_argv([str(path), "--version"], ENV, "win32") == [ENV["COMSPEC"], "/c", short, "--version"]
 
 
 def test_the_refusal_is_an_os_error_the_callers_already_catch():

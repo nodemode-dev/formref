@@ -8,6 +8,7 @@
 
 ## Contents
 
+- [v0.48.0 · The family's program finder 1.2.0](#v0480--the-familys-program-finder-120)
 - [Unreleased · Full third-party licence texts in every build](#unreleased--full-third-party-licence-texts-in-every-build)
 - [Unreleased · The family's canonical program finder 1.1.0](#unreleased--the-familys-canonical-program-finder-110)
 - [Unreleased · Google sign-in return, Windows shims, one service per data folder, panel turn tools, model import size](#unreleased--google-sign-in-return-windows-shims-one-service-per-data-folder-panel-turn-tools-model-import-size)
@@ -64,6 +65,14 @@
 - [v0.2.0 · Canvas settings and snapping through MCP](#v020--canvas-settings-and-snapping-through-mcp)
 - [v0.1.0 · Local board service and SDK MCP](#v010--local-board-service-and-sdk-mcp)
 - [boot_backend.bat](#boot_backendbat)
+
+## v0.48.0 · The family's program finder 1.2.0
+
+- refers-to: `app/agent/agent_lookup.py` (the family's file, 1.2.0, copied byte for byte from the sprint reference, sha256 83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b) :: PROGRAMS, install_argv, short_name, start_argv; `app/agent_manifest.py` :: LOOKUP_HASHES; `tests/test_windows_start.py`; `tests/test_dock_manifest.py` :: test_the_shared_finder_imports_nothing_from_the_app
+
+1.2.0 adds Grok (xAI's `grok` program) as a fifth program with its makers' install lines and its folders (`~/.grok/bin`, on Windows `%USERPROFILE%\.grok\bin` and `%LOCALAPPDATA%\Programs\grok`), Cursor's Windows install line, `install_argv` (the install line as words for a terminal tab: PowerShell on Windows, the login shell elsewhere), and a retry with short (8.3) names when the program's path and another word both have a space. The 1.1.0 hash stays recorded beside the new one.
+
+On Windows a spaced program path followed by a spaced or empty word, or a spaced path with `@`, is now started by its short name where the volume keeps them, so the two tests that expected a refusal for those cases expect the started words when `short_name` gives a different path and the refusal only when it does not; operators stay refused. Both forms pass on Linux, with and without a stand-in that gives short names. The finder now imports `ctypes` (inside `short_name`, Windows only), so the import list in the test names it.
 
 ## Unreleased · Full third-party licence texts in every build
 
