@@ -39,6 +39,9 @@
       root.style.setProperty('--ft-dock-size', dkH + 'px');
       root.style.setProperty('--ft-dock-wsize', dkW + 'px');
       if ('__TAURI_INTERNALS__' in window && /Mac/.test(navigator.platform) && store.getItem('formref.menusInWindow') !== '1') root.classList.add('has-native-menus');
+      var rawScale = store.getItem('formai.uiScale'), scale = rawScale === null ? 1 : Number(rawScale);
+      scale = isFinite(scale) ? Math.round(Math.min(2, Math.max(0.5, scale)) * 100) / 100 : 1;
+      if (scale !== 1 && !('__TAURI_INTERNALS__' in window)) root.style.setProperty('zoom', String(scale));
     } catch (_) {}
   </script>
   <link rel="stylesheet" href="/src/styles/tokens.css">

@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.48.1 · Width breakpoints and viewport sizes follow the interface size](#v0481--width-breakpoints-and-viewport-sizes-follow-the-interface-size)
 - [v0.48.0 · The upload limit sentence in every table](#v0480--the-upload-limit-sentence-in-every-table)
 - [v0.48.0 · 26 themes with FORM-DARK, the FormRef accent for new users, readable text on any accent](#v0480--26-themes-with-form-dark-the-formref-accent-for-new-users-readable-text-on-any-accent)
 - [v0.48.0 · Interface size in Preferences, the View menu and the palette](#v0480--interface-size-in-preferences-the-view-menu-and-the-palette)
@@ -86,6 +87,16 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.48.1 · Width breakpoints and viewport sizes follow the interface size
+
+- refers-to: `src/styles/main.css` :: `html{container:page/size}`, `.app`, `.modal`, `#toast`, `.reference-dialog`, `.document-dialog`, the 1250, 980, 760 and 650 px rules; `src/styles/shell.css` :: the dock-collapsed `--sidebar-w` and `--inspector-w` rules, the 1420 to 650 px title bar rules, `.menu`, `.ctx-menu`, the modals, `.present-card`, `.board-tab`; `src/styles/prefs.css` :: `.prefs-scrim`, `.prefs-dlg`, the 1119, 760 and 520 px rules; `src/styles/home.css` :: the 719 px rule; `src/styles/board.css` :: `.picture-info`, `.practice-log`, `.practice-log-wrap`; `src/styles/dock-layout.css` :: `--ft-dock-h`, `--ft-dock-w`; `index.html` :: the head script
+- kind: rationale
+- logged: v0.48.1 · 2026-12-11
+
+In a browser tab the interface size is CSS `zoom` on the root, and neither media queries nor viewport units see it: at 150% in a 1440 px tab the bar kept its 1440 px layout, so Organize, Window and Help were cut, Preferences was 1260 px wide and 1161 tall, and `.app` (`100dvh`) was 1350 px tall with the status bar below the window. `html` is now a size container named `page`, every width rule in FormRef's own stylesheets is `@container page (max-width: ...)`, and every `vw`, `vh`, `dvw` and `dvh` is `cqw` or `cqh`. Chrome measures the root container in its own zoomed CSS px (960 by 600 at 150% in a 1440 by 900 tab), so the bar, Preferences and the app frame take the layout a 960 px window gets. A container query cannot style its container, so the three main.css rules that set `--sidebar-w` and `--inspector-w` on `:root` set them on `body`, and the dock-collapsed rules in shell.css moved to `:root[...] body` so that a collapsed dock still wins over a breakpoint, as it did when both were on `:root`. At 100%, in the desktop app (page zoom shrinks the viewport itself) and in any page without zoom, `html` is the viewport's size with no padding or scrollbar, so the layout is what the media queries gave. The shared dock module's own `dock.css` is left as the family ships it.
+
+The head script now sets the root zoom from `formai.uiScale` (clamped and rounded as `clampScale` does, skipped in the desktop app), so the first paint already has the zoom and the container size; `bootScale()` in `main.ts` finds it set and writes nothing. Checked in headless Chrome at 1440 by 900 with 4x CPU and a slow network: 100% matches 0.48.0 exactly; 125% and 150% show all eight menu titles, Preferences fits (345 to 1395 and 390 to 1410 px wide, 63 to 837 tall), the status bar ends at 900, the first paint already has the zoom, layout shift 0. A 960 px window at 100% gets the same 180 px sidebar and no inspector as the 150% tab. Not changed here: menus and the Preferences drag place themselves from `getBoundingClientRect` and `innerWidth`, which are unzoomed, as CSS px on a zoomed element, so at 150% a bar menu opens about 1.5 times as far right and low as its title.
 
 ## v0.48.0 · The upload limit sentence in every table
 

@@ -1,6 +1,6 @@
 :root { --ft-dock-size: 280px; --ft-dock-wsize: 420px; --ft-dock-h: 0px; --ft-dock-w: 0px; }
-:root[data-ft-dock="open"]:not([data-ft-dock-side="right"]) { --ft-dock-h: min(var(--ft-dock-size), 75vh); }
-:root[data-ft-dock="open"][data-ft-dock-side="right"] { --ft-dock-w: min(var(--ft-dock-wsize), 40vw); }
+:root[data-ft-dock="open"]:not([data-ft-dock-side="right"]) { --ft-dock-h: min(var(--ft-dock-size), 75cqh); }
+:root[data-ft-dock="open"][data-ft-dock-side="right"] { --ft-dock-w: min(var(--ft-dock-wsize), 40cqw); }
 .editor { grid-template-rows: var(--toolbar-h) minmax(0, 1fr) var(--ft-dock-h) var(--status-h); grid-template-columns: minmax(0, 1fr) var(--ft-dock-w); }
 .editor > * { grid-column: 1 / -1; }
 .editor > .toolbar { grid-row: 1; }
