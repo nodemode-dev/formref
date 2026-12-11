@@ -17,7 +17,15 @@ src-tauri/
   src/win_job.rs                     Windows: the job object that ends the engine with the app
   src/win_say.rs                     Windows: the message box that shows a start failure
   binaries/                          Frozen sidecars per host triple (built, not tracked)
+  windows/hooks.nsh                  Windows installer: end the running sidecars before files change
 ```
+
+## v0.48.0 · The Windows installer ends the running sidecars
+
+- refers-to: windows/hooks.nsh :: NSIS_HOOK_PREINSTALL, NSIS_HOOK_PREUNINSTALL; tauri.conf.json :: bundle.windows.nsis.installerHooks
+- kind: fix
+
+Installing over a running FormRef, or uninstalling it, stopped with an error because `formref-engine.exe` and the board engine `formref-core.exe` it starts were still running and held their files. The NSIS hooks run `taskkill /F /T /IM` for both executables (the names of `bundle.externalBin` on Windows) before files are replaced or removed, ignore the result (nothing running is fine), and wait 800 ms for the handles to close, as formpdf's do. Not run in a real installer here.
 
 ## After v0.46.0 · The shell's comments, moved here
 
