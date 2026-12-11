@@ -111,5 +111,5 @@ def test_the_apps_own_tabs_use_an_entry_named_formref_tab():
     finally:
         claude_code.revoke(token)
     assert "--allowedTools mcp__formref_tab " in " ".join(claude_code.argv("claude", None, None, path))
-    assert "--allowedTools mcp__formref_tab " in " ".join(chat._argv("claude", "hello", None, path))
+    assert "--allowedTools mcp__formref_tab " in " ".join(chat._argv("claude", None, path))
     assert not agents.allows(token)

@@ -8,6 +8,7 @@
 
 ## Contents
 
+- [v0.48.0 · Chat sends the message on standard input](#v0480--chat-sends-the-message-on-standard-input)
 - [v0.48.0 · The Terminal tab's shell on Windows](#v0480--the-terminal-tabs-shell-on-windows)
 - [v0.48.0 · Windows starts for Claude Code, Codex and Cursor](#v0480--windows-starts-for-claude-code-codex-and-cursor)
 - [v0.48.0 · Grok is the fifth agent program](#v0480--grok-is-the-fifth-agent-program)
@@ -68,6 +69,12 @@
 - [v0.2.0 · Canvas settings and snapping through MCP](#v020--canvas-settings-and-snapping-through-mcp)
 - [v0.1.0 · Local board service and SDK MCP](#v010--local-board-service-and-sdk-mcp)
 - [boot_backend.bat](#boot_backendbat)
+
+## v0.48.0 · Chat sends the message on standard input
+
+- refers-to: `app/agent/chat.py` :: _argv, _launch, _run; `tests/test_dock_manifest.py` :: test_the_apps_own_tabs_use_an_entry_named_formref_tab
+
+Chat passed the person's message (with the board context) as the word after `-p`. On Windows a message with quotes, `&`, `%`, parentheses or a line break was refused by the finder before Claude Code started, and anywhere a long message sat in the process list. `claude -p` reads its prompt from standard input when none is given, so `_argv` no longer takes the text and `_run` writes it to the process's standard input and closes it. When the remaining words are refused on Windows, the note goes in a private file and the paths go short, as for the tab (`claude_code.windows_words`); the files go with the turn's token. Checked with a stand-in `claude` that fails when the message appears among its words and echoes its standard input: the reply was the message.
 
 ## v0.48.0 · The Terminal tab's shell on Windows
 
