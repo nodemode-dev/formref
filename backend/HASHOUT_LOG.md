@@ -8,6 +8,7 @@
 
 ## Contents
 
+- [v0.48.0 · Grok is the fifth agent program](#v0480--grok-is-the-fifth-agent-program)
 - [v0.48.0 · The family's program finder 1.2.0](#v0480--the-familys-program-finder-120)
 - [Unreleased · Full third-party licence texts in every build](#unreleased--full-third-party-licence-texts-in-every-build)
 - [Unreleased · The family's canonical program finder 1.1.0](#unreleased--the-familys-canonical-program-finder-110)
@@ -65,6 +66,14 @@
 - [v0.2.0 · Canvas settings and snapping through MCP](#v020--canvas-settings-and-snapping-through-mcp)
 - [v0.1.0 · Local board service and SDK MCP](#v010--local-board-service-and-sdk-mcp)
 - [boot_backend.bat](#boot_backendbat)
+
+## v0.48.0 · Grok is the fifth agent program
+
+- refers-to: `app/agent/programs.py` :: REPORTED, TITLES, TAB_FILES, _mcp_file, _servers, write_tab_entry, remove_tab_entry, tab_folder, leave_tab_folder, open_tab; `app/agent/claude_code.py` :: OVERRIDES, SETTINGS; `app/agent/service.py` :: DEFAULTS; `app/core/seal.py` :: PATHS, LATER; `app/routers/terminal.py` :: AgentOpen; `app/agent_manifest.py` :: DOCK; `tests/test_agent_programs.py`; `tests/test_agent_guards.py`
+
+Grok (xAI's `grok` program, Grok Build) is reported by `/api/agent/status` beside the other four and opens with `POST /api/terminal/agent {kind: "grok"}`. Its path setting is `grok_bin` in `agent.json`, sealed like the other program paths and in `LATER`, so an `agent.json` sealed before this release still checks; `FORMREF_GROK_BIN` is its development override.
+
+Grok Build reads a project's `.mcp.json` in Claude Code's format, so a Grok tab gets what an Antigravity tab gets: a folder of its own under `AgentTabs/grok/`, a `.mcp.json` there with the `formref_tab` entry (`type` http, the engine's `/mcp` URL and the tab's token in the `x-formref-inapp` header), mode 0600, other entries kept, the entry taken out and the emptied file and folder removed when the tab closes. Each kind's tab folders now sit under a folder named after the kind (`antigravity` as before, `grok`), and the file and the entry's shape come from `TAB_FILES` and the kind. An unreadable file names the program whose tab was not opened. The Antigravity tab test runs for both kinds.
 
 ## v0.48.0 · The family's program finder 1.2.0
 

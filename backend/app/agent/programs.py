@@ -9,15 +9,15 @@ from ..core.config import settings
 from . import agent_lookup, claude_code, terminal
 from .service import agents
 
-REPORTED = ("claude", "codex", "cursor", "antigravity")
+REPORTED = ("claude", "codex", "cursor", "antigravity", "grok")
 INSTALL = {kind: agent_lookup.install(kind) for kind in REPORTED}
-TITLES = {"codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity"}
+TITLES = {"codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok"}
 TAB_ENTRY = "formref_tab"
 TOKEN_VAR = "FORMREF_AGENT_TOKEN"
 URL_VAR = "FORMREF_MCP_URL"
 HEADER = "x-formref-inapp"
 FOLDER = "AgentTabs"
-OWN_FOLDERS = "antigravity"
+TAB_FILES = {"antigravity": Path(".agents") / "mcp_config.json", "grok": Path(".mcp.json")}
 STATUS_SECONDS = 60
 _cache: dict = {"at": 0.0, "value": None}
 
@@ -67,21 +67,21 @@ def workdir() -> Path:
     return folder
 
 
-def _mcp_file(folder: Path) -> Path:
-    return folder / ".agents" / "mcp_config.json"
+def _mcp_file(folder: Path, kind: str) -> Path:
+    return folder / TAB_FILES[kind]
 
 
 class TabFile(OSError):
     pass
 
 
-def _servers(path: Path) -> dict:
+def _servers(path: Path, kind: str) -> dict:
     try:
         data = json.loads(path.read_text(encoding="utf-8") or "{}") if path.exists() else {}
     except ValueError:
         data = None
     if not isinstance(data, dict) or not isinstance(data.get("mcpServers", {}), dict):
-        raise TabFile(f"{path} is not an MCP servers file FormRef can read, so it was left alone and the Antigravity tab was not opened.")
+        raise TabFile(f"{path} is not an MCP servers file FormRef can read, so it was left alone and the {TITLES[kind]} tab was not opened.")
     return data
 
 
@@ -93,17 +93,18 @@ def _replace(path: Path, data: dict) -> None:
     os.replace(part, path)
 
 
-def write_tab_entry(folder: Path, token: str) -> None:
-    path = _mcp_file(folder)
-    data = _servers(path)
-    data.setdefault("mcpServers", {})[TAB_ENTRY] = {"serverUrl": terminal.API_URL + "/mcp", "headers": {HEADER: token}}
+def write_tab_entry(folder: Path, token: str, kind: str) -> None:
+    path = _mcp_file(folder, kind)
+    data = _servers(path, kind)
+    url = terminal.API_URL + "/mcp"
+    data.setdefault("mcpServers", {})[TAB_ENTRY] = ({"serverUrl": url} if kind == "antigravity" else {"type": "http", "url": url}) | {"headers": {HEADER: token}}
     _replace(path, data)
 
 
-def remove_tab_entry(folder: Path, token: str) -> None:
-    path = _mcp_file(folder)
+def remove_tab_entry(folder: Path, token: str, kind: str) -> None:
+    path = _mcp_file(folder, kind)
     try:
-        data = _servers(path)
+        data = _servers(path, kind)
         entry = data.get("mcpServers", {}).get(TAB_ENTRY)
         if not isinstance(entry, dict) or (entry.get("headers") or {}).get(HEADER) != token:
             return
@@ -113,17 +114,17 @@ def remove_tab_entry(folder: Path, token: str) -> None:
         return
 
 
-def tab_folder() -> Path:
-    folder = workdir() / OWN_FOLDERS / secrets.token_hex(6)
+def tab_folder(kind: str) -> Path:
+    folder = workdir() / kind / secrets.token_hex(6)
     folder.mkdir(mode=0o700, parents=True)
     return folder
 
 
-def leave_tab_folder(folder: Path, token: str) -> None:
-    remove_tab_entry(folder, token)
-    path = _mcp_file(folder)
+def leave_tab_folder(folder: Path, token: str, kind: str) -> None:
+    remove_tab_entry(folder, token, kind)
+    path = _mcp_file(folder, kind)
     try:
-        if _servers(path) == {"mcpServers": {}}:
+        if _servers(path, kind) == {"mcpServers": {}}:
             path.unlink()
     except OSError:
         pass
@@ -140,22 +141,22 @@ def open_tab(kind: str, cols: int = 100, rows: int = 30) -> dict:
         found = claude_code.located(kind, fresh=True)
     if found.state != "runs":
         raise LookupError(claude_code.said(found))
-    filed = kind == "antigravity"
-    folder = tab_folder() if filed else workdir()
+    filed = kind in TAB_FILES
+    folder = tab_folder(kind) if filed else workdir()
     token = secrets.token_urlsafe(32)
     env = claude_code.child_env(found.path, {TOKEN_VAR: token, URL_VAR: terminal.API_URL + "/mcp"})
     argv = agent_lookup.start_argv([found.path])
     agents.tokens.add(token)
     try:
         if filed:
-            write_tab_entry(folder, token)
+            write_tab_entry(folder, token, kind)
         session = terminal.open_session(str(folder), cols, rows, TITLES[kind], argv, env, kind)
     except BaseException:
         agents.revoke(token)
         if filed:
-            leave_tab_folder(folder, token)
+            leave_tab_folder(folder, token, kind)
         raise
     session.on_close.append(lambda: agents.revoke(token))
     if filed:
-        session.on_close.append(lambda: leave_tab_folder(folder, token))
+        session.on_close.append(lambda: leave_tab_folder(folder, token, kind))
     return session.describe()

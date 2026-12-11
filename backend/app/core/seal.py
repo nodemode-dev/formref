@@ -6,8 +6,8 @@ import secrets
 SERVICE = "FormRef"
 ACCOUNT = "settings-seal"
 FIELD = "seal"
-PATHS = ("claude_bin", "codex_bin", "cursor_bin", "antigravity_bin")
-LATER = ("codex_bin", "cursor_bin", "antigravity_bin")
+PATHS = ("claude_bin", "codex_bin", "cursor_bin", "antigravity_bin", "grok_bin")
+LATER = ("codex_bin", "cursor_bin", "antigravity_bin", "grok_bin")
 SEALED = ("outside_agents",) + PATHS
 _CACHE: dict = {"tried": False, "available": False, "key": None}
 

@@ -46,7 +46,7 @@ def own_shell(tmp_path, monkeypatch):
 def stand_ins(tmp_path, monkeypatch, own_shell):
     folder = tmp_path / "bin"
     folder.mkdir()
-    for name in ("codex", "cursor-agent", "agy"):
+    for name in ("codex", "cursor-agent", "agy", "grok"):
         script = folder / name
         script.write_text(f'#!/bin/sh\nif [ "$1" = "--version" ]; then echo "{name} 0.99.1"; exit 0; fi\necho "stand-in started"\nread line\n')
         script.chmod(0o755)
@@ -76,7 +76,7 @@ def test_the_status_route_is_the_windows_alone(bare):
 
 def test_the_status_names_each_missing_program_with_its_install_line(client, nothing_installed):
     found = client.get("/api/agent/status?fresh=1").json()
-    assert set(found) == {"claude", "codex", "cursor", "antigravity"}
+    assert set(found) == {"claude", "codex", "cursor", "antigravity", "grok"}
     for kind in found:
         assert found[kind]["installed"] is False and found[kind]["path"] is None and found[kind]["version"] is None and found[kind]["signedIn"] is None
         assert found[kind]["install"] and "\n" not in found[kind]["install"]
@@ -93,6 +93,7 @@ def test_the_status_finds_each_program_with_its_version(client, stand_ins):
                               "said": f"Codex is at {stand_ins / 'codex'} (the engine's PATH).", "signedIn": None, "install": found["codex"]["install"], "title": "Codex"}
     assert found["cursor"]["path"] == str(stand_ins / "cursor-agent") and found["cursor"]["version"] == "0.99.1"
     assert found["antigravity"]["path"] == str(stand_ins / "agy") and found["antigravity"]["finding"] == "runs" and found["antigravity"]["signedIn"] is None
+    assert found["grok"]["path"] == str(stand_ins / "grok") and found["grok"]["version"] == "0.99.1" and found["grok"]["title"] == "Grok"
     assert found["claude"]["installed"] is True and found["claude"]["version"] == "2.9.9" and found["claude"]["signedIn"] is False
     assert found["claude"]["how"] == "override" and found["claude"]["looked"] == ["your setting (empty)"]
 
@@ -155,30 +156,32 @@ def test_a_program_tab_has_its_own_token_in_its_environment_until_it_closes(clie
 
 
 @pytest.mark.skipif(os.name == "nt", reason="the stand-ins are shell scripts")
-def test_each_antigravity_tab_has_a_folder_and_an_entry_of_its_own_until_it_closes(client, bare, stand_ins):
+@pytest.mark.parametrize("kind,title,file,where", [("antigravity", "Antigravity", (".agents", "mcp_config.json"), "serverUrl"), ("grok", "Grok", (".mcp.json",), "url")])
+def test_each_antigravity_or_grok_tab_has_a_folder_and_an_entry_of_its_own_until_it_closes(client, bare, stand_ins, kind, title, file, where):
     from app.agent import programs, terminal
     from app.agent.service import agents
     from app.core.config import settings
 
     shared = settings.data_dir / programs.FOLDER
-    first, second = (client.post("/api/terminal/agent", json={"kind": "antigravity", "cols": 80, "rows": 20}) for _ in range(2))
-    assert first.status_code == 200 and first.json()["kind"] == "antigravity" and first.json()["title"] == "Antigravity" and second.status_code == 200
+    first, second = (client.post("/api/terminal/agent", json={"kind": kind, "cols": 80, "rows": 20}) for _ in range(2))
+    assert first.status_code == 200 and first.json()["kind"] == kind and first.json()["title"] == title and second.status_code == 200
     one, two = terminal.SESSIONS[first.json()["id"]], terminal.SESSIONS[second.json()["id"]]
     try:
-        assert one.cwd != two.cwd and {Path(one.cwd).parent, Path(two.cwd).parent} == {shared / programs.OWN_FOLDERS}
+        assert one.cwd != two.cwd and {Path(one.cwd).parent, Path(two.cwd).parent} == {shared / kind}
         tokens = []
         for session in (one, two):
             token = session.env[programs.TOKEN_VAR]
-            path = Path(session.cwd) / ".agents" / "mcp_config.json"
-            assert json.loads(path.read_text(encoding="utf-8")) == {"mcpServers": {programs.TAB_ENTRY: {"serverUrl": session.env[programs.URL_VAR], "headers": {programs.HEADER: token}}}}
+            path = Path(session.cwd).joinpath(*file)
+            entry = {where: session.env[programs.URL_VAR], "headers": {programs.HEADER: token}} | ({"type": "http"} if kind == "grok" else {})
+            assert json.loads(path.read_text(encoding="utf-8")) == {"mcpServers": {programs.TAB_ENTRY: entry}}
             assert stat.S_IMODE(path.stat().st_mode) == 0o600 and token in agents.tokens and all(token not in part for part in session.argv)
-            assert bare.post("/api/boards", json={"title": "from an antigravity tab"}, headers={"x-formref-client": token}).status_code == 201
+            assert bare.post("/api/boards", json={"title": f"from an {kind} tab"}, headers={"x-formref-client": token}).status_code == 201
             tokens.append(token)
-        assert tokens[0] != tokens[1] and not (shared / ".agents").exists()
-        kept = (Path(two.cwd) / ".agents" / "mcp_config.json").read_text(encoding="utf-8")
+        assert tokens[0] != tokens[1] and not shared.joinpath(*file).exists()
+        kept = Path(two.cwd).joinpath(*file).read_text(encoding="utf-8")
         assert client.delete(f"/api/terminal/{one.id}").status_code == 200
         assert not Path(one.cwd).exists() and tokens[0] not in agents.tokens
-        assert (Path(two.cwd) / ".agents" / "mcp_config.json").read_text(encoding="utf-8") == kept and tokens[1] in agents.tokens
+        assert Path(two.cwd).joinpath(*file).read_text(encoding="utf-8") == kept and tokens[1] in agents.tokens
         assert bare.post("/api/boards", json={"title": "from the tab still open"}, headers={"x-formref-client": tokens[1]}).status_code == 201
         after = bare.post("/api/boards", json={"title": "from a closed tab"}, headers={"x-formref-client": tokens[0]})
         assert after.status_code == 403 and after.json().get("code") == "outside_agents_off"
@@ -196,7 +199,7 @@ def test_a_tab_folder_keeps_what_else_is_in_its_file_and_an_unreadable_file_is_a
     folder = tmp_path / "tab"
     path = folder / ".agents" / "mcp_config.json"
     path.parent.mkdir(parents=True)
-    monkeypatch.setattr(programs, "tab_folder", lambda: folder)
+    monkeypatch.setattr(programs, "tab_folder", lambda kind: folder)
     path.write_text("not json at all", encoding="utf-8")
     refused = client.post("/api/terminal/agent", json={"kind": "antigravity"})
     assert refused.status_code == 409 and refused.json()["code"] == "tab_file"

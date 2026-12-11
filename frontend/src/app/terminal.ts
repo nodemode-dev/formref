@@ -1,11 +1,11 @@
 import { Dock } from '../dock/dock';
-import { formrefDock, outsideAgents } from '../dock-adapter';
+import { formrefDock, outsideAgents, type FormrefKind } from '../dock-adapter';
 import { showPanel } from '../ui/dock';
 import { S, consent, drawCamera, error, selection, setSelection, toast } from './editor';
 import { commandForKey } from './keys';
 import { registry } from './registry';
 
-let dock: Dock<'antigravity'> | null = null;
+let dock: Dock<FormrefKind> | null = null;
 let bare = false;
 
 function context(): string {
@@ -17,7 +17,7 @@ function context(): string {
   return `${where}; selection: item ${ids.length === 1 ? 'id' : 'ids'} ${ids.slice(0, 200).join(', ')}${ids.length > 200 ? ` and ${ids.length - 200} more` : ''}`;
 }
 
-export function mountDock(): Dock<'antigravity'> {
+export function mountDock(): Dock<FormrefKind> {
   if (dock) return dock;
   const made = new Dock(formrefDock({
     context: () => (bare ? '' : context()), fail: toast,

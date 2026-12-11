@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.48.0 · A Grok tab and a Grok program field](#v0480--a-grok-tab-and-a-grok-program-field)
 - [v0.48.0 · The shared dock at module 2.3.1](#v0480--the-shared-dock-at-module-231)
 - [v0.47.0 · Right-click menus keep under the bar](#v0470--right-click-menus-keep-under-the-bar)
 - [v0.47.0 · The more-below hint](#v0470--the-more-below-hint)
@@ -79,6 +80,12 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.48.0 · A Grok tab and a Grok program field
+
+- refers-to: `src/dock-adapter.ts` :: FormrefKind, KINDS, record, formrefDock (tabs, agentStatus); `src/app/terminal.ts` :: dock, mountDock; `index.html` :: `#agent-grok-bin`, `#agent-outside`; `src/ui/panels/agent.ts` :: AgentSettings, claudeFields; `src/lib/i18n/tables/*.json`
+
+The adapter's extra kinds are one type, `FormrefKind` (`antigravity` and `grok`), used by the adapter, the terminal record and the mounted dock. `grok` is in `tabs().builtin`, kept on a terminal record, and read from the engine's status, which has its key; `terminal.open` already sends every kind but the shell and Claude Code to `/api/terminal/agent`. The Agent panel has a Grok program field (`grok_bin`) after Antigravity's, saved and read like the others, and the outside-agents switch names five programs. The changed English line was changed in place in all 23 full tables and the two new lines added there, the German one by hand and the other 22 by a short script repeating it (Grok's words follow each table's own Antigravity words; Japanese and Chinese join the list with 、); the counts of `i18n_check.py` did not change.
 
 ## v0.48.0 · The shared dock at module 2.3.1
 
