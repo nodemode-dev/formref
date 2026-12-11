@@ -1193,6 +1193,7 @@
  "Mist": "Niebla",
  "Sage": "Salvia",
  "Blossom": "Flor",
+ "Uploads are limited to {0} MiB.": "Las subidas están limitadas a {0} MiB.",
  "NodeMode Dark": "NodeMode oscuro",
  "Pro Dark": "Pro oscuro",
  "Pro Light": "Pro claro",

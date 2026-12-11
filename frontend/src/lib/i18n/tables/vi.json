@@ -1193,6 +1193,7 @@
  "Mist": "Sương mù",
  "Sage": "Xô thơm",
  "Blossom": "Hoa",
+ "Uploads are limited to {0} MiB.": "Tệp tải lên bị giới hạn ở {0} MiB.",
  "NodeMode Dark": "NodeMode tối",
  "Pro Dark": "Pro tối",
  "Pro Light": "Pro sáng",

@@ -1193,6 +1193,7 @@
  "Mist": "Туман",
  "Sage": "Шалфей",
  "Blossom": "Цветение",
+ "Uploads are limited to {0} MiB.": "Размер загрузки ограничен {0} МиБ.",
  "NodeMode Dark": "NodeMode: тёмная",
  "Pro Dark": "Pro: тёмная",
  "Pro Light": "Pro: светлая",

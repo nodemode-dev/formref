@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.48.0 · The upload limit sentence in every table](#v0480--the-upload-limit-sentence-in-every-table)
 - [v0.48.0 · 26 themes with FORM-DARK, the FormRef accent for new users, readable text on any accent](#v0480--26-themes-with-form-dark-the-formref-accent-for-new-users-readable-text-on-any-accent)
 - [v0.48.0 · Interface size in Preferences, the View menu and the palette](#v0480--interface-size-in-preferences-the-view-menu-and-the-palette)
 - [v0.48.0 · The interface scale engine](#v0480--the-interface-scale-engine)
@@ -85,6 +86,12 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.48.0 · The upload limit sentence in every table
+
+- refers-to: `src/lib/i18n/tables/*.json`; `../backend/app/routers/boards.py` :: read_upload
+
+`i18n_check.py` reported one missing key in all 23 full tables before this release: the engine's 413 sentence "Uploads are limited to {0} MiB.", shown in the window when a file is over the limit. It is now translated in each, German by hand and the rest by a short script after it, so `./formref i18n check --strict` passes with no missing key.
 
 ## v0.48.0 · 26 themes with FORM-DARK, the FormRef accent for new users, readable text on any accent
 

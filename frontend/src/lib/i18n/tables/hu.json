@@ -1193,6 +1193,7 @@
  "Mist": "Köd",
  "Sage": "Zsálya",
  "Blossom": "Virág",
+ "Uploads are limited to {0} MiB.": "A feltöltés legfeljebb {0} MiB lehet.",
  "NodeMode Dark": "NodeMode sötét",
  "Pro Dark": "Pro sötét",
  "Pro Light": "Pro világos",

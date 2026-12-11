@@ -1193,6 +1193,7 @@
  "Mist": "Brume",
  "Sage": "Sauge",
  "Blossom": "Fleur",
+ "Uploads are limited to {0} MiB.": "Les envois sont limités à {0} Mio.",
  "NodeMode Dark": "NodeMode sombre",
  "Pro Dark": "Pro sombre",
  "Pro Light": "Pro clair",

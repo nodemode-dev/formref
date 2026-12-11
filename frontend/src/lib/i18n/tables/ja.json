@@ -1193,6 +1193,7 @@
  "Mist": "ミスト",
  "Sage": "セージ",
  "Blossom": "ブロッサム",
+ "Uploads are limited to {0} MiB.": "アップロードは {0} MiB までです。",
  "NodeMode Dark": "NodeMode ダーク",
  "Pro Dark": "Pro ダーク",
  "Pro Light": "Pro ライト",
