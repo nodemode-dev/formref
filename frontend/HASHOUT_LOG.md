@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.48.0 · Interface size in Preferences, the View menu and the palette](#v0480--interface-size-in-preferences-the-view-menu-and-the-palette)
 - [v0.48.0 · The interface scale engine](#v0480--the-interface-scale-engine)
 - [v0.48.0 · The applications menu notice and its switch](#v0480--the-applications-menu-notice-and-its-switch)
 - [v0.48.0 · Install buttons and Install commands](#v0480--install-buttons-and-install-commands)
@@ -83,6 +84,16 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.48.0 · Interface size in Preferences, the View menu and the palette
+
+- refers-to: `src/app/interface-size.ts` (new) :: show, registerInterfaceSize; `index.html` :: `#ui-scale-select`, `#ui-scale-custom`; `src/app/menus.ts` :: VIEW_ITEMS; `src/main.ts`; `src/lib/i18n/tables/*.json`
+
+Preferences, General has an Interface size group: a list with 75, 90, 100, 110, 125 and 150% and Custom, and a number field for any size from 50 to 200%. Both are always there, so choosing Custom shows nothing new and moves nothing; Custom puts the focus in the number field, and a typed size is clamped by `setScale`, written back, and selects its preset when it is one. Both follow the `formai:ui-scale` event, so the menu and the palette keep them right, and in the desktop app they start from the shell's saved value (`syncScale`).
+
+View has an Interface Size submenu with Interface Zoom In, Interface Zoom Out and Interface Actual Size (10 percent steps), which are palette commands too. They carry no keys: Ctrl or Cmd+0 is already the canvas's Reset Zoom and `=`, `+` and `-` are its zoom keys, so the family's `scaleChord` is not wired and the labels say Interface to keep them apart from the canvas's Zoom In and Zoom Out.
+
+Checked in Chromium with the built window at 75% and 150% (Home and Preferences): controls draw at the new size without overlap. In a browser tab, CSS zoom neither scales viewport units nor changes what media queries see, so at 150% in a 1440 px tab the Preferences dialog runs past the right edge and the bar's menus are cut where a 960 px window would fold them; in the desktop app the shell's page zoom changes the layout viewport itself, so the window's own narrow layout applies there. The seven new strings are in all 23 full tables (German by hand, the rest by a short script after it).
 
 ## v0.48.0 · The interface scale engine
 

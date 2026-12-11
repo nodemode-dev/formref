@@ -48,6 +48,7 @@ import { revealWhenReady } from './ui/reveal';
 import { registerNotices } from './ui/notices';
 import { registerDesktopEntry } from './app/desktop-entry';
 import { bootScale } from './lib/ui-scale';
+import { registerInterfaceSize } from './app/interface-size';
 
 bootScale();
 bindLanguage();
@@ -82,6 +83,7 @@ registerSavedSearch();
 registerHome();
 registerNotices();
 registerDesktopEntry();
+registerInterfaceSize();
 bindMenus();
 attachCatalogue();
 

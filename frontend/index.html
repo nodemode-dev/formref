@@ -612,6 +612,21 @@
       <label class="field-row"><span>Accent</span><input id="accent-select" type="color" value="#f97316"></label>
       </section>
       <section class="prefs-group">
+      <h3 class="prefs-label">Interface size</h3>
+      <label class="field-row"><span>Interface size</span>
+        <select id="ui-scale-select">
+          <option value="0.75">75%</option>
+          <option value="0.9">90%</option>
+          <option value="1">100%</option>
+          <option value="1.1">110%</option>
+          <option value="1.25">125%</option>
+          <option value="1.5">150%</option>
+          <option value="custom">Custom</option>
+        </select>
+      </label>
+      <label class="field-row"><span>Custom size (50 to 200%)</span><input id="ui-scale-custom" type="number" min="50" max="200" step="1" value="100"></label>
+      </section>
+      <section class="prefs-group">
       <h3 class="prefs-label">Language</h3>
       <label class="field-row"><span>Language</span><select id="language-select" aria-label="Language" data-no-i18n></select></label>
       </section>
