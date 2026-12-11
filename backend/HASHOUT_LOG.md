@@ -8,6 +8,7 @@
 
 ## Contents
 
+- [v0.48.0 · The Terminal tab's shell on Windows](#v0480--the-terminal-tabs-shell-on-windows)
 - [v0.48.0 · Windows starts for Claude Code, Codex and Cursor](#v0480--windows-starts-for-claude-code-codex-and-cursor)
 - [v0.48.0 · Grok is the fifth agent program](#v0480--grok-is-the-fifth-agent-program)
 - [v0.48.0 · The family's program finder 1.2.0](#v0480--the-familys-program-finder-120)
@@ -67,6 +68,12 @@
 - [v0.2.0 · Canvas settings and snapping through MCP](#v020--canvas-settings-and-snapping-through-mcp)
 - [v0.1.0 · Local board service and SDK MCP](#v010--local-board-service-and-sdk-mcp)
 - [boot_backend.bat](#boot_backendbat)
+
+## v0.48.0 · The Terminal tab's shell on Windows
+
+- refers-to: `app/agent/terminal.py` :: login_shell, open_session, _spawn
+
+The Terminal tab started `COMSPEC` as written, so a value kept in quotes (`"C:\Windows\system32\cmd.exe"`) or one naming a file that is gone left the tab dead. It now takes `COMSPEC` without its quotes when the file is there, and otherwise PowerShell, PowerShell 7 or `cmd.exe` from the PATH, as formpdf does. The shell is the only word: the app adds none for an interpreter to read, the folder (spaces and all) is the process's working folder rather than a word, and `PtyProcess.spawn` hands the argv to the system without `cmd.exe`. Not run on Windows here.
 
 ## v0.48.0 · Windows starts for Claude Code, Codex and Cursor
 
