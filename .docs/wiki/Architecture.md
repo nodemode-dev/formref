@@ -15,6 +15,6 @@ The native executable reads one UTF-8 JSON request per line and writes one corre
 
 Gestures preview in place while the pointer moves, then commit one engine command. Atomic batch commands validate a complete candidate before replacing live state. Failures preserve previous state; successful changes advance revision and can be read back or reversed through history. Service writes persist atomically.
 
-The UI follows the Form family Studio Dark profile, orange accent, semantic surfaces and one stacking scale. Keyed item nodes and fixed chrome avoid destructive container renders; fonts and saved theme are established before app reveal.
+The UI follows the Form family's 26-theme set (FORM-DARK and FormRef's tan accent `#c9a27a` for new users, text on the accent black or white by contrast), semantic surfaces and one stacking scale. Keyed item nodes and fixed chrome avoid destructive container renders; fonts and saved theme are established before app reveal.
 
 Rust source is split into `model.rs`, `geometry.rs`, `commands.rs`, `session.rs`, `lib.rs` and `main.rs`. The backend's live store and MCP schemas are authoritative when implementation details change; update contract and documentation alongside public changes.
