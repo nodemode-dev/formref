@@ -1,5 +1,15 @@
 # FormRef changelog
 
+## v0.48.1 · 2026-12-11
+
+Interface size works in a browser tab, and the window gets a security policy.
+
+Fixed
+
+- In a browser tab at 125% or 150% interface size, the title bar now folds as a narrower window would, so every menu title shows, Preferences fits inside the window and takes its narrow layout, and the status bar stays on screen. The saved size is applied before the page first draws. At 100% and in the desktop app nothing changes.
+- In a browser tab at a larger or smaller interface size, menus, their submenus and right-click menus open under their title or at the pointer and stay inside the window, instead of opening far to the right and below it.
+- The window now gets a Content-Security-Policy from FormRef's engine, which serves it. The policy is worked out from the page as it is served, so it always matches the page's own startup scripts, and it allows the video, music and map players that link cards show. Before, no policy reached the window, and the one in the desktop shell's settings had fallen out of date.
+
 ## v0.48.0 · 2026-12-11
 
 Grok joins the agents, every agent program can be installed from the terminal panel, the agent programs and Chat start safely on Windows, the AppImage runs on Wayland desktops and joins the applications menu, the interface can be made larger or smaller, and new users start on FORM-DARK with FormRef's own accent.
