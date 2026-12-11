@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.48.0 · The shared dock at module 2.3.1](#v0480--the-shared-dock-at-module-231)
 - [v0.47.0 · Right-click menus keep under the bar](#v0470--right-click-menus-keep-under-the-bar)
 - [v0.47.0 · The more-below hint](#v0470--the-more-below-hint)
 - [v0.47.0 · Bar menus stay under the bar](#v0470--bar-menus-stay-under-the-bar)
@@ -78,6 +79,12 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.48.0 · The shared dock at module 2.3.1
+
+- refers-to: `src/dock/` (the family's module 2.3.1, every file and `MANIFEST.json` copied whole); `../backend/app/agent_manifest.py` :: DOCK; `../agents/manifest.json`; `../backend/tests/test_dock_manifest.py`
+
+2.3.0 adds Grok as a fifth kind in `agents.ts`, an Install button in the More agents row and in Claude Code's not-installed note when the adapter gives `install`, and opens Claude Code first when the dock opens with no tab and Chat was not the last tab shown. 2.3.1 gives the two Install buttons the adapter's `button` class as well as `primaryButton`; FormRef's `primary` class alone is a modifier, so without it they would not be drawn as buttons. An adapter written for 2.2.x compiles unchanged, so this commit changes no adapter code; the Grok tab and the Install buttons come with the adapter and engine changes that follow. The recorded dock tab list in the manifest gains `grok`. FormRef does not translate the module's own sentences, so its changed words need no table entries.
 
 ## v0.47.0 · Right-click menus keep under the bar
 
