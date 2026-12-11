@@ -2,6 +2,8 @@
 
 mod engine_start;
 mod reveal;
+#[cfg(target_os = "linux")]
+mod system_wayland;
 #[cfg(windows)]
 mod win_job;
 #[cfg(windows)]
@@ -521,6 +523,8 @@ fn window_start_drag(window: WebviewWindow) -> Result<(), String> {
 }
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    system_wayland::use_system_wayland();
     reveal::mark_launch();
     #[cfg(not(target_os = "macos"))]
     let toggle = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyK);

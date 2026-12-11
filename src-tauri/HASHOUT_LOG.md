@@ -16,9 +16,17 @@ src-tauri/
   src/engine_start.rs                Start failures, their sentences, the engine's last lines and the wait limits
   src/win_job.rs                     Windows: the job object that ends the engine with the app
   src/win_say.rs                     Windows: the message box that shows a start failure
+  src/system_wayland.rs              Linux AppImage: restart once with the system's Wayland libraries
   binaries/                          Frozen sidecars per host triple (built, not tracked)
   windows/hooks.nsh                  Windows installer: end the running sidecars before files change
 ```
+
+## v0.48.0 · The AppImage on Wayland desktops
+
+- refers-to: src/system_wayland.rs :: use_system_wayland; src/main.rs :: main
+- kind: fix
+
+The Linux AppImage carries libwayland from the machine it was built on, and on a newer desktop the system's Mesa EGL driver needs the newer copy, so WebKitGTK stopped at start with "Could not create default EGL display: EGL_BAD_PARAMETER". `system_wayland.rs` is the family's module from FormVis 2.10.1 (its own doc comments kept as in every family copy), with `FORMREF_BUNDLED_WAYLAND` as the opt-out and `formref:` in its message: inside an AppImage it starts the window once more with the system's Wayland libraries in `LD_PRELOAD` when they are there. `main()` calls it first on Linux, before anything else runs; FormRef has no command-line subcommand that must run before it. deb, rpm and Flatpak are not AppImages and are not affected. `cargo check --locked` passes on Linux; not run on a real Wayland desktop here.
 
 ## v0.48.0 · The Windows installer ends the running sidecars
 
