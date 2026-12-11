@@ -1,5 +1,33 @@
 # FormRef changelog
 
+## v0.48.0 · 2026-12-11
+
+Grok joins the agents, every agent program can be installed from the terminal panel, the agent programs and Chat start safely on Windows, the AppImage runs on Wayland desktops and joins the applications menu, the interface can be made larger or smaller, and new users start on FORM-DARK with FormRef's own accent.
+
+Added
+
+- Grok (xAI's grok program, Grok Build) is the fifth agent program beside Claude Code, Codex, Cursor and Antigravity. It has a tab of its own in the terminal panel, connected to FormRef's board tools through a private .mcp.json in the tab's own folder that is taken out when the tab closes, and a Grok program field in the Agent panel.
+- Install buttons: a program that is not on this computer gets an Install button in the terminal panel's More agents list, and Claude Code's not-installed note gets one too. One click runs the maker's own install command in a new terminal tab, with the command shown at the top, and FormRef opens the program when the install has finished. The palette has Install Claude Code, Install Codex, Install Cursor, Install Antigravity and Install Grok.
+- Interface size: Preferences, General sets the size of the whole interface to 75, 90, 100, 110, 125 or 150%, or any size from 50 to 200%. View, Interface Size and the palette have Interface Zoom In, Interface Zoom Out and Interface Actual Size. In the desktop app the size is the window's own zoom, so text stays sharp, and it is applied before the window shows. The board's own zoom is unchanged, and so are its keys.
+- The Linux AppImage adds itself to the applications menu, with its icons, the first time it starts, and says so once with a Remove button. Preferences, Window has "Add to the applications menu (AppImage)" to turn this off or on at any time. The deb and rpm packages are not affected.
+- Themes: FORM-DARK, a true black theme, and four new light themes, Paper, Mist, Sage and Blossom. The theme list holds 26 themes, 13 of them light. Ember, Violet Haze, Slate, Mono, Deep Ocean, Rose Noir, Terminal Green and High Contrast are no longer offered, but anyone who chose one keeps it until they pick another.
+- New users start on FORM-DARK with FormRef's tan accent. Existing users keep the theme and accent they chose, and can switch to the new ones in Preferences.
+
+Changed
+
+- Text on accent-coloured buttons, tabs and badges is black or white, whichever reads better on the accent, for every theme and any accent you choose.
+- The shared terminal panel is version 2.3.1 and opens on Claude Code when it is installed.
+- Chat sends your message to Claude Code through standard input instead of on the command line, on every system.
+- Agent panel turns send the message to Claude Code and Codex through standard input, and give Claude Code its connection settings only in a private file.
+
+Fixed
+
+- On Windows, Claude Code, Codex, Cursor, Antigravity, Grok and Chat start when a path has spaces or a message holds quotes, line breaks or characters such as & and %. The instructions FormRef gives Claude Code go in a private file when the command line would refuse them, a first message that cannot be passed is typed into the tab once it is ready, and paths with spaces are given by their short names.
+- On Windows the Terminal tab opens your shell when COMSPEC is written in quotes or names a missing file.
+- The Windows installer closes a running FormRef engine before it replaces or removes its files, so installing over a running FormRef no longer stops with an error.
+- Linux AppImage no longer crashes at start on Wayland desktops; it uses the system's Wayland libraries when present; FORMREF_BUNDLED_WAYLAND=1 keeps the AppImage's own copies; deb, rpm and Flatpak are not affected.
+- The message shown when an upload is over the size limit is translated in every language.
+
 ## v0.47.1 · 2026-11-30
 
 A small fix release for Windows. 0.47.0 was never published, so this release also carries everything listed under it.
