@@ -2,7 +2,7 @@
 
 Written by `./formref agents sync` from the command catalogue the FormRef window publishes; do not edit by hand. Run a command with the MCP tools `run_command` or `run_commands` (the window must be open). `window-only` commands are refused for outside agents; `risky` commands ask the person first.
 
-239 commands.
+247 commands.
 
 ## Canvas
 
@@ -267,6 +267,11 @@ Written by `./formref agents sync` from the command catalogue the FormRef window
 | --- | --- | --- | --- | --- |
 | `chat` | Chat with Claude | `mod+alt+j` | window-only | Opens the Chat tab in the terminal dock: Claude answers in formatted text, working on the board through FormRef's tools, with every tool call shown. |
 | `claude-code` | Claude Code | `mod+shift+j` | window-only | Starts the person's own Claude Code in a dock tab, connected to FormRef's tools. Parameters: `prompt` (string): a first message for the session. |
+| `install-antigravity` | Install Antigravity |  | window-only | Runs the maker's install command for Antigravity on this computer in a new terminal tab in the dock, with the command shown; when it finishes FormRef looks for the program again and opens it. |
+| `install-claude` | Install Claude Code |  | window-only | Runs the maker's install command for Claude Code on this computer in a new terminal tab in the dock, with the command shown; when it finishes FormRef looks for the program again and opens it. |
+| `install-codex` | Install Codex |  | window-only | Runs the maker's install command for Codex on this computer in a new terminal tab in the dock, with the command shown; when it finishes FormRef looks for the program again and opens it. |
+| `install-cursor` | Install Cursor |  | window-only | Runs the maker's install command for Cursor on this computer in a new terminal tab in the dock, with the command shown; when it finishes FormRef looks for the program again and opens it. |
+| `install-grok` | Install Grok |  | window-only | Runs the maker's install command for Grok on this computer in a new terminal tab in the dock, with the command shown; when it finishes FormRef looks for the program again and opens it. |
 | `new-terminal` | New Terminal |  | window-only | Opens another login shell tab in the terminal dock. |
 | `terminal` | Show Terminal | `mod+j` | window-only | Shows or hides the terminal dock under the canvas; its shells keep running while hidden. |
 
@@ -298,6 +303,9 @@ Written by `./formref agents sync` from the command catalogue the FormRef window
 | `compare` | Compare Pictures | `alt+c` | window-only | Shows the two selected pictures full screen to check one against the other: side by side, overlaid with an opacity slider, with a swipe divider, or as a difference where matching areas go black. Keys 1 to 4 pick the view, S swaps, Esc closes. Nothing on the board changes. Parameters: `mode` (string): side, overlay, swipe or difference. |
 | `forget-window` | Forget Board Window Layout |  | changes the board, window-only | Stops this board from moving or resizing the window when it opens. |
 | `help` | Keyboard Shortcuts | `?`, `shift+/` | changes the board, window-only | Opens the keyboard shortcut sheet, where shortcuts can be changed. |
+| `interface-actual-size` | Interface Actual Size |  | window-only | Sets the interface back to 100 percent. |
+| `interface-zoom-in` | Interface Zoom In |  | window-only | Makes the whole interface 10 percent larger, up to 200 percent; the board's own zoom does not change. |
+| `interface-zoom-out` | Interface Zoom Out |  | window-only | Makes the whole interface 10 percent smaller, down to 50 percent; the board's own zoom does not change. |
 | `left-dock` | Toggle Left Panel | `mod+[` | view | Shows or hides the left panel (boards and the item outline). |
 | `practice-log` | Practice Log… |  | window-only | Opens the practice log: every finished Timed Practice session with its date, board, pictures, pace and drawing time, for all boards or this board only, with totals. Clear Log empties it after a second click. |
 | `preferences` | Preferences | `mod+,` | changes the board, window-only | Opens Preferences: theme, language, desktop window, browser clipper and cloud storage. |
