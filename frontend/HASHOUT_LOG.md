@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.48.1 · Menus are placed in the page's zoomed space](#v0481--menus-are-placed-in-the-pages-zoomed-space)
 - [v0.48.1 · Width breakpoints and viewport sizes follow the interface size](#v0481--width-breakpoints-and-viewport-sizes-follow-the-interface-size)
 - [v0.48.0 · The upload limit sentence in every table](#v0480--the-upload-limit-sentence-in-every-table)
 - [v0.48.0 · 26 themes with FORM-DARK, the FormRef accent for new users, readable text on any accent](#v0480--26-themes-with-form-dark-the-formref-accent-for-new-users-readable-text-on-any-accent)
@@ -87,6 +88,16 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.48.1 · Menus are placed in the page's zoomed space
+
+- refers-to: `src/lib/ui-scale.ts` :: rootZoom (new, the same function as FormDesign's copy); `src/ui/menu.ts` :: viewW, viewH, local, menuCap, barFloor, PopupMenu.showSub, openAt, openUnder, openBeside, the bar's open; `src/ui/context-menu.ts` :: show, openChild, place
+- kind: rationale
+- logged: v0.48.1 · 2026-12-11
+
+With CSS zoom on the root, `getBoundingClientRect`, `clientX`, `clientY`, `innerWidth` and `innerHeight` are in the window's unzoomed pixels, while `left`, `top` and `max-height` written on a menu (a descendant of the zoomed root) are in the zoomed page's CSS px and get multiplied by the zoom. Placement mixed the two, so at 150% in a browser tab a bar menu opened about 1.5 times as far right and down as its title, and the edge checks compared against a window 1.5 times too large. Every position is now worked out in the page's own space: rects go through `local()` (divided by `rootZoom()`), pointer points are divided once on entry (`openAt`, the context menu's `show`), the window is `viewW()` by `viewH()`, and menu sizes come from `offsetWidth` and `offsetHeight`, which are already in that space. `rootZoom()` reads the root's computed zoom, so it is 1 at 100% and in the desktop app (page zoom), where every value is what it was. The menus are still measured while `visibility: hidden` and shown once at their final place.
+
+Checked in headless Chrome at 1440 by 900 with 4x CPU and a slow network, at 100, 125 and 150%, on a board. All eight bar menus open at their title's left edge, 4 zoomed px under it, and inside the window. Nine submenus (two per menu that has them, scrolled into view first) open beside their row, flipped or clamped and inside the window. Right-click at the stage's centre, near its right edge and near its bottom left opens the menu at the pointer, clamped at the right edge, and each one's first submenu opens inside the window. No menu was ever painted at more than one position while opening. At 100% every position equals 0.48.0's. The Preferences drag (`prefs-window.ts`) still clamps against `innerWidth` and `innerHeight` and was left as it is. The shared dock's own menus are the family module's.
 
 ## v0.48.1 · Width breakpoints and viewport sizes follow the interface size
 

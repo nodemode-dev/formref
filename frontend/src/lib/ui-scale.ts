@@ -42,6 +42,11 @@ function cssZoom(scale: number): void {
   if (root.style.getPropertyValue('zoom') !== want) root.style.setProperty('zoom', want);
 }
 
+export function rootZoom(): number {
+  const z = parseFloat(getComputedStyle(document.documentElement).zoom);
+  return Number.isFinite(z) && z > 0 ? z : 1;
+}
+
 export function bootScale(): void {
   if (!tauriInvoke()) cssZoom(readScale());
 }

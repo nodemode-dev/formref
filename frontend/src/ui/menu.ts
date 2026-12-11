@@ -1,5 +1,6 @@
 import { icon } from './icons';
 import { onLanguage, t } from '../lib/i18n';
+import { rootZoom } from '../lib/ui-scale';
 
 /** A command id, a separator, or a submenu of further items. */
 export type MenuItem = string | '-' | SubMenu;
@@ -35,8 +36,11 @@ function setClass(node: Element, name: string, on: boolean): void { if (node.cla
 function setDisabled(node: HTMLButtonElement, on: boolean): void { if (node.disabled !== on) node.disabled = on; }
 
 const MENU_SHARE = 0.75, MENU_PAD = 4;
-export const menuCap = (top: number): number => Math.max(0, Math.min(Math.floor(window.innerHeight * MENU_SHARE), Math.floor(window.innerHeight - top - MENU_PAD)));
-export const barFloor = (): number => { const r = document.querySelector('.menubar')?.getBoundingClientRect(); return r && r.height > 0 ? r.bottom + MENU_PAD : MENU_PAD; };
+export const viewW = (): number => window.innerWidth / rootZoom();
+export const viewH = (): number => window.innerHeight / rootZoom();
+export const local = (r: DOMRect): DOMRect => { const z = rootZoom(); return z === 1 ? r : new DOMRect(r.x / z, r.y / z, r.width / z, r.height / z); };
+export const menuCap = (top: number): number => Math.max(0, Math.min(Math.floor(viewH() * MENU_SHARE), Math.floor(viewH() - top - MENU_PAD)));
+export const barFloor = (): number => { const bar = document.querySelector('.menubar'); const r = bar ? local(bar.getBoundingClientRect()) : null; return r && r.height > 0 ? r.bottom + MENU_PAD : MENU_PAD; };
 
 /** Items without the ids no command answers to; a submenu left empty goes too, and no separator is left leading, trailing or doubled. */
 export function trimMenu(items: MenuItem[], commands: MenuCommands): MenuItem[] {
@@ -146,7 +150,7 @@ export class PopupMenu {
     this.subTop = this.list.scrollTop;
     setClass(row, 'is-open', true);
     menu.onClose = () => setClass(row, 'is-open', false);
-    menu.openBeside(row.getBoundingClientRect());
+    menu.openBeside(local(row.getBoundingClientRect()));
   }
 
   private closeSub(): void {
@@ -156,17 +160,18 @@ export class PopupMenu {
   }
 
   /** Refreshes labels, checks and enabled states, then shows the menu at the point x, y, flipped when there is no room, never above the menu bar, with the bar menus' cap. */
-  openAt(x: number, y: number): void {
+  openAt(clientX: number, clientY: number): void {
     this.floor = barFloor();
     this.refresh();
     this.panel.style.visibility = 'hidden';
     this.panel.hidden = false;
     this.panel.style.maxHeight = `${menuCap(this.floor)}px`;
     this.list.scrollTop = 0;
-    const { width: w, height: h } = this.panel.getBoundingClientRect();
-    const fitsRight = x + w <= window.innerWidth - 4, fitsBelow = y + h <= window.innerHeight - 4;
-    const left = Math.max(4, Math.min(fitsRight ? x : x - w, window.innerWidth - w - 4));
-    const top = Math.max(this.floor, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - 4));
+    const z = rootZoom(), x = clientX / z, y = clientY / z, vw = viewW(), vh = viewH();
+    const w = this.panel.offsetWidth, h = this.panel.offsetHeight;
+    const fitsRight = x + w <= vw - 4, fitsBelow = y + h <= vh - 4;
+    const left = Math.max(4, Math.min(fitsRight ? x : x - w, vw - w - 4));
+    const top = Math.max(this.floor, Math.min(fitsBelow ? y : y - h, vh - h - 4));
     this.panel.style.left = `${Math.round(left)}px`;
     this.panel.style.top = `${Math.round(top)}px`;
     this.showMore(true);
@@ -182,7 +187,7 @@ export class PopupMenu {
     this.panel.style.maxHeight = `${menuCap(y)}px`;
     this.list.scrollTop = 0;
     const w = this.panel.offsetWidth;
-    const left = Math.max(MENU_PAD, Math.min(x, window.innerWidth - w - MENU_PAD));
+    const left = Math.max(MENU_PAD, Math.min(x, viewW() - w - MENU_PAD));
     this.panel.style.left = `${Math.round(left)}px`;
     this.panel.style.top = `${Math.round(y)}px`;
     this.showMore(true);
@@ -199,8 +204,8 @@ export class PopupMenu {
     this.list.scrollTop = 0;
     const w = this.panel.offsetWidth, h = this.panel.offsetHeight;
     const right = row.right - 2, left = row.left - w + 2;
-    const x = right + w <= window.innerWidth - pad ? right : Math.max(pad, left);
-    const y = Math.max(floor ?? pad, Math.min(row.top - pad, window.innerHeight - h - pad));
+    const x = right + w <= viewW() - pad ? right : Math.max(pad, left);
+    const y = Math.max(floor ?? pad, Math.min(row.top - pad, viewH() - h - pad));
     this.panel.style.left = `${Math.round(x)}px`;
     this.panel.style.top = `${Math.round(y)}px`;
     this.showMore(true);
@@ -382,7 +387,7 @@ export class MenuBar {
     b.menu.setItems(itemsOf(b.def, this.commands));
     this.openIndex = i;
     setClass(b.btn, 'is-open', true);
-    const r = b.btn.getBoundingClientRect();
+    const r = local(b.btn.getBoundingClientRect());
     b.menu.openUnder(r.left, r.bottom + 4);
     if (keyboard) b.menu.items()[0]?.focus();
   }

@@ -1,6 +1,7 @@
 import { icon } from './icons';
 import type { IconName } from './icons';
-import { barFloor, menuCap } from './menu';
+import { barFloor, local, menuCap, viewH, viewW } from './menu';
+import { rootZoom } from '../lib/ui-scale';
 
 export type MenuEntry =
   | { separator: true }
@@ -34,7 +35,8 @@ export class ContextMenu {
     this.floor = Math.max(MARGIN, barFloor());
     this.restoreFocus = document.activeElement as HTMLElement | null;
     const layer = this.layer(entries, 0);
-    this.place(layer, x, y, null);
+    const z = rootZoom();
+    this.place(layer, x / z, y / z, null);
     this.focusFirst(layer);
   }
 
@@ -126,7 +128,7 @@ export class ContextMenu {
     this.trim(depth + 1);
     const child = this.layer(entry.children, depth + 1);
     child.dataset.owner = entry.label;
-    const rect = button.getBoundingClientRect();
+    const rect = local(button.getBoundingClientRect());
     this.place(child, rect.right - 2, rect.top - 5, rect);
   }
 
@@ -136,11 +138,11 @@ export class ContextMenu {
 
   private place(layer: HTMLElement, x: number, y: number, anchor: DOMRect | null) {
     layer.style.maxHeight = `${menuCap(this.floor)}px`;
-    const { width, height } = layer.getBoundingClientRect();
+    const width = layer.offsetWidth, height = layer.offsetHeight, vw = viewW(), vh = viewH();
     let left = x;
     let top = y;
-    if (left + width > window.innerWidth - MARGIN) left = anchor ? anchor.left - width + 2 : window.innerWidth - width - MARGIN;
-    if (top + height > window.innerHeight - MARGIN) top = Math.max(MARGIN, window.innerHeight - height - MARGIN);
+    if (left + width > vw - MARGIN) left = anchor ? anchor.left - width + 2 : vw - width - MARGIN;
+    if (top + height > vh - MARGIN) top = Math.max(MARGIN, vh - height - MARGIN);
     layer.style.left = `${Math.max(MARGIN, left)}px`;
     layer.style.top = `${Math.max(this.floor, top)}px`;
     this.showMore(layer, true);
