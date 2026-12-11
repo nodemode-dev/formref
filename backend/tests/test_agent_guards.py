@@ -115,9 +115,11 @@ def test_a_tab_command_line_never_carries_the_token(reset_agents):
 def test_a_panel_turn_hands_claude_a_private_file_not_the_token(reset_agents):
     from app.agent import runners
 
-    cmd = runners.argv("claude", "/usr/bin/claude", "hi", "secret-turn-token", "http://127.0.0.1:8320", "", "/tmp/cfg.json")
-    assert "secret-turn-token" not in " ".join(cmd)
+    cmd = runners.argv("claude", "/usr/bin/claude", "tidy the secret board", "", "/tmp/cfg.json")
+    assert "tidy the secret board" not in cmd and runners.piped("claude", "tidy the secret board") == "tidy the secret board"
     assert "/tmp/cfg.json" in cmd
+    with pytest.raises(ValueError):
+        runners.argv("claude", "/usr/bin/claude", "hi")
 
 
 def test_a_plain_terminal_does_not_inherit_the_key_variable(monkeypatch):

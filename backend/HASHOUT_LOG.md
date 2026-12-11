@@ -8,6 +8,7 @@
 
 ## Contents
 
+- [v0.48.0 · Windows starts for Claude Code, Codex and Cursor](#v0480--windows-starts-for-claude-code-codex-and-cursor)
 - [v0.48.0 · Grok is the fifth agent program](#v0480--grok-is-the-fifth-agent-program)
 - [v0.48.0 · The family's program finder 1.2.0](#v0480--the-familys-program-finder-120)
 - [Unreleased · Full third-party licence texts in every build](#unreleased--full-third-party-licence-texts-in-every-build)
@@ -66,6 +67,17 @@
 - [v0.2.0 · Canvas settings and snapping through MCP](#v020--canvas-settings-and-snapping-through-mcp)
 - [v0.1.0 · Local board service and SDK MCP](#v010--local-board-service-and-sdk-mcp)
 - [boot_backend.bat](#boot_backendbat)
+
+## v0.48.0 · Windows starts for Claude Code, Codex and Cursor
+
+- refers-to: `app/agent/claude_code.py` :: FILES, BESIDE, PASTE, revoke, note_file, plain, beside, windows_words, type_when_ready, argv, launch, open_tab; `app/agent/runners.py` :: argv, piped, launch, forget; `app/agent/service.py` :: Agents._cli; `tests/test_agent_guards.py` :: test_a_panel_turn_hands_claude_a_private_file_not_the_token
+
+On Windows a program that is a plain `.cmd` goes through `cmd.exe /c`, and the finder refuses any word the interpreter would change. Before, a refusal was the end: the Claude Code tab never opened when its note, a spaced path or the first message could not pass, and a panel turn put the person's message (with the note before it for Codex and Cursor) in a word. Now, following formpdf's `claude_code.py`:
+
+- Claude Code tab: when the words are refused, the note goes in a private 0600 file passed with `--append-system-prompt-file`, the program, the MCP settings file and the note file are given by their short names, and when the two files still have a space they are copied into a private `.formref-tab` folder in the tab's folder and passed relatively. A first message that would still be refused is left off and typed into the tab as a bracketed paste once its output has been still for 1.5 seconds (45 seconds at most). The files go when the tab's token is revoked.
+- Panel turns: Claude Code reads the person's message on standard input after `-p`, and its MCP settings come only from the private token file (the inline JSON fallback is gone; a turn without the file is refused). Its note falls back to a file the same way. Codex runs `codex exec --json -` and reads the note and the message on standard input. Cursor keeps the message as its prompt word where it passes; on Windows when it is refused, the note and the message go into a private file in the turn's folder and the prompt word asks Cursor to read that file. The turn's files go when the turn ends (`runners.forget`).
+
+The finder's own short-name retry (1.2.0) runs first, so the files are only needed when it is not enough. Checked on Linux by standing in `agent_lookup.windows` and short names: a spaced `claude.cmd` with a quoted, `&` first message opened with the note file and typed the message; a Cursor turn with `&` and parentheses was started with the file sentence; every file was removed on revoke.
 
 ## v0.48.0 · Grok is the fifth agent program
 

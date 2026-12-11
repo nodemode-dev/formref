@@ -43,17 +43,44 @@ def mcp_server(token: str, api_url: str) -> dict:
             "env": {"FORMREF_API_URL": api_url, "FORMREF_AGENT_TOKEN": token, "PYTHONPATH": str(ROOT / "backend")}}
 
 
-def argv(runner: str, binary: str, prompt: str, token: str, api_url: str, model: str = "", mcp_file: str = "") -> list[str]:
+def argv(runner: str, binary: str, prompt: str, model: str = "", mcp_file: str = "", note: str = "") -> list[str]:
     if runner == "claude":
-        config = mcp_file or json.dumps({"mcpServers": {"formref": mcp_server(token, api_url)}})
-        args = [binary, "-p", prompt, "--output-format", "stream-json", "--verbose", "--mcp-config", config,
-                "--strict-mcp-config", "--tools", "", "--allowedTools", "mcp__formref", "--append-system-prompt", SYSTEM]
+        if not mcp_file:
+            raise ValueError("A Claude Code turn takes its MCP settings from a private file.")
+        args = [binary, "-p", "--output-format", "stream-json", "--verbose", "--mcp-config", mcp_file, "--strict-mcp-config", "--tools", "",
+                "--allowedTools", "mcp__formref", *(["--append-system-prompt-file", note] if note else ["--append-system-prompt", SYSTEM])]
         return args + (["--model", model] if model else [])
     if runner == "codex":
-        return [binary, "exec", "--json", SYSTEM + "\n\n" + prompt]
+        return [binary, "exec", "--json", "-"]
     if runner == "cursor":
-        return [binary, "-p", SYSTEM + "\n\n" + prompt, "--output-format", "stream-json", "--approve-mcps"]
+        return [binary, "-p", note or SYSTEM + "\n\n" + prompt, "--output-format", "stream-json", "--approve-mcps"]
     raise ValueError("Unknown runner.")
+
+
+def piped(runner: str, prompt: str) -> str:
+    return {"claude": prompt, "codex": SYSTEM + "\n\n" + prompt}.get(runner, "")
+
+
+def launch(runner: str, binary: str, prompt: str, env: dict, model: str, mcp_file: str, token: str, folder: Path) -> list[str]:
+    from . import claude_code
+
+    try:
+        return agent_lookup.start_argv(argv(runner, binary, prompt, model, mcp_file), env)
+    except agent_lookup.CommandLineRefused:
+        if not agent_lookup.windows() or runner == "codex":
+            raise
+    if runner == "claude":
+        binary, mcp_file, note = claude_code.windows_words(binary, mcp_file, token, folder, SYSTEM)
+        return agent_lookup.start_argv(argv(runner, binary, prompt, model, mcp_file, note), env)
+    held = claude_code.beside(folder, token, claude_code.note_file(token, SYSTEM + "\n\n" + prompt))[0]
+    note = f"Read the file {held} in this folder: it holds your instructions and the person's request. Follow them."
+    return agent_lookup.start_argv(argv(runner, claude_code.plain(binary), prompt, model, mcp_file, note), env)
+
+
+def forget(token: str) -> None:
+    from . import claude_code
+
+    claude_code.revoke(token)
 
 
 def _short(value, limit=600) -> str:

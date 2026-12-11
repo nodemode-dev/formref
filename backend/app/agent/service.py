@@ -315,10 +315,18 @@ class Agents:
         self.cli_turns += 1
         self.cli_active.append(turn_id)
         try:
-            process = await asyncio.create_subprocess_exec(*agent_lookup.start_argv(runners.argv(runner, binary, prompt, token, API_URL, config["model"], mcp_file), env),
-                                                           cwd=str(folder), env=env, stdin=asyncio.subprocess.DEVNULL,
+            cmd = await asyncio.to_thread(runners.launch, runner, binary, prompt, env, config["model"], mcp_file, token, Path(folder))
+            piped = runners.piped(runner, prompt)
+            process = await asyncio.create_subprocess_exec(*cmd, cwd=str(folder), env=env, stdin=asyncio.subprocess.PIPE if piped else asyncio.subprocess.DEVNULL,
                                                            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, limit=8 * 1024 * 1024)
             self.processes[turn_id] = process
+            if piped:
+                try:
+                    process.stdin.write(piped.encode("utf-8"))
+                    await process.stdin.drain()
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+                process.stdin.close()
             async for raw in process.stdout:
                 for event in runners.parse(runner, raw.decode("utf-8", "replace").strip()):
                     yield event
@@ -329,7 +337,7 @@ class Agents:
         finally:
             self.cli_turns -= 1
             self.cli_active.remove(turn_id)
-            self.revoke(token)
+            runners.forget(token)
 
     async def _ollama(self, turn_id, prompt, token, config):
         from .. import mcp_server
