@@ -16,6 +16,8 @@
     "formref-window-layout",
     "formref-app-ready",
     "formref-desktop-entry",
+    "formref-ui-scale",
+    "core:webview:allow-set-webview-zoom",
     "core:event:allow-listen",
     "core:event:allow-unlisten"
   ]

@@ -6,6 +6,7 @@ mod engine_start;
 mod reveal;
 #[cfg(target_os = "linux")]
 mod system_wayland;
+mod ui_scale;
 #[cfg(windows)]
 mod win_job;
 #[cfg(windows)]
@@ -603,8 +604,11 @@ fn main() {
             window_place,
             desktop_entry_status,
             desktop_entry_set,
+            ui_scale::ui_scale_get,
+            ui_scale::ui_scale_set,
             reveal::app_ready
         ])
+        .on_page_load(|webview, _payload| ui_scale::apply(webview))
         .setup(move |app| {
             #[cfg(target_os = "linux")]
             {

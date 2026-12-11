@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.48.0 · The interface scale engine](#v0480--the-interface-scale-engine)
 - [v0.48.0 · The applications menu notice and its switch](#v0480--the-applications-menu-notice-and-its-switch)
 - [v0.48.0 · Install buttons and Install commands](#v0480--install-buttons-and-install-commands)
 - [v0.48.0 · A Grok tab and a Grok program field](#v0480--a-grok-tab-and-a-grok-program-field)
@@ -82,6 +83,12 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.48.0 · The interface scale engine
+
+- refers-to: `src/lib/ui-scale.ts` (new, the family's file copied unchanged) :: bootScale, setScale, syncScale, readScale, zoomIn, zoomOut, zoomReset; `src/main.ts`
+
+`ui-scale.ts` keeps the interface scale under `formai.uiScale` in local storage, asks the shell to apply and save it in the desktop app (`ui_scale_set`, page zoom) and sets CSS `zoom` on the root in a browser tab. `bootScale()` is the first call in `main.ts`, so in a browser tab the saved size is on the root before the page is revealed (the body shows only once `app-ready` is set); in the desktop app the shell has already applied it as the page loaded. Settings, the menu and the palette come in the next change.
 
 ## v0.48.0 · The applications menu notice and its switch
 

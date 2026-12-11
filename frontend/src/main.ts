@@ -47,7 +47,9 @@ import { bindMenus } from './app/menus';
 import { revealWhenReady } from './ui/reveal';
 import { registerNotices } from './ui/notices';
 import { registerDesktopEntry } from './app/desktop-entry';
+import { bootScale } from './lib/ui-scale';
 
+bootScale();
 bindLanguage();
 registerTerminal();
 registerIllustrator();

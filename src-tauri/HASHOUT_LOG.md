@@ -18,9 +18,17 @@ src-tauri/
   src/win_say.rs                     Windows: the message box that shows a start failure
   src/system_wayland.rs              Linux AppImage: restart once with the system's Wayland libraries
   src/desktop_entry.rs               Linux AppImage: the applications menu entry and its switch
+  src/ui_scale.rs                    Interface size: kept in the config folder, applied as page zoom
   binaries/                          Frozen sidecars per host triple (built, not tracked)
   windows/hooks.nsh                  Windows installer: end the running sidecars before files change
 ```
+
+## v0.48.0 · The interface size is the window's page zoom
+
+- refers-to: src/ui_scale.rs :: saved, apply, ui_scale_get, ui_scale_set; src/main.rs :: main (invoke_handler, on_page_load); build.rs; permissions/window-controls.toml :: formref-ui-scale; capabilities/main-window.json; Cargo.toml :: serde_json; Cargo.lock
+- kind: feature
+
+`ui_scale.rs` is the family's module: the scale (50 to 200 percent) is kept in `ui-scale.json` in the app's config folder, `ui_scale_set` writes it and sets every web view's zoom, and `apply` runs from the builder's `on_page_load` (FormRef had no handler there to chain), so a reload or the main window opened after the splash gets the saved size before it paints. Page zoom keeps text sharp, and each monitor's own scaling still applies on top. The two commands have their own permission, and the capability also lists `core:webview:allow-set-webview-zoom`. The module reads its file with `serde_json`, already in the lock file through Tauri; the shell now names it directly at the locked 1.0.152, and Cargo.lock gained only that line.
 
 ## v0.48.0 · The AppImage in the applications menu
 
