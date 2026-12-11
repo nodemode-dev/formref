@@ -8,6 +8,12 @@
 
 ## Contents
 
+- [v0.48.0 · Install tabs for the five agent programs](#v0480--install-tabs-for-the-five-agent-programs)
+- [v0.48.0 · Chat sends the message on standard input](#v0480--chat-sends-the-message-on-standard-input)
+- [v0.48.0 · The Terminal tab's shell on Windows](#v0480--the-terminal-tabs-shell-on-windows)
+- [v0.48.0 · Windows starts for Claude Code, Codex and Cursor](#v0480--windows-starts-for-claude-code-codex-and-cursor)
+- [v0.48.0 · Grok is the fifth agent program](#v0480--grok-is-the-fifth-agent-program)
+- [v0.48.0 · The family's program finder 1.2.0](#v0480--the-familys-program-finder-120)
 - [Unreleased · Full third-party licence texts in every build](#unreleased--full-third-party-licence-texts-in-every-build)
 - [Unreleased · The family's canonical program finder 1.1.0](#unreleased--the-familys-canonical-program-finder-110)
 - [Unreleased · Google sign-in return, Windows shims, one service per data folder, panel turn tools, model import size](#unreleased--google-sign-in-return-windows-shims-one-service-per-data-folder-panel-turn-tools-model-import-size)
@@ -64,6 +70,51 @@
 - [v0.2.0 · Canvas settings and snapping through MCP](#v020--canvas-settings-and-snapping-through-mcp)
 - [v0.1.0 · Local board service and SDK MCP](#v010--local-board-service-and-sdk-mcp)
 - [boot_backend.bat](#boot_backendbat)
+
+## v0.48.0 · Install tabs for the five agent programs
+
+- refers-to: `app/agent/programs.py` :: NAMES, install_argv, _forget_when_done, install_tab; `app/routers/terminal.py` :: AgentInstall, agent_install
+
+`POST /api/agents/install {kind, cols, rows}` (the window only, with its key) opens a terminal tab of kind `shell` titled "Install <Program>" in the home folder, running `agent_lookup.install_argv(kind)`: the maker's install line through PowerShell on Windows and the login shell elsewhere, so no command interpreter reads it. The line is written at the top of the tab (`$ ` or `PS> ` before it) so the person sees what runs. A second request while that tab runs returns it; a kind with no line for this system answers 404 `no_install` with a sentence. When the tab's program ends, the finder's cache and both status caches are emptied, so the dock's next `agentStatus()` looks again and finds the new program. Follows formpdf's `agent_programs.install_tab`.
+
+## v0.48.0 · Chat sends the message on standard input
+
+- refers-to: `app/agent/chat.py` :: _argv, _launch, _run; `tests/test_dock_manifest.py` :: test_the_apps_own_tabs_use_an_entry_named_formref_tab
+
+Chat passed the person's message (with the board context) as the word after `-p`. On Windows a message with quotes, `&`, `%`, parentheses or a line break was refused by the finder before Claude Code started, and anywhere a long message sat in the process list. `claude -p` reads its prompt from standard input when none is given, so `_argv` no longer takes the text and `_run` writes it to the process's standard input and closes it. When the remaining words are refused on Windows, the note goes in a private file and the paths go short, as for the tab (`claude_code.windows_words`); the files go with the turn's token. Checked with a stand-in `claude` that fails when the message appears among its words and echoes its standard input: the reply was the message.
+
+## v0.48.0 · The Terminal tab's shell on Windows
+
+- refers-to: `app/agent/terminal.py` :: login_shell, open_session, _spawn
+
+The Terminal tab started `COMSPEC` as written, so a value kept in quotes (`"C:\Windows\system32\cmd.exe"`) or one naming a file that is gone left the tab dead. It now takes `COMSPEC` without its quotes when the file is there, and otherwise PowerShell, PowerShell 7 or `cmd.exe` from the PATH, as formpdf does. The shell is the only word: the app adds none for an interpreter to read, the folder (spaces and all) is the process's working folder rather than a word, and `PtyProcess.spawn` hands the argv to the system without `cmd.exe`. Not run on Windows here.
+
+## v0.48.0 · Windows starts for Claude Code, Codex and Cursor
+
+- refers-to: `app/agent/claude_code.py` :: FILES, BESIDE, PASTE, revoke, note_file, plain, beside, windows_words, type_when_ready, argv, launch, open_tab; `app/agent/runners.py` :: argv, piped, launch, forget; `app/agent/service.py` :: Agents._cli; `tests/test_agent_guards.py` :: test_a_panel_turn_hands_claude_a_private_file_not_the_token
+
+On Windows a program that is a plain `.cmd` goes through `cmd.exe /c`, and the finder refuses any word the interpreter would change. Before, a refusal was the end: the Claude Code tab never opened when its note, a spaced path or the first message could not pass, and a panel turn put the person's message (with the note before it for Codex and Cursor) in a word. Now, following formpdf's `claude_code.py`:
+
+- Claude Code tab: when the words are refused, the note goes in a private 0600 file passed with `--append-system-prompt-file`, the program, the MCP settings file and the note file are given by their short names, and when the two files still have a space they are copied into a private `.formref-tab` folder in the tab's folder and passed relatively. A first message that would still be refused is left off and typed into the tab as a bracketed paste once its output has been still for 1.5 seconds (45 seconds at most). The files go when the tab's token is revoked.
+- Panel turns: Claude Code reads the person's message on standard input after `-p`, and its MCP settings come only from the private token file (the inline JSON fallback is gone). Its note falls back to a file the same way. Codex runs `codex exec --json -` and reads the note and the message on standard input. Cursor keeps the message as its prompt word where it passes; on Windows when it is refused, the note and the message go into a private file in the turn's folder and the prompt word asks Cursor to read that file. The turn's files go when the turn ends (`runners.forget`).
+
+The finder's own short-name retry (1.2.0) runs first, so the files are only needed when it is not enough. Checked on Linux by standing in `agent_lookup.windows` and short names: a spaced `claude.cmd` with a quoted, `&` first message opened with the note file and typed the message; a Cursor turn with `&` and parentheses was started with the file sentence; every file was removed on revoke.
+
+## v0.48.0 · Grok is the fifth agent program
+
+- refers-to: `app/agent/programs.py` :: REPORTED, TITLES, TAB_FILES, _mcp_file, _servers, write_tab_entry, remove_tab_entry, tab_folder, leave_tab_folder, open_tab; `app/agent/claude_code.py` :: OVERRIDES, SETTINGS; `app/agent/service.py` :: DEFAULTS; `app/core/seal.py` :: PATHS, LATER; `app/routers/terminal.py` :: AgentOpen; `app/agent_manifest.py` :: DOCK; `tests/test_agent_programs.py`; `tests/test_agent_guards.py`
+
+Grok (xAI's `grok` program, Grok Build) is reported by `/api/agent/status` beside the other four and opens with `POST /api/terminal/agent {kind: "grok"}`. Its path setting is `grok_bin` in `agent.json`, sealed like the other program paths and in `LATER`, so an `agent.json` sealed before this release still checks; `FORMREF_GROK_BIN` is its development override.
+
+Grok Build reads a project's `.mcp.json` in Claude Code's format, so a Grok tab gets what an Antigravity tab gets: a folder of its own under `AgentTabs/grok/`, a `.mcp.json` there with the `formref_tab` entry (`type` http, the engine's `/mcp` URL and the tab's token in the `x-formref-inapp` header), mode 0600, other entries kept, the entry taken out and the emptied file and folder removed when the tab closes. Each kind's tab folders now sit under a folder named after the kind (`antigravity` as before, `grok`), and the file and the entry's shape come from `TAB_FILES` and the kind. An unreadable file names the program whose tab was not opened. The Antigravity tab test runs for both kinds.
+
+## v0.48.0 · The family's program finder 1.2.0
+
+- refers-to: `app/agent/agent_lookup.py` (the family's file, 1.2.0, copied byte for byte from the sprint reference, sha256 83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b) :: PROGRAMS, install_argv, short_name, start_argv; `app/agent_manifest.py` :: LOOKUP_HASHES; `tests/test_windows_start.py`; `tests/test_dock_manifest.py` :: test_the_shared_finder_imports_nothing_from_the_app
+
+1.2.0 adds Grok (xAI's `grok` program) as a fifth program with its makers' install lines and its folders (`~/.grok/bin`, on Windows `%USERPROFILE%\.grok\bin` and `%LOCALAPPDATA%\Programs\grok`), Cursor's Windows install line, `install_argv` (the install line as words for a terminal tab: PowerShell on Windows, the login shell elsewhere), and a retry with short (8.3) names when the program's path and another word both have a space. The 1.1.0 hash stays recorded beside the new one.
+
+On Windows a spaced program path followed by a spaced or empty word, or a spaced path with `@`, is now started by its short name where the volume keeps them, so the two tests that expected a refusal for those cases expect the started words when `short_name` gives a different path and the refusal only when it does not; operators stay refused. Both forms pass on Linux, with and without a stand-in that gives short names. The finder now imports `ctypes` (inside `short_name`, Windows only), so the import list in the test names it.
 
 ## Unreleased · Full third-party licence texts in every build
 

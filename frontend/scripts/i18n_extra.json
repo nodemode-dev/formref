@@ -53,5 +53,6 @@
  "That comment does not exist.",
  "That item does not exist on this board.",
  "The {0} sign-in has expired; connect again.",
- "Those items are not in the trash."
+ "Those items are not in the trash.",
+ "FormRef was added to your applications menu. You can remove it now or turn this off at any time in Preferences."
 ]

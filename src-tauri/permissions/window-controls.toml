@@ -19,6 +19,16 @@ description = "Tell the shell the page has painted, so the splash closes and the
 commands.allow = ["app_ready"]
 
 [[permission]]
+identifier = "formref-desktop-entry"
+description = "Read and change whether the Linux AppImage keeps an entry in the applications menu."
+commands.allow = ["desktop_entry_status", "desktop_entry_set"]
+
+[[permission]]
+identifier = "formref-ui-scale"
+description = "Read and set the interface size, kept by the shell and applied as the window's page zoom."
+commands.allow = ["ui_scale_get", "ui_scale_set"]
+
+[[permission]]
 identifier = "formref-window-start-drag"
 description = "Move the main window from an explicit drag gesture."
 commands.allow = ["window_start_drag"]

@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.47.1" src="https://img.shields.io/badge/version-v0.47.1-eef0f4?style=flat-square">
+  <img alt="version 0.48.0" src="https://img.shields.io/badge/version-v0.48.0-eef0f4?style=flat-square">
   <img alt="Rust engine" src="https://img.shields.io/badge/Rust%20engine-b7410e?style=flat-square&logo=rust&logoColor=white">
   <img alt="TypeScript and FastAPI" src="https://img.shields.io/badge/TypeScript%20%2B%20FastAPI-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: released" src="https://img.shields.io/badge/status-released-d69e2e?style=flat-square">
+  <img alt="Status: Live - v0.48.0" src="https://img.shields.io/badge/status-Live%20--%20v0.48.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -97,10 +97,10 @@
 ```sh
 ./formref import ./moodboard --title "Golden hour" --recursive   # a folder of pictures becomes a board
 ./formref open "Golden hour"                                     # show a board in the window
-./formref mcp                                                    # MCP server on stdio for Claude Code, Codex, Cursor and Antigravity
+./formref mcp                                                    # MCP server on stdio for Claude Code, Codex, Cursor, Antigravity and Grok
 ```
 
-`.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo, and the server also answers on `http://127.0.0.1:8320/mcp`. Antigravity (Google's `agy` program) reads `~/.gemini/config/mcp_config.json`, or `.agents/mcp_config.json` in a workspace: give it the same `formref` entry there. The terminal panel opens Claude Code, Codex, Cursor and Antigravity each in a tab of its own when the program is installed. Outside agents are refused until you allow them in the Agent panel, and the commands above count as one: with the choice at its default, `./formref import` and `./formref open` stop with `outside_agents_off`, so allow outside agents in FormRef first (the window asks the first time one is refused). Only the FormRef window can change that choice. See [`AGENTS.md`](AGENTS.md).
+`.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo, and the server also answers on `http://127.0.0.1:8320/mcp`. Antigravity (Google's `agy` program) reads `~/.gemini/config/mcp_config.json`, or `.agents/mcp_config.json` in a workspace: give it the same `formref` entry there. Grok (xAI's `grok` program, Grok Build) reads this repo's `.mcp.json` the way Claude Code does. The terminal panel opens Claude Code, Codex, Cursor, Antigravity and Grok each in a tab of its own when the program is installed, and gives each Antigravity and Grok tab a folder of its own with the board tools' entry, taken out when the tab closes. A program that is not on the computer gets an Install button in the panel (and an Install command in the palette) that runs its maker's install command in a terminal tab, with the command shown, and opens the program when it is there. Outside agents are refused until you allow them in the Agent panel, and the commands above count as one: with the choice at its default, `./formref import` and `./formref open` stop with `outside_agents_off`, so allow outside agents in FormRef first (the window asks the first time one is refused). Only the FormRef window can change that choice. See [`AGENTS.md`](AGENTS.md).
 
 ## Under the hood
 
@@ -138,7 +138,7 @@ cd formref
 On Windows use `formref_oc_install.bat` then `formref.bat`. The editor is on http://localhost:5320, the service and its API docs (`/docs`) on 127.0.0.1:8320, both loopback only. `FORMREF_DATA_DIR` overrides the board and asset folder, and `FORMREF_PYTHON` and `FORMREF_ENGINE_PATH` override the Python and Rust executables.
 
 > [!IMPORTANT]
-> **Status:** released. FormRef is built and bundled for macOS, Windows and Linux and has been tested on all three. Real-time collaboration and protected sharing are not built, and the browser clipper loads unpacked. Only Claude Code has been run end to end in the Agent panel.
+> **Status:** live. FormRef is built and released for macOS, Windows and Linux. It has no real-time collaboration or protected sharing, and the browser clipper loads unpacked.
 
 **Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to formcompiler. See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) and the [release conventions](.docs/wiki/Releases.md). Report security issues privately as [`SECURITY.md`](SECURITY.md) describes.
 

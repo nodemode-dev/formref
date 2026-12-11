@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="studio" data-left-dock="open" data-right-dock="open" data-right-panel="inspector">
+<html lang="en" data-theme="form-dark"data-left-dock="open" data-right-dock="open" data-right-panel="inspector">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -11,11 +11,16 @@
   <script>
     try {
       var root = document.documentElement, store = window.localStorage;
-      root.dataset.theme = store.getItem('formref-theme') || 'studio';
-      if ({ 'amoled': 1 }[root.dataset.theme] === 1) root.dataset.oled = '';
+      root.dataset.theme = store.getItem('formref-theme') || 'form-dark';
+      if ({ 'amoled': 1, 'form-dark': 1 }[root.dataset.theme] === 1) root.dataset.oled = '';
       root.dataset.illustrator = store.getItem('formref-illustrator') === 'on' ? 'on' : 'off';
       var accent = store.getItem('formref-accent');
-      if (accent) root.style.setProperty('--accent-color', accent);
+      if (accent && /^#[0-9a-fA-F]{6}$/.test(accent)) {
+        root.style.setProperty('--accent-color', accent);
+        var lin = function (c) { c = parseInt(accent.substr(c, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+        var lum = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
+        root.style.setProperty('--accent-contrast', (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05) ? '#000000' : '#ffffff');
+      }
       root.dataset.leftDock = store.getItem('formref-left-dock') === 'collapsed' ? 'collapsed' : 'open';
       root.dataset.rightDock = store.getItem('formref-right-dock') === 'collapsed' ? 'collapsed' : 'open';
       var panel = store.getItem('formref-right-panel');
@@ -129,7 +134,7 @@
         <div class="sidebar-bottom">
           <div class="local-indicator"><span class="status-dot"></span><span id="connection-state">Engine connecting</span></div>
           <button class="sidebar-row" data-action="help"><span data-icon="keyboard"></span><span>Keyboard shortcuts</span><span class="key">?</span></button>
-          <div class="sidebar-foot">FORM FAMILY<span>v0.47.1</span></div>
+          <div class="sidebar-foot">FORM FAMILY<span>v0.48.0</span></div>
         </div>
       </div>
     </aside>
@@ -486,7 +491,7 @@
             </div>
             <p id="agent-status" class="field-description agent-status" role="status">Each change the agent makes is one undoable step.</p>
             <label class="check-row"><input id="agent-confirm" type="checkbox" checked>Ask me before an agent removes items or moves 10 or more at once</label>
-            <label class="check-row"><input id="agent-outside" type="checkbox">Allow outside agents (Claude Code, Codex, Cursor, Antigravity or any MCP client started outside FormRef) to edit boards</label>
+            <label class="check-row"><input id="agent-outside" type="checkbox">Allow outside agents (Claude Code, Codex, Cursor, Antigravity, Grok or any MCP client started outside FormRef) to edit boards</label>
           </section>
           <section class="panel-section agent-dock-settings">
             <span class="section-label">CLAUDE CODE IN THE TERMINAL DOCK</span>
@@ -496,6 +501,7 @@
             <label class="field"><span>Codex program</span><input id="agent-codex-bin" type="text" spellcheck="false" placeholder="Default: codex found on this computer" aria-label="Codex program"></label>
             <label class="field"><span>Cursor program</span><input id="agent-cursor-bin" type="text" spellcheck="false" placeholder="Default: cursor-agent found on this computer" aria-label="Cursor program"></label>
             <label class="field"><span>Antigravity program</span><input id="agent-antigravity-bin" type="text" spellcheck="false" placeholder="Default: agy found on this computer" aria-label="Antigravity program"></label>
+            <label class="field"><span>Grok program</span><input id="agent-grok-bin" type="text" spellcheck="false" placeholder="Default: grok found on this computer" aria-label="Grok program"></label>
             <label class="field"><span>Start with message</span><input id="agent-claude-first" type="text" placeholder="Optional first message for every new session" aria-label="Start with message"></label>
           </section>
         </div>
@@ -577,22 +583,27 @@
       <h3 class="prefs-label">Appearance</h3>
       <label class="field-row"><span>Appearance</span>
         <select id="theme-select">
+          <option value="form-dark">FORM-DARK</option>
           <option value="studio">Studio Dark</option>
           <option value="light">Studio Light</option>
           <option value="midnight">Midnight</option>
           <option value="forest">Forest</option>
           <option value="sand">Sand</option>
-          <option value="mono">Mono</option>
+          <option value="mono" hidden disabled>Mono</option>
           <option value="nodemode-dark">NodeMode Dark</option>
           <option value="github-dark">GitHub Dark</option>
-          <option value="ember">Ember</option>
-          <option value="violet">Violet Haze</option>
-          <option value="slate">Slate</option>
-          <option value="ocean">Deep Ocean</option>
-          <option value="rose">Rose Noir</option>
-          <option value="terminal">Terminal Green</option>
-          <option value="contrast">High Contrast</option>
+          <option value="ember" hidden disabled>Ember</option>
+          <option value="violet" hidden disabled>Violet Haze</option>
+          <option value="slate" hidden disabled>Slate</option>
+          <option value="ocean" hidden disabled>Deep Ocean</option>
+          <option value="rose" hidden disabled>Rose Noir</option>
+          <option value="terminal" hidden disabled>Terminal Green</option>
+          <option value="contrast" hidden disabled>High Contrast</option>
           <option value="amoled">AMOLED Black</option>
+          <option value="paper">Paper</option>
+          <option value="mist">Mist</option>
+          <option value="sage">Sage</option>
+          <option value="blossom">Blossom</option>
           <option value="nineties">90s</option>
           <option value="duck">Duck</option>
           <option value="pro-dark">Pro Dark</option>
@@ -608,7 +619,22 @@
           <option value="soft-dark">Soft Dark</option>
         </select>
       </label>
-      <label class="field-row"><span>Accent</span><input id="accent-select" type="color" value="#f97316"></label>
+      <label class="field-row"><span>Accent</span><input id="accent-select" type="color" value="#c9a27a"></label>
+      </section>
+      <section class="prefs-group">
+      <h3 class="prefs-label">Interface size</h3>
+      <label class="field-row"><span>Interface size</span>
+        <select id="ui-scale-select">
+          <option value="0.75">75%</option>
+          <option value="0.9">90%</option>
+          <option value="1">100%</option>
+          <option value="1.1">110%</option>
+          <option value="1.25">125%</option>
+          <option value="1.5">150%</option>
+          <option value="custom">Custom</option>
+        </select>
+      </label>
+      <label class="field-row"><span>Custom size (50 to 200%)</span><input id="ui-scale-custom" type="number" min="50" max="200" step="1" value="100"></label>
       </section>
       <section class="prefs-group">
       <h3 class="prefs-label">Language</h3>
@@ -656,6 +682,7 @@
         <label class="check-row"><input id="native-decorations" type="checkbox" checked>Window decorations</label>
         <label class="field-row"><span>Window opacity</span><input id="native-opacity" type="range" min="20" max="100" step="5" value="100" aria-label="Window opacity"></label>
         <label class="check-row"><input id="native-click-through" type="checkbox">Click-through (Ctrl+Alt+K turns it off)</label>
+        <label id="desktop-entry-row" class="check-row" hidden><input id="desktop-entry" type="checkbox">Add to the applications menu (AppImage)</label>
         <p class="field-description">Ctrl+Alt+F (Cmd+Option+F on a Mac) brings FormRef to the front from any app, or hides it when it is in front. The tray icon does the same on click, and its menu holds Always on Top, Click-through and Quit.</p>
       </section>
       </div>
@@ -715,7 +742,7 @@
       <div class="prefs-secbody">
       <section class="prefs-group">
       <h3 class="prefs-label">ABOUT</h3>
-      <p class="field-description" data-no-i18n translate="no">FormRef <span>v0.47.1</span></p>
+      <p class="field-description" data-no-i18n translate="no">FormRef <span>v0.48.0</span></p>
       <p class="field-description" data-no-i18n translate="no">by nodemode.ai</p>
       <p class="field-description">Apache License 2.0. Third-party notices are in NOTICE.md.</p>
       <details id="third-party-notices" class="prefs-notices"><summary>Third-party licence texts</summary><pre class="prefs-notices-text" tabindex="0" data-no-i18n translate="no"></pre></details>
@@ -904,7 +931,7 @@
   </dialog>
 </div>
 
-<div id="toast-root" role="status" aria-live="polite"><span id="toast" hidden></span></div>
+<div id="toast-root" role="status" aria-live="polite"><span id="toast" hidden><span id="toast-text"></span><button id="toast-action" class="button compact" type="button" hidden></button></span></div>
 <input id="files-input" type="file" multiple hidden>
 <input id="import-input" type="file" accept=".formref,.zip,.istack,.json,.bee" hidden>
 <input id="relink-input" type="file" accept="image/*" hidden>

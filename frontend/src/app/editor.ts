@@ -89,17 +89,21 @@ export function setText(id: string, value: string) {
   if (node.textContent !== value) node.textContent = value;
 }
 
-export function toast(message: string) {
+export function toast(message: string, action?: { label: string; run: () => void }) {
   window.clearTimeout(S.toastTimer);
   const current = $('toast');
-  if (!current.hidden && current.textContent !== message) {
+  if (!current.hidden && ($('toast-text').textContent !== message || $('toast-action').hidden === !!action)) {
     // A visible toast that changes width would slide sideways (it is centred); a fresh node appears instead of moving.
-    const fresh = current.cloneNode() as HTMLElement;
+    const fresh = current.cloneNode(true) as HTMLElement;
     current.replaceWith(fresh);
   }
-  setText('toast', message);
+  setText('toast-text', message);
+  const button = $<HTMLButtonElement>('toast-action');
+  if (action) setText('toast-action', action.label);
+  button.onclick = action ? () => { $('toast').hidden = true; action.run(); } : null;
+  button.hidden = !action;
   $('toast').hidden = false;
-  S.toastTimer = window.setTimeout(() => { $('toast').hidden = true; }, 6000);
+  S.toastTimer = window.setTimeout(() => { $('toast').hidden = true; }, action ? 15000 : 6000);
 }
 
 export function error(reason: unknown) {

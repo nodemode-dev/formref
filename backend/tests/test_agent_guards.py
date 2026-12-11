@@ -49,7 +49,7 @@ def test_a_hand_edited_ollama_address_is_not_used(client, reset_agents):
 
 def test_an_outside_agent_cannot_change_any_agent_setting(client, bare, reset_agents):
     client.post("/api/agent/settings", json={"outside_agents": True})
-    for patch in ({"confirm_changes": False}, {"outside_agents": False}, {"claude_bin": "/tmp/x"}, {"codex_bin": "/tmp/x"}, {"cursor_bin": "/tmp/x"}, {"antigravity_bin": "/tmp/x"}, {"runner": "ollama"}):
+    for patch in ({"confirm_changes": False}, {"outside_agents": False}, {"claude_bin": "/tmp/x"}, {"codex_bin": "/tmp/x"}, {"cursor_bin": "/tmp/x"}, {"antigravity_bin": "/tmp/x"}, {"grok_bin": "/tmp/x"}, {"runner": "ollama"}):
         r = bare.post("/api/agent/settings", json=patch, headers={"x-formref-client": "outside"})
         assert r.status_code == 403, patch
     shown = client.get("/api/agent/settings").json()
@@ -115,9 +115,9 @@ def test_a_tab_command_line_never_carries_the_token(reset_agents):
 def test_a_panel_turn_hands_claude_a_private_file_not_the_token(reset_agents):
     from app.agent import runners
 
-    cmd = runners.argv("claude", "/usr/bin/claude", "hi", "secret-turn-token", "http://127.0.0.1:8320", "", "/tmp/cfg.json")
-    assert "secret-turn-token" not in " ".join(cmd)
-    assert "/tmp/cfg.json" in cmd
+    cmd = runners.argv("claude", "/usr/bin/claude", "tidy the secret board", "", "/tmp/cfg.json")
+    assert "tidy the secret board" not in cmd and runners.piped("claude", "tidy the secret board") == "tidy the secret board"
+    assert "/tmp/cfg.json" in cmd and not any(word.lstrip().startswith("{") for word in cmd)
 
 
 def test_a_plain_terminal_does_not_inherit_the_key_variable(monkeypatch):

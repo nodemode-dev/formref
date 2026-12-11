@@ -19,7 +19,7 @@ def _imports(path):
 
 def test_the_shared_dock_files_match_their_manifest():
     kept = json.loads((DOCK / "MANIFEST.json").read_text(encoding="utf-8"))
-    assert kept["module"] == "dock" and kept["version"] == "2.2.1"
+    assert kept["module"] == "dock" and kept["version"] == "2.3.1"
     now = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in DOCK.iterdir() if p.is_file() and p.name != "MANIFEST.json"}
     assert kept["files"] == now
     assert f"Module version {kept['version']}." in (DOCK / "CONTRACT.md").read_text(encoding="utf-8")
@@ -75,7 +75,7 @@ def test_agents_sync_names_the_shared_finder_edited_in_place_or_missing(tmp_path
 
 def test_the_shared_finder_imports_nothing_from_the_app():
     imports = set(re.findall(r"^\s*(?:from|import)\s+([\w.]+)", (ROOT / LOOKUP).read_text(encoding="utf-8"), re.M))
-    assert imports == {"__future__", "dataclasses", "os", "pathlib", "re", "shutil", "signal", "subprocess", "sys", "threading", "time", "winreg"}
+    assert imports == {"__future__", "ctypes", "dataclasses", "os", "pathlib", "re", "shutil", "signal", "subprocess", "sys", "threading", "time", "winreg"}
 
 
 def test_the_shared_dock_imports_nothing_from_the_app():
@@ -111,5 +111,5 @@ def test_the_apps_own_tabs_use_an_entry_named_formref_tab():
     finally:
         claude_code.revoke(token)
     assert "--allowedTools mcp__formref_tab " in " ".join(claude_code.argv("claude", None, None, path))
-    assert "--allowedTools mcp__formref_tab " in " ".join(chat._argv("claude", "hello", None, path))
+    assert "--allowedTools mcp__formref_tab " in " ".join(chat._argv("claude", None, path))
     assert not agents.allows(token)

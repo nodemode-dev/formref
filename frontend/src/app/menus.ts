@@ -41,6 +41,7 @@ const EDIT_ITEMS: MenuItem[] = [
 
 const VIEW_ITEMS: MenuItem[] = [
   'zoom-in', 'zoom-out', 'reset-zoom', 'fit', 'fit-all', '-',
+  { label: 'Interface Size', items: ['interface-zoom-in', 'interface-zoom-out', 'interface-actual-size'] }, '-',
   'toggle-grid', 'smart-guides', 'navigator', 'focus', '-',
   'grayscale-canvas', 'flip-view-horizontal', 'flip-view-vertical', 'background', '-',
   'present', 'slideshow', 'reference-focus', '-',

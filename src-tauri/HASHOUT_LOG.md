@@ -16,8 +16,49 @@ src-tauri/
   src/engine_start.rs                Start failures, their sentences, the engine's last lines and the wait limits
   src/win_job.rs                     Windows: the job object that ends the engine with the app
   src/win_say.rs                     Windows: the message box that shows a start failure
+  src/system_wayland.rs              Linux AppImage: restart once with the system's Wayland libraries
+  src/desktop_entry.rs               Linux AppImage: the applications menu entry and its switch
+  src/ui_scale.rs                    Interface size: kept in the config folder, applied as page zoom
   binaries/                          Frozen sidecars per host triple (built, not tracked)
+  windows/hooks.nsh                  Windows installer: end the running sidecars before files change
 ```
+
+## v0.48.0 · clippy passes on the shell
+
+- refers-to: src/main.rs :: the splash's failure text (`splash.eval`)
+- kind: fix
+
+`cargo clippy --locked -- -D warnings` stopped on `needless_borrows_for_generic_args`: `WebviewWindow::eval` takes any `Into<String>`, so the formatted script is handed over as it is instead of borrowed. Behaviour is unchanged. CI does not run clippy on the shell; it was found running it for this release.
+
+## v0.48.0 · The interface size is the window's page zoom
+
+- refers-to: src/ui_scale.rs :: saved, apply, ui_scale_get, ui_scale_set; src/main.rs :: main (invoke_handler, on_page_load); build.rs; permissions/window-controls.toml :: formref-ui-scale; capabilities/main-window.json; Cargo.toml :: serde_json; Cargo.lock
+- kind: feature
+
+`ui_scale.rs` is the family's module: the scale (50 to 200 percent) is kept in `ui-scale.json` in the app's config folder, `ui_scale_set` writes it and sets every web view's zoom, and `apply` runs from the builder's `on_page_load` (FormRef had no handler there to chain), so a reload or the main window opened after the splash gets the saved size before it paints. Page zoom keeps text sharp, and each monitor's own scaling still applies on top. The two commands have their own permission, and the capability also lists `core:webview:allow-set-webview-zoom`. The module reads its file with `serde_json`, already in the lock file through Tauri; the shell now names it directly at the locked 1.0.152, and Cargo.lock gained only that line.
+
+## v0.48.0 · The AppImage in the applications menu
+
+- refers-to: src/desktop_entry.rs :: Spec, sync, status, set_enabled; src/main.rs :: DESKTOP, desktop_entry_status, desktop_entry_set, NoDesktopEntry, main (setup); build.rs; permissions/window-controls.toml :: formref-desktop-entry; capabilities/main-window.json; tauri.conf.json :: bundle.icon; icons/32x32.png, icons/128x128.png, icons/128x128@2x.png
+- kind: feature
+
+An AppImage is one file with no installer, so it never appeared in the desktop's applications menu. `desktop_entry.rs` is the family's module: on Linux, in `setup` (after the Wayland restart in `main()` has happened), `sync` writes `~/.local/share/applications/ai.nodemode.formref.desktop` pointing at the AppImage (Name FormRef, the bundle's short description as Comment, `Graphics;2DGraphics;Viewer;`, StartupWMClass from the executable), copies the AppImage's hicolor icons beside it, and refreshes the menu database; it keeps the entry when nothing changed, rewrites it when the AppImage moved, and does nothing outside an AppImage (deb and rpm have their own entry) or after the person turned it off (a `desktop-entry-off` file in the config folder). `desktop_entry_status` and `desktop_entry_set(on)` are the window's two commands, allowed by their own permission; on Windows and macOS they answer `{outcome: "none", appimage: false, enabled: false, path: ""}` with a small serialised struct, since the shell has no `serde_json` dependency of its own.
+
+`tauri.conf.json` listed one PNG, so the AppImage carried a single icon size and formcompiler's Linux menu check had none of the standard ones. The 32x32, 128x128 and 128x128@2x PNGs were made from `icons/icon.png` (512 px) with the repository's own `@tauri-apps/cli` (`tauri icon`, into a scratch folder; only those three files were kept) and are listed first.
+
+## v0.48.0 · The AppImage on Wayland desktops
+
+- refers-to: src/system_wayland.rs :: use_system_wayland; src/main.rs :: main
+- kind: fix
+
+The Linux AppImage carries libwayland from the machine it was built on, and on a newer desktop the system's Mesa EGL driver needs the newer copy, so WebKitGTK stopped at start with "Could not create default EGL display: EGL_BAD_PARAMETER". `system_wayland.rs` is the family's module from FormVis 2.10.1 (its own doc comments kept as in every family copy), with `FORMREF_BUNDLED_WAYLAND` as the opt-out and `formref:` in its message: inside an AppImage it starts the window once more with the system's Wayland libraries in `LD_PRELOAD` when they are there. `main()` calls it first on Linux, before anything else runs; FormRef has no command-line subcommand that must run before it. deb, rpm and Flatpak are not AppImages and are not affected. `cargo check --locked` passes on Linux; not run on a real Wayland desktop here.
+
+## v0.48.0 · The Windows installer ends the running sidecars
+
+- refers-to: windows/hooks.nsh :: NSIS_HOOK_PREINSTALL, NSIS_HOOK_PREUNINSTALL; tauri.conf.json :: bundle.windows.nsis.installerHooks
+- kind: fix
+
+Installing over a running FormRef, or uninstalling it, stopped with an error because `formref-engine.exe` and the board engine `formref-core.exe` it starts were still running and held their files. The NSIS hooks run `taskkill /F /T /IM` for both executables (the names of `bundle.externalBin` on Windows) before files are replaced or removed, ignore the result (nothing running is fine), and wait 800 ms for the handles to close, as formpdf's do. Not run in a real installer here.
 
 ## After v0.46.0 · The shell's comments, moved here
 

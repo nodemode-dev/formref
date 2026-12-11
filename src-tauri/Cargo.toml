@@ -1,6 +1,6 @@
 [package]
 name = "formref-desktop"
-version = "0.47.1"
+version = "0.48.0"
 description = "FormRef desktop shell"
 authors = ["nodemode-ai <mackin@nodemode.ai>"]
 edition = "2021"
@@ -13,6 +13,7 @@ tauri-build = { version = "=2.7.2", features = [] }
 
 [dependencies]
 serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.152"
 tauri = { version = "=2.12.3", features = ["macos-private-api", "tray-icon", "image-png"] }
 
 [target."cfg(not(any(target_os = \"android\", target_os = \"ios\")))".dependencies]

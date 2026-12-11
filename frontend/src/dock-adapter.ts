@@ -101,8 +101,9 @@ function channel(id: string): DockChannel {
 }
 
 interface TermInfo { id: string; title: string; cwd?: string; kind?: string; alive?: boolean }
-const KINDS: Array<PtyKind | 'antigravity'> = ['shell', 'claude', 'codex', 'cursor', 'antigravity'];
-const record = (info: TermInfo): DockTerminal<'antigravity'> => ({
+export type FormrefKind = 'antigravity' | 'grok';
+const KINDS: Array<PtyKind | FormrefKind> = ['shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'];
+const record = (info: TermInfo): DockTerminal<FormrefKind> => ({
   id: info.id, title: info.title, alive: info.alive !== false, kind: KINDS.find((k) => k === info.kind) ?? 'shell', ...(info.cwd ? { tip: info.cwd } : {}),
 });
 
@@ -117,7 +118,7 @@ export interface DockDeps {
   passes(event: KeyboardEvent): boolean;
 }
 
-export function formrefDock(deps: DockDeps): DockAdapter<'antigravity'> {
+export function formrefDock(deps: DockDeps): DockAdapter<FormrefKind> {
   const mod = isMac ? 'Cmd' : 'Ctrl';
   return {
     words: {
@@ -140,7 +141,7 @@ export function formrefDock(deps: DockDeps): DockAdapter<'antigravity'> {
     passKey: (e) => (isMac ? e.metaKey : e.ctrlKey) && deps.passes(e),
     isDockChord: () => false,
     chordLabel: () => `${mod}+J`,
-    tabs: () => ({ builtin: ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity'] }),
+    tabs: () => ({ builtin: ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'] }),
     classes: { iconButton: 'icon-button small', button: 'button compact', primaryButton: 'primary', input: '', select: '', note: 'muted' },
     t: (_key, english) => english,
     onTheme: () => undefined,
@@ -169,7 +170,8 @@ export function formrefDock(deps: DockDeps): DockAdapter<'antigravity'> {
       channel,
       scrollback: 5000,
     },
-    agentStatus: () => call<DockAgentStatus<'antigravity'>>('GET', '/api/agent/status'),
+    agentStatus: () => call<DockAgentStatus<FormrefKind>>('GET', '/api/agent/status'),
+    install: async (kind, o) => record(await call<TermInfo>('POST', '/api/agents/install', { kind, cols: o.cols, rows: o.rows })),
     chat: {
       pane: (host): DockOwnChat => {
         const chat = new ChatPane({ fail: deps.fail, handoff: (session) => deps.claude(undefined, session), select: deps.select, exists: deps.exists });

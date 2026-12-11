@@ -1,14 +1,19 @@
 import os
 import secrets
+import threading
 import time
 from pathlib import Path
 
 from ..core.config import ROOT, settings
 from . import agent_lookup, terminal
-from .service import agents
+from .service import TOKEN_FOLDER, agents
 
-OVERRIDES = {"claude": ("FORMREF_CLAUDE_BIN",), "codex": ("FORMREF_CODEX_BIN",), "cursor": ("FORMREF_CURSOR_BIN",), "antigravity": ("FORMREF_ANTIGRAVITY_BIN",)}
-SETTINGS = {"claude": "claude_bin", "codex": "codex_bin", "cursor": "cursor_bin", "antigravity": "antigravity_bin"}
+FILES: dict[str, list[Path]] = {}
+BESIDE = ".formref-tab"
+PASTE = ("\x1b[200~", "\x1b[201~")
+
+OVERRIDES = {"claude": ("FORMREF_CLAUDE_BIN",), "codex": ("FORMREF_CODEX_BIN",), "cursor": ("FORMREF_CURSOR_BIN",), "antigravity": ("FORMREF_ANTIGRAVITY_BIN",), "grok": ("FORMREF_GROK_BIN",)}
+SETTINGS = {"claude": "claude_bin", "codex": "codex_bin", "cursor": "cursor_bin", "antigravity": "antigravity_bin", "grok": "grok_bin"}
 OTHERWISE = {kind: "give its path in the Agent panel" for kind in SETTINGS}
 NOTE =("You are Claude Code running in the terminal dock inside FormRef, the reference board app open on this computer. "
         "Work on boards with the formref_tab MCP server's tools: start with list_boards or get_board to learn ids, "
@@ -64,6 +69,70 @@ def issue() -> tuple[str, str]:
 
 def revoke(token: str) -> None:
     agents.revoke(token)
+    for gone in FILES.pop(token, []):
+        try:
+            gone.unlink()
+            if gone.parent.name == BESIDE:
+                gone.parent.rmdir()
+        except OSError:
+            pass
+
+
+def _private_file(path: Path, text: str) -> Path:
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    return path
+
+
+def note_file(token: str, text: str = NOTE) -> str:
+    folder = settings.data_dir / TOKEN_FOLDER
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path = _private_file(folder / f"note-{secrets.token_hex(8)}.txt", text)
+    FILES.setdefault(token, []).append(path)
+    return str(path)
+
+
+def spaced(word: str) -> bool:
+    return any(c in word for c in " \t")
+
+
+def plain(path: str) -> str:
+    return agent_lookup.short_name(path) if spaced(path) else path
+
+
+def beside(folder: Path, token: str, *paths: str) -> list[str]:
+    home = folder / BESIDE
+    home.mkdir(mode=0o700, exist_ok=True)
+    out = []
+    for path in paths:
+        source = Path(path) if Path(path).is_absolute() else folder / path
+        copy = _private_file(home / f"{secrets.token_hex(8)}{source.suffix}", source.read_text(encoding="utf-8"))
+        FILES.setdefault(token, []).append(copy)
+        out.append(os.path.join(BESIDE, copy.name))
+    return out
+
+
+def windows_words(path: str, mcp_file: str, token: str, folder: Path, text: str = NOTE) -> tuple[str, str, str]:
+    note = note_file(token, text)
+    path, mcp_file, note = plain(path), plain(mcp_file), plain(note)
+    if spaced(mcp_file) or spaced(note):
+        mcp_file, note = beside(folder, token, mcp_file, note)
+    return path, mcp_file, note
+
+
+def type_when_ready(session: terminal.Session, text: str, limit: float = 45.0) -> None:
+    def wait() -> None:
+        started, seen, still = time.time(), "", 0.0
+        while session.alive and time.time() - started < limit:
+            time.sleep(0.3)
+            now = session.scrollback()[-2000:]
+            still = still + 0.3 if now and now == seen else 0.0
+            seen = now
+            if still >= 1.5:
+                terminal.write(session.id, PASTE[0] + text + PASTE[1] + "\r")
+                return
+    threading.Thread(target=wait, name=f"first-message-{session.id}", daemon=True).start()
 
 
 def workdir() -> Path:
@@ -76,13 +145,28 @@ def workdir() -> Path:
     return folder
 
 
-def argv(path: str, prompt: str | None, resume: str | None, mcp_file: str) -> list[str]:
-    cmd = [path, "--mcp-config", mcp_file, "--allowedTools", "mcp__formref_tab", "--append-system-prompt", NOTE]
+def argv(path: str, prompt: str | None, resume: str | None, mcp_file: str, note: str | None = None) -> list[str]:
+    cmd = [path, "--mcp-config", mcp_file, "--allowedTools", "mcp__formref_tab"] + (["--append-system-prompt-file", note] if note else ["--append-system-prompt", NOTE])
     if resume:
         cmd += ["--resume", resume]
     if prompt:
         cmd.append(prompt)
     return agent_lookup.start_argv(cmd)
+
+
+def launch(path: str, prompt: str | None, resume: str | None, mcp_file: str, token: str, folder: Path) -> tuple[list[str], str | None]:
+    try:
+        return argv(path, prompt, resume, mcp_file), None
+    except agent_lookup.CommandLineRefused:
+        if not agent_lookup.windows():
+            raise
+    path, mcp_file, note = windows_words(path, mcp_file, token, folder)
+    try:
+        return argv(path, prompt, resume, mcp_file, note), None
+    except agent_lookup.CommandLineRefused:
+        if not prompt:
+            raise
+    return argv(path, None, resume, mcp_file, note), prompt
 
 
 def status() -> dict:
@@ -105,9 +189,13 @@ def open_tab(prompt: str | None = None, cols: int | None = None, rows: int | Non
     title = "Claude Code (resumed)" if resume else "Claude Code"
     token, mcp_file = issue()
     try:
-        session = terminal.open_session(str(workdir()), cols or 100, rows or 30, title, argv(found["path"], prompt, resume, mcp_file), child_env(found["path"]), "claude")
+        folder = workdir()
+        cmd, later = launch(found["path"], prompt, resume, mcp_file, token, folder)
+        session = terminal.open_session(str(folder), cols or 100, rows or 30, title, cmd, child_env(found["path"]), "claude")
     except BaseException:
         revoke(token)
         raise
     session.on_close.append(lambda: revoke(token))
+    if later:
+        type_when_ready(session, later)
     return session.describe()
