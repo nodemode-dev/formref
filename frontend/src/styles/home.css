@@ -76,7 +76,7 @@
 .home-demo-grid .home-card-meta { height: 4.2em; -webkit-line-clamp: 3; }
 
 .home-narrow { display: none; }
-@media (max-width: 719px) {
+@container page (max-width: 719px) {
   .home { grid-template-columns: minmax(0, 1fr); }
   .home-nav, .home-resizer, .home .home-nav-hide, .home.nav-hidden .home-nav-show { display: none; }
   .home-narrow { display: flex; gap: var(--space-1); margin: 0 0 var(--space-4); overflow-x: auto; }

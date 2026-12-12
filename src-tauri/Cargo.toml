@@ -1,6 +1,6 @@
 [package]
 name = "formref-desktop"
-version = "0.48.0"
+version = "0.48.1"
 description = "FormRef desktop shell"
 authors = ["nodemode-ai <mackin@nodemode.ai>"]
 edition = "2021"

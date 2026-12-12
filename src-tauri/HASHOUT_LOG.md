@@ -23,6 +23,12 @@ src-tauri/
   windows/hooks.nsh                  Windows installer: end the running sidecars before files change
 ```
 
+## v0.48.1 · The shell's policy matches the engine's and keeps no hand-made hash
+
+- refers-to: tauri.conf.json :: app.security.csp, app.security.devCsp; `../backend/app/core/page_policy.py` :: header
+
+Neither policy here reaches the main window: it loads from the engine's loopback origin, and in `tauri dev` straight from Vite. The policy that reaches it is now the engine's `Content-Security-Policy` header (see `backend/HASHOUT_LOG.md`, v0.48.1), which hashes the served page's inline scripts as it serves them. `csp` governs only the bundled splash, and Tauri appends the hash of every inline script of a bundled HTML file itself (`inject_script_hashes` in tauri-codegen 2.8.0 `context.rs`), so both policies drop the two hand-kept hashes, one of which matched no script any more. Both now carry the engine's `frame-src` list instead of `'none'` so the two policies say the same thing; `devCsp` keeps Vite's socket. Not built here (no WebKitGTK development libraries), so the shell's own use of the policy is read from the Tauri sources, not run.
+
 ## v0.48.0 · clippy passes on the shell
 
 - refers-to: src/main.rs :: the splash's failure text (`splash.eval`)

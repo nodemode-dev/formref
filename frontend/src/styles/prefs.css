@@ -1,7 +1,7 @@
-.prefs-scrim { position: fixed; inset: 0; width: 100dvw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--bg-scrim); color: var(--text-primary); backdrop-filter: blur(3px); }
+.prefs-scrim { position: fixed; inset: 0; width: 100cqw; max-width: none; height: 100cqh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--bg-scrim); color: var(--text-primary); backdrop-filter: blur(3px); }
 .prefs-scrim[open] { display: flex; align-items: center; justify-content: center; }
 .prefs-scrim::backdrop { background: transparent; }
-.prefs-dlg { position: relative; flex: none; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; width: min(840px, calc(100vw - 280px)); height: min(86vh, 780px); margin-left: 240px; border: 1px solid var(--border-light); border-radius: var(--radius-xl); background: var(--bg-secondary); box-shadow: var(--shadow-lg); }
+.prefs-dlg { position: relative; flex: none; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; width: min(840px, calc(100cqw - 280px)); height: min(86cqh, 780px); margin-left: 240px; border: 1px solid var(--border-light); border-radius: var(--radius-xl); background: var(--bg-secondary); box-shadow: var(--shadow-lg); }
 .prefs-head { display: flex; align-items: center; gap: var(--space-2); height: 44px; padding: 0 var(--space-2) 0 var(--space-4); border-bottom: 1px solid var(--border-color); cursor: move; user-select: none; touch-action: none; }
 .prefs-headicon { color: var(--text-secondary); }
 .prefs-title { flex: 1 1 auto; min-width: 0; overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
@@ -64,15 +64,15 @@
 .prefs-secbody > p.field-description, .prefs-group > p.field-description { min-height: calc(var(--prefs-lines, 1) * 1.45em); }
 .prefs-sec[data-section="Window"] .prefs-note { --prefs-lines: 2; }
 .prefs-sec:is([data-section="Vector tools"], [data-section="Window"], [data-section="Browser clipper"], [data-section="Cloud storage"]) .prefs-group > p.field-description { --prefs-lines: 3; }
-@media (max-width: 1119px) {
+@container page (max-width: 1119px) {
   .prefs-sec[data-section="Canvas"] .prefs-group > p.field-description { --prefs-lines: 2; }
   .prefs-sec[data-section="Vector tools"] .prefs-group > p.field-description { --prefs-lines: 4; }
 }
 .prefs-group .inline-field { gap: var(--space-2); }
 .prefs-group .inline-field > .button { flex: none; width: calc(var(--space-7) * 4); }
 .prefs-group .inline-field input, .prefs-group .cloud-service input[type="text"], .prefs-group .cloud-service input[type="password"] { height: 30px; font-size: 12px; }
-@media (max-width: 760px) {
-  .prefs-dlg { --prefs-rail-h: 56px; width: calc(100dvw - var(--space-4)); height: min(780px, calc(100dvh - var(--prefs-rail-h) - var(--space-4) - var(--space-4))); margin: calc(var(--prefs-rail-h) + var(--space-4)) 0 0; }
+@container page (max-width: 760px) {
+  .prefs-dlg { --prefs-rail-h: 56px; width: calc(100cqw - var(--space-4)); height: min(780px, calc(100cqh -var(--prefs-rail-h) - var(--space-4) - var(--space-4))); margin: calc(var(--prefs-rail-h) + var(--space-4)) 0 0; }
   .prefs-rail, .prefs-dlg.is-rail-collapsed .prefs-rail { top: auto; right: 0; bottom: calc(100% + var(--space-4)); left: 0; flex-direction: row; width: auto; height: var(--prefs-rail-h); max-height: none; padding: var(--space-1); }
   .prefs-nav, .prefs-dlg.is-rail-collapsed .prefs-nav { flex-direction: row; align-items: center; padding: var(--space-1); overflow-x: auto; overflow-y: hidden; }
   .prefs-railtab, .prefs-dlg.is-rail-collapsed .prefs-railtab { justify-content: center; width: 36px; height: 36px; padding: 0; }
@@ -81,7 +81,7 @@
   .prefs-secbody { padding: 0 var(--space-2) var(--space-2); }
   .prefs-group { padding: var(--space-3) var(--space-3) var(--space-3); }
 }
-@media (max-width: 520px) {
+@container page (max-width: 520px) {
   .prefs-group .field-row { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-1); }
   .prefs-group .button.full { height: auto; min-height: 30px; padding-block: 6px; white-space: normal; text-align: center; }
 }

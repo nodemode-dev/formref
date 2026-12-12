@@ -15,7 +15,7 @@
 .compare-overlay:not([data-mode="side"]) .compare-box + .compare-box .compare-caption { display: none; }
 .compare-overlay[data-mode="swipe"] .compare-stage { cursor: ew-resize; }
 .compare-divider { position: absolute; width: 2px; margin-left: -1px; background: var(--accent-color); pointer-events: none; box-shadow: 0 0 0 1px var(--bg-scrim); }
-.picture-info { width: min(520px, calc(100vw - 32px)); }
+.picture-info { width: min(520px, calc(100cqw - 32px)); }
 .picture-info .modal-head strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .picture-info .icon-button svg { width: 18px; height: 18px; }
 .picture-info-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2) var(--space-4); margin: 0; font-size: 11px; }
@@ -49,11 +49,11 @@
 .practice-summary-actions { display: flex; gap: var(--space-2); }
 .practice-setup .check-row { gap: var(--space-2); }
 .practice-setup .practice-log-open, .practice-log .practice-log-clear { margin-right: auto; }
-.practice-log { width: min(760px, calc(100vw - 32px)); }
+.practice-log { width: min(760px, calc(100cqw - 32px)); }
 .practice-log-top { display: flex; align-items: center; gap: var(--space-3); }
 .practice-log-top select { height: 30px; font-size: 11px; flex: none; }
 .practice-log-top p { flex: 1; min-width: 0; }
-.practice-log-wrap { height: min(360px, calc(100dvh - 260px)); overflow: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+.practice-log-wrap { height: min(360px, calc(100cqh - 260px)); overflow: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); }
 .practice-log-table { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
 .practice-log-table th { position: sticky; top: 0; z-index: var(--z-raised); background: var(--bg-secondary); color: var(--text-muted); font-weight: 600; text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border-color); }
 .practice-log-table td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border-color); color: var(--text-secondary); white-space: nowrap; }
