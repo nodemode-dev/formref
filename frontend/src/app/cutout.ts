@@ -1,4 +1,5 @@
 import { api } from '../lib/api';
+import { gpu } from '../lib/android';
 import { t } from '../lib/i18n';
 import { imageCoordinates } from '../lib/image-geometry';
 import type { Item } from '../lib/types';
@@ -6,7 +7,7 @@ import { $, S, onInspector, selected, setText, stage, toast, worldPoint } from '
 
 /** Background models, as FormCut offers them: the method picker, downloads and SAM 2.1 point picking. */
 export interface ModelInfo { id: string; name: string; license: string; size: string; ready: boolean; bundled: boolean; files: string[]; download: { state: string; fraction: number; error?: string } | null }
-interface Listing { runtime: boolean; processor: string | null; models: ModelInfo[] }
+interface Listing { runtime: boolean; window?: boolean; processor: string | null; models: ModelInfo[] }
 export interface CutoutPoint { x: number; y: number; keep: boolean }
 
 const method = $<HTMLSelectElement>('cutout-method');
@@ -41,7 +42,9 @@ function paint() {
     const names = (NEEDS[choice] || []).map(model).filter(Boolean) as ModelInfo[];
     const label = (entry: ModelInfo) => entry.bundled ? t('{0} (built in)', { 0: t(entry.name) }) : t(entry.name);
     const list = names.length > 1 ? t('{0} and {1}', { 0: label(names[0]), 1: label(names[1]) }) : names.length ? label(names[0]) : '';
-    status = t('Ready · {0} · {1}', { 0: list, 1: listing.processor?.replace('ExecutionProvider', '') || 'CPU' });
+    // On Android ONNX Runtime Web runs the models in the window (window-work.ts): WebGPU when the device has it.
+    const processor = listing.window ? (gpu() === 'webgpu' ? 'WebGPU' : 'WebAssembly') : listing.processor?.replace('ExecutionProvider', '') || 'CPU';
+    status = t('Ready · {0} · {1}', { 0: list, 1: processor });
   } else if (busy) status = `Downloading ${need.name}: ${Math.round((need.download!.fraction || 0) * 100)}%`;
   else if (need.download?.state === 'error') status = need.download.error || 'The download failed.';
   else status = `${need.name} is not downloaded yet · ${need.size} · ${need.license}`;
@@ -52,6 +55,13 @@ function paint() {
 
 export async function refreshModels() {
   try { listing = await api.models(); } catch { listing = null; }
+  // SAM 2.1 has no window-side runner, so Click to select is not offered on Android.
+  const sam = method.querySelector<HTMLOptionElement>('option[value="click-select"]');
+  if (sam && listing?.window && !sam.hidden) {
+    sam.hidden = true;
+    sam.disabled = true;
+    if (method.value === 'click-select') { method.value = 'auto'; stopPicking(); }
+  }
   paint();
   window.clearTimeout(poll);
   if (listing?.models.some(entry => entry.download?.state === 'downloading')) poll = window.setTimeout(() => void refreshModels(), 1000);

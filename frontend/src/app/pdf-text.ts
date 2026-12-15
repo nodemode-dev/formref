@@ -1,5 +1,6 @@
 import type { Item } from '../lib/types';
 import { request } from '../lib/api';
+import { onAndroid } from '../lib/android';
 
 /** Page text of PDF assets for board search, fetched once per asset the first time a search needs it. null marks a fetch in flight or a PDF without readable text. */
 const texts = new Map<string, string[] | null>();
@@ -12,7 +13,11 @@ const isPdf = (item: Item) => item.kind === 'file' && !!item.asset_id && (item.d
 
 function load(asset: string): void {
   texts.set(asset, null);
-  void request<{ pages: string[] }>(`/assets/${asset}/text`).then(result => { texts.set(asset, result.pages); loaded(); }).catch(() => undefined);
+  // On Android pdf.js reads the text in the window (window-work.ts); on a computer the engine reads it with pdfium.
+  const pages = onAndroid()
+    ? import('./window-work').then(work => work.windowPdfText(asset))
+    : request<{ pages: string[] }>(`/assets/${asset}/text`).then(result => result.pages);
+  void pages.then(found => { texts.set(asset, found); loaded(); }).catch(() => undefined);
 }
 
 /** The words a search should see for an item: a PDF file's whole text, or one page's text for an image made by PDF Pages to Images. */

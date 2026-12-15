@@ -11,7 +11,7 @@ import { bindDocks, showPanel, toggleDock } from './ui/dock';
 import { AgentPanel } from './ui/panels/agent';
 import { S, drawCamera, error, onState, open, selection, toast, upload } from './app/editor';
 import { api } from './lib/api';
-import { mountAndroid } from './lib/android';
+import { beforeSave, mountAndroid, onAndroid } from './lib/android';
 import { restore } from './app/tabs';
 import { mountDock, registerTerminal } from './app/terminal';
 import { attachCatalogue } from './app/catalogue';
@@ -64,6 +64,12 @@ mountAndroid(files => {
     else if (rest.length) toast('Open a board first, then share the pictures to FormRef again.');
   })().catch(error);
 });
+if (onAndroid()) {
+  // SVG pictures are drawn in the window on Android (app/window-work.ts), loaded only once a board holds one.
+  const work = () => import('./app/window-work');
+  onState(state => { if (state.board.items.some(item => item.kind === 'image' && item.data.mime === 'image/svg+xml')) void work().then(module => module.drawBoardSvgs(state)); });
+  beforeSave(() => work().then(module => module.svgsDrawn()));
+}
 bootScale();
 bindLanguage();
 registerTerminal();

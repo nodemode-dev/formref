@@ -50,9 +50,14 @@ export function saveToDevice(href: string, name = ''): Promise<string> {
   return ask(token => b.save(token, url.pathname + url.search, name), 600000);
 }
 
+let pendingWork: () => Promise<unknown> = () => Promise.resolve();
+
+/** Work the window still owes the engine before it exports (SVG pictures being drawn, app/window-work.ts). */
+export function beforeSave(work: () => Promise<unknown>): void { pendingWork = work; }
+
 /** A link click that would download: on Android it goes through the save sheet instead, never the WebView's download. */
 export function download(href: string, name = ''): void {
-  if (onAndroid()) { void saveToDevice(href, name); return; }
+  if (onAndroid()) { void pendingWork().catch(() => undefined).then(() => saveToDevice(href, name)); return; }
   const link = document.createElement('a');
   link.href = href;
   link.download = name;
