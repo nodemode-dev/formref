@@ -1745,5 +1745,7 @@
  "The demo could not open.": "De demo kon niet worden geopend.",
  "A demo is still opening.": "Er wordt nog een demo geopend.",
  "Collapsed groups as stacks": "Ingeklapte groepen als stapels",
- "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF en de telefoonweergave tekenen elke ingeklapte groep als stapelkaart in plaats van elk item"
+ "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF en de telefoonweergave tekenen elke ingeklapte groep als stapelkaart in plaats van elk item",
+ "Background removal could not start in this window.": "Achtergrond verwijderen kon niet starten in dit venster.",
+ "The window sent something the engine cannot use. Reload FormRef and try again.": "Het venster stuurde iets wat de engine niet kan gebruiken. Laad FormRef opnieuw en probeer het nog eens."
 }

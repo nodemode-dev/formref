@@ -1745,5 +1745,7 @@
  "The demo could not open.": "Demo tidak dapat dibuka.",
  "A demo is still opening.": "Sebuah demo masih dibuka.",
  "Collapsed groups as stacks": "Grup yang diciutkan sebagai tumpukan",
- "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF, dan penampil ponsel menggambar setiap grup yang diciutkan sebagai kartu tumpukannya, bukan setiap item"
+ "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF, dan penampil ponsel menggambar setiap grup yang diciutkan sebagai kartu tumpukannya, bukan setiap item",
+ "Background removal could not start in this window.": "Penghapusan latar belakang tidak dapat dimulai di jendela ini.",
+ "The window sent something the engine cannot use. Reload FormRef and try again.": "Jendela mengirim sesuatu yang tidak dapat digunakan mesin. Muat ulang FormRef lalu coba lagi."
 }

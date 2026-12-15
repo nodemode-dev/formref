@@ -1745,5 +1745,7 @@
  "The demo could not open.": "Nie udało się otworzyć dema.",
  "A demo is still opening.": "Demo wciąż się otwiera.",
  "Collapsed groups as stacks": "Zwinięte grupy jako stosy",
- "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF i przeglądarka na telefon rysują każdą zwiniętą grupę jako jej kartę stosu zamiast wszystkich elementów"
+ "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF i przeglądarka na telefon rysują każdą zwiniętą grupę jako jej kartę stosu zamiast wszystkich elementów",
+ "Background removal could not start in this window.": "Nie udało się uruchomić usuwania tła w tym oknie.",
+ "The window sent something the engine cannot use. Reload FormRef and try again.": "Okno wysłało coś, czego silnik nie może użyć. Wczytaj FormRef ponownie i spróbuj jeszcze raz."
 }

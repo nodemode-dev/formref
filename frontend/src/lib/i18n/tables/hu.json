@@ -1745,5 +1745,7 @@
  "The demo could not open.": "A bemutatót nem sikerült megnyitni.",
  "A demo is still opening.": "Egy bemutató megnyitása még folyamatban van.",
  "Collapsed groups as stacks": "Összecsukott csoportok kötegként",
- "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "A PNG, SVG, PDF és a telefonos nézegető minden összecsukott csoportot a kötegkártyájaként rajzol meg az összes elem helyett"
+ "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "A PNG, SVG, PDF és a telefonos nézegető minden összecsukott csoportot a kötegkártyájaként rajzol meg az összes elem helyett",
+ "Background removal could not start in this window.": "A háttér eltávolítása nem tudott elindulni ebben az ablakban.",
+ "The window sent something the engine cannot use. Reload FormRef and try again.": "Az ablak olyasmit küldött, amit a motor nem tud használni. Töltsd be újra a FormRefet, és próbáld újra."
 }

@@ -1745,5 +1745,7 @@
  "The demo could not open.": "デモを開けませんでした。",
  "A demo is still opening.": "デモを開いている途中です。",
  "Collapsed groups as stacks": "折りたたんだグループを束で表示",
- "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG・SVG・PDF・スマホ用ビューアで、折りたたんだグループを全項目ではなく束のカードとして描きます"
+ "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG・SVG・PDF・スマホ用ビューアで、折りたたんだグループを全項目ではなく束のカードとして描きます",
+ "Background removal could not start in this window.": "このウィンドウでは背景の削除を開始できませんでした。",
+ "The window sent something the engine cannot use. Reload FormRef and try again.": "ウィンドウからエンジンが使えないデータが送られました。FormRef を再読み込みして、もう一度お試しください。"
 }

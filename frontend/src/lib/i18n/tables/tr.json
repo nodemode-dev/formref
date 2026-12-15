@@ -1745,5 +1745,7 @@
  "The demo could not open.": "Demo açılamadı.",
  "A demo is still opening.": "Bir demo hâlâ açılıyor.",
  "Collapsed groups as stacks": "Daraltılmış gruplar yığın olarak",
- "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF ve telefon görüntüleyici her daraltılmış grubu tüm öğeler yerine yığın kartı olarak çizer"
+ "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF ve telefon görüntüleyici her daraltılmış grubu tüm öğeler yerine yığın kartı olarak çizer",
+ "Background removal could not start in this window.": "Arka plan kaldırma bu pencerede başlatılamadı.",
+ "The window sent something the engine cannot use. Reload FormRef and try again.": "Pencere, motorun kullanamayacağı bir şey gönderdi. FormRef'i yeniden yükleyip tekrar deneyin."
 }

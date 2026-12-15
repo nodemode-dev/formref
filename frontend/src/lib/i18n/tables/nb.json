@@ -1745,5 +1745,7 @@
  "The demo could not open.": "Demoen kunne ikke åpnes.",
  "A demo is still opening.": "En demo holder fortsatt på å åpne.",
  "Collapsed groups as stacks": "Sammenslåtte grupper som stabler",
- "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF og telefonviseren tegner hver sammenslåtte gruppe som stabelkortet sitt i stedet for hvert element"
+ "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF og telefonviseren tegner hver sammenslåtte gruppe som stabelkortet sitt i stedet for hvert element",
+ "Background removal could not start in this window.": "Fjerning av bakgrunn kunne ikke starte i dette vinduet.",
+ "The window sent something the engine cannot use. Reload FormRef and try again.": "Vinduet sendte noe motoren ikke kan bruke. Last inn FormRef på nytt og prøv igjen."
 }

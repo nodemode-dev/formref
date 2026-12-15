@@ -1745,5 +1745,7 @@
  "The demo could not open.": "ไม่สามารถเปิดเดโมได้",
  "A demo is still opening.": "เดโมยังเปิดไม่เสร็จ",
  "Collapsed groups as stacks": "กลุ่มที่ยุบเป็นกอง",
- "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF และตัวดูบนโทรศัพท์จะวาดกลุ่มที่ยุบเป็นการ์ดกองแทนการแสดงทุกรายการ"
+ "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF และตัวดูบนโทรศัพท์จะวาดกลุ่มที่ยุบเป็นการ์ดกองแทนการแสดงทุกรายการ",
+ "Background removal could not start in this window.": "ไม่สามารถเริ่มการลบพื้นหลังในหน้าต่างนี้ได้",
+ "The window sent something the engine cannot use. Reload FormRef and try again.": "หน้าต่างส่งข้อมูลที่เอนจินใช้ไม่ได้ โหลด FormRef ใหม่แล้วลองอีกครั้ง"
 }

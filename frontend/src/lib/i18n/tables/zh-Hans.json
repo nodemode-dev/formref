@@ -1745,5 +1745,7 @@
  "The demo could not open.": "无法打开演示。",
  "A demo is still opening.": "还有一个演示正在打开。",
  "Collapsed groups as stacks": "折叠的分组显示为堆叠",
- "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG、SVG、PDF 和手机查看器将每个折叠的分组绘制为其堆叠卡片，而不是全部项目"
+ "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG、SVG、PDF 和手机查看器将每个折叠的分组绘制为其堆叠卡片，而不是全部项目",
+ "Background removal could not start in this window.": "无法在此窗口中启动背景移除。",
+ "The window sent something the engine cannot use. Reload FormRef and try again.": "窗口发送了引擎无法使用的内容。请重新加载 FormRef 后重试。"
 }

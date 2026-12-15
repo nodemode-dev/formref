@@ -66,5 +66,6 @@
  "Not available on Android: Claude Code, Codex and Cursor run as programs on a computer. In the Agent panel choose Model provider instead, or start an agent in Termux from the dock.",
  "Not available on Android: {0} need a package that has no Android build. Open the board in FormRef on a computer for this.",
  "FormRef uses the titlebar of the desktop from the next start.",
- "FormRef draws its own titlebar from the next start."
+ "FormRef draws its own titlebar from the next start.",
+ "The window sent something the engine cannot use. Reload FormRef and try again."
 ]

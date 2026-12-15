@@ -1745,5 +1745,7 @@
  "The demo could not open.": "데모를 열 수 없습니다.",
  "A demo is still opening.": "데모가 아직 열리는 중입니다.",
  "Collapsed groups as stacks": "접은 그룹을 묶음으로",
- "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF와 휴대폰 뷰어에서 접은 그룹을 모든 항목 대신 묶음 카드로 그립니다"
+ "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF와 휴대폰 뷰어에서 접은 그룹을 모든 항목 대신 묶음 카드로 그립니다",
+ "Background removal could not start in this window.": "이 창에서 배경 제거를 시작할 수 없습니다.",
+ "The window sent something the engine cannot use. Reload FormRef and try again.": "창이 엔진에서 사용할 수 없는 내용을 보냈습니다. FormRef를 다시 불러온 뒤 다시 시도하세요."
 }

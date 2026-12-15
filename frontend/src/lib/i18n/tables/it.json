@@ -1745,5 +1745,7 @@
  "The demo could not open.": "Impossibile aprire la demo.",
  "A demo is still opening.": "Una demo è ancora in apertura.",
  "Collapsed groups as stacks": "Gruppi compressi come pile",
- "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF e il visualizzatore per telefono disegnano ogni gruppo compresso come la sua scheda a pila invece di ogni elemento"
+ "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF e il visualizzatore per telefono disegnano ogni gruppo compresso come la sua scheda a pila invece di ogni elemento",
+ "Background removal could not start in this window.": "Impossibile avviare la rimozione dello sfondo in questa finestra.",
+ "The window sent something the engine cannot use. Reload FormRef and try again.": "La finestra ha inviato qualcosa che il motore non può usare. Ricarica FormRef e riprova."
 }

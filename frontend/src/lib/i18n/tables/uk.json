@@ -1745,5 +1745,7 @@
  "The demo could not open.": "Не вдалося відкрити демо.",
  "A demo is still opening.": "Демо ще відкривається.",
  "Collapsed groups as stacks": "Згорнуті групи стосами",
- "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF і перегляд для телефона малюють кожну згорнуту групу карткою-стосом замість усіх елементів"
+ "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF і перегляд для телефона малюють кожну згорнуту групу карткою-стосом замість усіх елементів",
+ "Background removal could not start in this window.": "Не вдалося запустити видалення тла в цьому вікні.",
+ "The window sent something the engine cannot use. Reload FormRef and try again.": "Вікно надіслало дані, які рушій не може використати. Перезавантажте FormRef і спробуйте ще раз."
 }

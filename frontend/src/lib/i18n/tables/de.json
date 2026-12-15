@@ -1745,5 +1745,7 @@
  "The demo could not open.": "Die Demo konnte nicht geöffnet werden.",
  "A demo is still opening.": "Eine Demo wird noch geöffnet.",
  "Collapsed groups as stacks": "Zugeklappte Gruppen als Stapel",
- "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF und der Handy-Viewer zeigen jede zugeklappte Gruppe als ihre Stapelkarte statt jedes Elements"
+ "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF und der Handy-Viewer zeigen jede zugeklappte Gruppe als ihre Stapelkarte statt jedes Elements",
+ "Background removal could not start in this window.": "Das Entfernen des Hintergrunds konnte in diesem Fenster nicht starten.",
+ "The window sent something the engine cannot use. Reload FormRef and try again.": "Das Fenster hat etwas gesendet, das die Engine nicht verwenden kann. Lade FormRef neu und versuche es erneut."
 }

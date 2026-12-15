@@ -1745,5 +1745,7 @@
  "The demo could not open.": "Ukázku se nepodařilo otevřít.",
  "A demo is still opening.": "Ukázka se ještě otevírá.",
  "Collapsed groups as stacks": "Sbalené skupiny jako balíčky",
- "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF a prohlížeč pro telefon vykreslí každou sbalenou skupinu jako její kartu místo všech položek"
+ "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF a prohlížeč pro telefon vykreslí každou sbalenou skupinu jako její kartu místo všech položek",
+ "Background removal could not start in this window.": "Odstranění pozadí se v tomto okně nepodařilo spustit.",
+ "The window sent something the engine cannot use. Reload FormRef and try again.": "Okno odeslalo něco, co jádro nemůže použít. Znovu načtěte FormRef a zkuste to znovu."
 }

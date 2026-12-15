@@ -1745,5 +1745,7 @@
  "The demo could not open.": "Demoa ei voitu avata.",
  "A demo is still opening.": "Demo on vielä avautumassa.",
  "Collapsed groups as stacks": "Kutistetut ryhmät pinoina",
- "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF ja puhelinkatselin piirtävät jokaisen kutistetun ryhmän pinokorttina kaikkien kohteiden sijaan"
+ "PNG, SVG, PDF and the phone viewer draw each collapsed group as its stack card instead of every item": "PNG, SVG, PDF ja puhelinkatselin piirtävät jokaisen kutistetun ryhmän pinokorttina kaikkien kohteiden sijaan",
+ "Background removal could not start in this window.": "Taustan poistoa ei voitu käynnistää tässä ikkunassa.",
+ "The window sent something the engine cannot use. Reload FormRef and try again.": "Ikkuna lähetti jotain, mitä moottori ei voi käyttää. Lataa FormRef uudelleen ja yritä uudelleen."
 }
