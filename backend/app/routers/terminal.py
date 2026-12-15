@@ -87,7 +87,7 @@ def claude_open(body: ClaudeOpen, request: Request):
 
 
 class AgentOpen(BaseModel):
-    kind: Literal["codex", "cursor", "antigravity", "grok"]
+    kind: Literal["codex", "opencode", "grok", "cursor", "antigravity", "ollama"]
     cols: int = Field(default=100, ge=10, le=1000)
     rows: int = Field(default=30, ge=4, le=500)
 
@@ -110,7 +110,7 @@ def agent_open(body: AgentOpen, request: Request):
 
 
 class AgentInstall(BaseModel):
-    kind: Literal["claude", "codex", "cursor", "antigravity", "grok"]
+    kind: Literal["claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama"]
     cols: int = Field(default=100, ge=10, le=1000)
     rows: int = Field(default=30, ge=4, le=500)
 

@@ -71,7 +71,7 @@ export async function installAgent(kind: 'claude' | 'codex' | 'cursor' | Formref
   await mountDock().install(kind);
 }
 
-const INSTALLS = [['claude', 'Install Claude Code'], ['codex', 'Install Codex'], ['cursor', 'Install Cursor'], ['antigravity', 'Install Antigravity'], ['grok', 'Install Grok']] as const;
+const INSTALLS = [['claude', 'Install Claude Code'], ['codex', 'Install Codex'], ['opencode', 'Install OpenCode'], ['grok', 'Install Grok Build'], ['cursor', 'Install Cursor'], ['antigravity', 'Install Antigravity'], ['ollama', 'Install Ollama']] as const;
 
 export function registerTerminal(): void {
   registry.add(...INSTALLS.map(([kind, label]): CommandDef => ({

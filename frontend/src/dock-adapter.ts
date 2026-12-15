@@ -1,4 +1,4 @@
-import type { ConsentChoice, ConsentRequest, DockAdapter, DockAgentStatus, DockChannel, DockLegacy, DockOwnChat, DockTerminal, PtyKind, StoredChoice, StoredChoiceState } from './dock/adapter';
+import type { ConsentChoice, ConsentRequest, DockAdapter, DockAgentStatus, DockAppTab, DockChannel, DockLegacy, DockOwnChat, DockTerminal, PtyKind, StoredChoice, StoredChoiceState } from './dock/adapter';
 import { keyHeaders, windowKey } from './lib/window-key';
 import { ChatPane } from './ui/chat-pane';
 
@@ -101,8 +101,10 @@ function channel(id: string): DockChannel {
 }
 
 interface TermInfo { id: string; title: string; cwd?: string; kind?: string; alive?: boolean }
-export type FormrefKind = 'antigravity' | 'grok';
-const KINDS: Array<PtyKind | FormrefKind> = ['shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'];
+export type FormrefKind = 'antigravity' | 'grok' | 'opencode' | 'ollama';
+const KINDS: Array<PtyKind | FormrefKind> = ['shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'];
+const OFFERED: Array<Exclude<PtyKind, 'agent'> | FormrefKind | 'chat'> = ['chat', 'shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'];
+const LABELS: Record<string, string> = { opencode: 'OpenCode', grok: 'Grok Build', ollama: 'Ollama' };
 const record = (info: TermInfo): DockTerminal<FormrefKind> => ({
   id: info.id, title: info.title, alive: info.alive !== false, kind: KINDS.find((k) => k === info.kind) ?? 'shell', ...(info.cwd ? { tip: info.cwd } : {}),
 });
@@ -116,6 +118,8 @@ export interface DockDeps {
   exists(id: string): boolean;
   openSettings(): void;
   passes(event: KeyboardEvent): boolean;
+  android?(): boolean;
+  ownTabs?(): DockAppTab[];
 }
 
 export function formrefDock(deps: DockDeps): DockAdapter<FormrefKind> {
@@ -126,6 +130,9 @@ export function formrefDock(deps: DockDeps): DockAdapter<FormrefKind> {
       lead: "Ask Claude about this board in the line below: sort references, write notes, build a layout. It works through FormRef's tools, every change shows on the canvas, and each one can be undone.",
     },
     strings: {
+      grok: 'Grok Build',
+      tourInstalledBody: 'Claude Code is installed. The robot button here opens it; the first time, it may ask you to sign in. Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama each get a button of their own here when they are on this computer, and More agents installs any that are missing.',
+      tourReadyBody: 'Claude Code is installed and signed in. The robot button here opens it when you want it to take on a bigger job. Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama each get a button of their own here when they are on this computer, and More agents installs any that are missing.',
       chatAbout: `Chat with Claude about this board (Alt+${mod}+J)`,
       claudeCode: `Claude Code (Shift+${mod}+J)`,
       askPlaceholder: 'Ask Claude Code to work on this board',
@@ -141,7 +148,7 @@ export function formrefDock(deps: DockDeps): DockAdapter<FormrefKind> {
     passKey: (e) => (isMac ? e.metaKey : e.ctrlKey) && deps.passes(e),
     isDockChord: () => false,
     chordLabel: () => `${mod}+J`,
-    tabs: () => ({ builtin: ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'] }),
+    tabs: () => ({ builtin: deps.android?.() ? ['chat'] : [...OFFERED], own: deps.ownTabs?.() ?? [] }),
     classes: { iconButton: 'icon-button small', button: 'button compact', primaryButton: 'primary', input: '', select: '', note: 'muted' },
     t: (_key, english) => english,
     onTheme: () => undefined,
@@ -170,7 +177,12 @@ export function formrefDock(deps: DockDeps): DockAdapter<FormrefKind> {
       channel,
       scrollback: 5000,
     },
-    agentStatus: () => call<DockAgentStatus<FormrefKind>>('GET', '/api/agent/status'),
+    agentStatus: async () => {
+      if (deps.android?.()) return {};
+      const said = await call<DockAgentStatus<FormrefKind>>('GET', '/api/agent/status');
+      for (const [kind, label] of Object.entries(LABELS)) { const row = said[kind as FormrefKind]; if (row) row.label = label; }
+      return said;
+    },
     install: async (kind, o) => record(await call<TermInfo>('POST', '/api/agents/install', { kind, cols: o.cols, rows: o.rows })),
     chat: {
       pane: (host): DockOwnChat => {
