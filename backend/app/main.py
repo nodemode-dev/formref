@@ -20,6 +20,7 @@ from .routers.clip import router as clip_router
 from .routers.cloud import router as cloud_router
 from .routers.terminal import router as terminal_router
 from .routers.window import router as window_router
+from .routers.android_window import router as android_window_router
 from .routers.commands import PollWatch, router as commands_router
 from .routers.searches import router as searches_router
 from .routers.practice import router as practice_router
@@ -31,6 +32,7 @@ from .mcp_server import mcp as mcp_server
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/javascript", ".mjs")
 mimetypes.add_type("text/css", ".css")
+mimetypes.add_type("application/wasm", ".wasm")
 
 mcp_server.settings.stateless_http = True
 mcp_server.settings.json_response = True
@@ -193,6 +195,7 @@ app.include_router(clip_router)
 app.include_router(cloud_router)
 app.include_router(terminal_router)
 app.include_router(window_router)
+app.include_router(android_window_router)
 app.include_router(commands_router)
 app.include_router(searches_router)
 app.include_router(practice_router)

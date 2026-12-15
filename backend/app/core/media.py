@@ -7,8 +7,52 @@ from .config import settings
 from .store import store
 
 
-def svg_png(data):
+def raster_path(asset_id):
+    """Where the window's drawing of an SVG asset is kept on Android (resvg's WebAssembly build draws it there)."""
+    store.asset_info(asset_id)
+    return store.assets_dir / "raster" / f"{asset_id}.png"
+
+
+def _svg_size(asset_id):
+    info, data = store.asset_bytes(asset_id)
+    if info["mime"] != "image/svg+xml":
+        raise ValueError(android.WINDOW_BROKEN)
+    return store.check_svg(data)
+
+
+def raster_state(asset_id):
+    """The size the window draws an SVG asset at, and whether that drawing is kept already."""
+    width, height = _svg_size(asset_id)
+    return {"asset_id": asset_id, "width": width, "height": height, "ready": raster_path(asset_id).is_file()}
+
+
+def keep_raster(asset_id, png):
+    """Keeps the window's PNG of an SVG asset at the size resvg_py would draw it (a drawing a pixel off is resized)."""
+    width, height = _svg_size(asset_id)
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(io.BytesIO(png)) as image:
+                if image.format != "PNG" or image.width * image.height > settings.max_image_pixels:
+                    raise ValueError(android.WINDOW_BROKEN)
+                if image.size != (width, height):
+                    output = io.BytesIO()
+                    image.convert("RGBA").resize((width, height), Image.Resampling.LANCZOS).save(output, "PNG")
+                    png = output.getvalue()
+    except (OSError, SyntaxError, Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
+        raise ValueError(android.WINDOW_BROKEN) from exc
+    path = raster_path(asset_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    store.atomic_write(path, png)
+    return {"asset_id": asset_id, "width": width, "height": height, "ready": True}
+
+
+def svg_png(data, asset_id=None):
     """A checked SVG (no external references, see store.check_svg) as PNG at its own size, drawn by resvg, which needs no system library."""
+    if asset_id and android.on_android() and not android.available("resvg_py"):
+        path = raster_path(asset_id)
+        if path.is_file():
+            return path.read_bytes()
     android.need("resvg_py")
     import resvg_py
     width, height = store.check_svg(data)
@@ -27,7 +71,7 @@ def original_image(asset_id):
     if not info["mime"].startswith("image/"):
         raise ValueError("Referenced asset is not an image.")
     if info["mime"] == "image/svg+xml":
-        data = svg_png(data)
+        data = svg_png(data, asset_id)
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)

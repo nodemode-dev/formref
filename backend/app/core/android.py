@@ -1,7 +1,12 @@
 """What FormRef for Android cannot do, in one place (CONTRACTS.md C5). The engine runs there through Chaquopy; packages
 with no Android build are left out of the APK, and each feature that needs one checks available() and answers
 "Not available on Android" in FormRef's own words. The board, pictures, notes, drawing, exports to PNG and .formref,
-saving and reopening all work."""
+saving and reopening all work.
+
+Three of those features run in the window instead, loaded only on Android and only when first used: PDF pages and PDF
+text with pdf.js, the U2Net and IS-Net background models with ONNX Runtime Web, and SVG pictures drawn for exports with
+resvg's WebAssembly build. The engine takes their results through routers/android_window.py. What is left here has
+no window-side replacement."""
 
 import importlib.util
 import os
@@ -9,10 +14,11 @@ import os
 from fastapi import HTTPException
 
 PACKAGES = {
-    "onnxruntime": "Background removal with a segmentation model",
-    "pypdfium2": "PDF pages as pictures, PDF text and PDF export",
-    "resvg_py": "Drawing SVG pictures into exports, palettes and colour sampling",
+    "onnxruntime": "Click to select (SAM 2.1) background removal",
+    "pypdfium2": "PDF export",
+    "resvg_py": "SVG pictures the window has not drawn yet",
 }
+WINDOW_BROKEN = "The window sent something the engine cannot use. Reload FormRef and try again."
 TERMINAL = ("FormRef for Android has no terminal of its own. Claude Code, Codex, OpenCode and Grok Build run in Termux: "
             "the Termux tab of the dock lists the ones it finds there and starts them.")
 PROGRAMS = ("Not available on Android: Claude Code, Codex and Cursor run as programs on a computer. "

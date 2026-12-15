@@ -162,6 +162,39 @@ def _prompts(item, points, box):
     return mapped, corners
 
 
+WINDOW_METHODS = ("auto", "object-cutout", "person-cutout", "sharp-cutout")
+
+
+def window_cutouts(board_id, method, made):
+    """On Android, cutouts the window made with ONNX Runtime Web from the same models (core/android.py), stored and
+    recorded as change_background stores and records them, as one undoable step. made is [(item id, PNG bytes)]."""
+    from . import android
+    if method not in WINDOW_METHODS or not isinstance(made, list) or not made or len(made) > 50:
+        raise ValueError(android.WINDOW_BROKEN)
+    items = {item["id"]: item for item in store.get(board_id)["board"]["items"]}
+    planned = []
+    for item_id, png in made:
+        item = items.get(item_id)
+        if item is None:
+            raise MissingBoard("That item does not exist on this board.")
+        if item["kind"] != "image" or not item.get("asset_id"):
+            raise ValueError("Only image references with a source can have their background changed.")
+        if png[:8] != b"\x89PNG\r\n\x1a\n":
+            raise ValueError(android.WINDOW_BROKEN)
+        cutout = (item.get("data") or {}).get("cutout")
+        source_id = (cutout.get("original") if isinstance(cutout, dict) else None) or item["asset_id"]
+        name = store.asset_info(source_id)["name"]
+        asset = store.import_asset(Path(name).stem[:160] + " (no background).png", png)
+        record = {"original": source_id, "method": method}
+        planned.append((item_id, item["asset_id"], {"asset_id": asset["id"], "data": {"cutout": record, "mime": asset["mime"], "size": asset["size"]}}))
+    with store.lock:
+        current = {item["id"]: item for item in store.get(board_id)["board"]["items"]}
+        commands = [{"type": "update", "ids": [item_id], "patch": patch} for item_id, asset_id, patch in planned if item_id in current and current[item_id].get("asset_id") == asset_id]
+        if not commands:
+            raise ValueError("Those images changed while their backgrounds were being removed. Try again.")
+        return {**store.mutate(board_id, {"type": "batch", "commands": commands}), "skipped": []}
+
+
 def change_background(board_id, ids, action, tolerance=DEFAULT_TOLERANCE, method="plain", points=None, box=None):
     """Remove or restore the background of image items as one undoable step.
 
