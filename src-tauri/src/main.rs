@@ -6,6 +6,7 @@ mod engine_start;
 mod reveal;
 #[cfg(target_os = "linux")]
 mod system_wayland;
+mod titlebar;
 mod ui_scale;
 #[cfg(windows)]
 mod win_job;
@@ -210,7 +211,8 @@ fn open_main(app: &AppHandle, port: Option<u16>, key: Option<String>) -> Result<
         let url = tauri::Url::parse(&format!("http://127.0.0.1:{port}/")).map_err(|error| error.to_string())?;
         config.url = WebviewUrl::External(url);
     }
-    let builder = WebviewWindowBuilder::from_config(app, &config).map_err(|error| error.to_string())?;
+    config.decorations = titlebar::decorated(app);
+    let builder = WebviewWindowBuilder::from_config(app, &config).map_err(|error| error.to_string())?.initialization_script(titlebar::script(app));
     let builder = match (port, key) {
         (Some(port), Some(key)) => builder.initialization_script(format!(
             "if (window.location.origin === {}) {{ window.__FORMREF_WINDOW_KEY = {}; }}",
@@ -606,6 +608,8 @@ fn main() {
             desktop_entry_set,
             ui_scale::ui_scale_get,
             ui_scale::ui_scale_set,
+            titlebar::titlebar_get,
+            titlebar::titlebar_set,
             reveal::app_ready
         ])
         .on_page_load(|webview, _payload| ui_scale::apply(webview))

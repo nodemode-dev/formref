@@ -38,7 +38,13 @@
       root.setAttribute('data-ft-dock-w', String(dkW));
       root.style.setProperty('--ft-dock-size', dkH + 'px');
       root.style.setProperty('--ft-dock-wsize', dkW + 'px');
-      if ('__TAURI_INTERNALS__' in window && /Mac/.test(navigator.platform) && store.getItem('formref.menusInWindow') !== '1') root.classList.add('has-native-menus');
+      var plat = window.__FORM_PLATFORM__, bar = window.__FORMREF_TITLEBAR;
+      if (plat && plat.os === 'android') {
+        root.setAttribute('data-platform', 'android');
+        root.setAttribute('data-form', plat.form === 'desktop' || plat.form === 'tablet' ? plat.form : 'phone');      } else if ('__TAURI_INTERNALS__' in window) {
+        if (bar === 'mac' || /Mac/.test(navigator.platform || '')) root.classList.add('has-native-menus');
+        else root.classList.add(bar === 'desktop' ? 'has-desktop-titlebar' : 'has-own-titlebar');
+      }
       var rawScale = store.getItem('formai.uiScale'), scale = rawScale === null ? 1 : Number(rawScale);
       scale = isFinite(scale) ? Math.round(Math.min(2, Math.max(0.5, scale)) * 100) / 100 : 1;
       if (scale !== 1 && !('__TAURI_INTERNALS__' in window)) root.style.setProperty('zoom', String(scale));
@@ -54,8 +60,7 @@
   <link rel="stylesheet" href="/src/styles/vector.css">
   <link rel="stylesheet" href="/src/styles/board.css">
   <link rel="stylesheet" href="/src/styles/home.css">
-  <link rel="stylesheet" href="/src/styles/prefs.css">
-</head>
+  <link rel="stylesheet" href="/src/styles/prefs.css"></head>
 <body>
 <div id="app" class="app">
   <header class="titlebar">
@@ -699,6 +704,7 @@
         <label class="check-row"><input id="native-bottom" type="checkbox">Always on bottom (behind other windows)</label>
         <label class="check-row"><input id="native-fullscreen" type="checkbox">Fullscreen</label>
         <label class="check-row"><input id="native-decorations" type="checkbox" checked>Window decorations</label>
+        <label class="check-row" hidden><input id="native-desktop-titlebar" type="checkbox">Use the desktop's titlebar (from the next start)</label>
         <label class="field-row"><span>Window opacity</span><input id="native-opacity" type="range" min="20" max="100" step="5" value="100" aria-label="Window opacity"></label>
         <label class="check-row"><input id="native-click-through" type="checkbox">Click-through (Ctrl+Alt+K turns it off)</label>
         <label id="desktop-entry-row" class="check-row" hidden><input id="desktop-entry" type="checkbox">Add to the applications menu (AppImage)</label>

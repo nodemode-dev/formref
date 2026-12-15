@@ -5,6 +5,7 @@ import { onPdfText } from './pdf-text';
 import { isColor } from '../lib/color';
 import { nativeInvoke } from '../lib/host';
 import type { NativeWindow } from '../lib/host';
+import { desktopTitlebar, linuxDesktop, ownTitlebar, toggleDesktopTitlebar } from '../ui/titlebar';
 import { accentInk } from '../lib/accent';
 import { icon } from '../ui/icons';
 import { NOTE_FONTS } from '../ui/scene';
@@ -383,6 +384,13 @@ if (native) {
     setInput('native-click-through', result.click_through);
   };
   void native.then(showNative).catch(error);
+  if (ownTitlebar()) $('native-decorations').closest('label')!.hidden = true;
+  if (linuxDesktop()) {
+    const own = $<HTMLInputElement>('native-desktop-titlebar');
+    own.closest('label')!.hidden = false;
+    own.checked = desktopTitlebar();
+    own.addEventListener('change', () => void toggleDesktopTitlebar(toast).then(() => { own.checked = desktopTitlebar(); }));
+  }
   // The shell answers with the whole window state, so on top and on bottom switch each other off in view too.
   for (const [id, key] of [['native-top', 'alwaysOnTop'], ['native-bottom', 'alwaysOnBottom'], ['native-fullscreen', 'fullscreen'], ['native-decorations', 'decorations'], ['native-click-through', 'clickThrough']]) {
     $(id).addEventListener('change', () => void nativeInvoke<NativeWindow>('window_configure', { [key]: $<HTMLInputElement>(id).checked })?.then(showNative).catch(error));

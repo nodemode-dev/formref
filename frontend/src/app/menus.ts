@@ -1,5 +1,6 @@
 import { MenuBar, type MenuDef, type MenuItem } from '../ui/menu';
-import { MENUS_IN_WINDOW_KEY, NativeMenus, isMacDesktop, menusInWindow, wantsNativeMenus, type NativeCommands } from '../ui/native-menu';
+import { NativeMenus, wantsNativeMenus, type NativeCommands } from '../ui/native-menu';
+import { desktopTitlebar, linuxDesktop, mountCaptionButtons, toggleDesktopTitlebar } from '../ui/titlebar';
 import { isEnabled, lockLabel, run } from './commands';
 import { boardClosed, host, onState, toast } from './editor';
 import { commandForKey, onKeysChanged, primaryKey } from './keys';
@@ -45,8 +46,8 @@ const VIEW_ITEMS: MenuItem[] = [
   'toggle-grid', 'smart-guides', 'navigator', 'focus', '-',
   'grayscale-canvas', 'flip-view-horizontal', 'flip-view-vertical', 'background', '-',
   'present', 'slideshow', 'reference-focus', '-',
-  'compare', 'timed-practice', 'practice-log', '-',
-  'menus-in-window',
+  'compare', 'timed-practice', 'practice-log',
+  ...(linuxDesktop() ? ['-', 'desktop-titlebar'] : []),
 ];
 
 const INSERT_ITEMS: MenuItem[] = [
@@ -123,16 +124,11 @@ const commands: NativeCommands = {
   always: id => WHILE_TYPING.has(id),
 };
 
-function toggleMenusInWindow() {
-  const next = !menusInWindow();
-  try { localStorage.setItem(MENUS_IN_WINDOW_KEY, next ? '1' : '0'); } catch { return; }
-  toast(next ? 'The menus stay in the window from the next start.' : 'The menus go to the menu bar from the next start.');
-}
-
 export function bindMenus(): void {
-  if (isMacDesktop()) registry.add({ group: 'View', id: 'menus-in-window', label: 'Menus in Window', mutates: false, agent: 'window-only', checked: menusInWindow, run: toggleMenusInWindow, description: 'Keeps the menus in the window instead of the macOS menu bar, from the next start.' });
+  if (linuxDesktop()) registry.add({ group: 'View', id: 'desktop-titlebar', label: "Use the Desktop's Titlebar", mutates: false, agent: 'window-only', checked: desktopTitlebar, run: () => toggleDesktopTitlebar(toast), description: "On Linux, gives the window the desktop's own titlebar with FormRef's menus in a row under it, from the next start." });
   const bar = document.querySelector<HTMLElement>('.menubar');
   if (bar) new MenuBar(bar, commands, MENUS);
+  mountCaptionButtons(document.querySelector<HTMLElement>('.titlebar'));
   if (!wantsNativeMenus()) return;
   const native = new NativeMenus(commands, () => MENUS, 'preferences');
   void native.build().catch(() => undefined);

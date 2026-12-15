@@ -11,6 +11,24 @@
 
 .titlebar { grid-template-columns: auto minmax(0, auto) minmax(148px, 1fr) auto; }
 .has-native-menus .titlebar { grid-template-columns: var(--title-lead-w) minmax(0, 1fr) auto; }
+.has-own-titlebar .titlebar { grid-template-columns: auto minmax(0, auto) minmax(148px, 1fr) auto auto; }
+.caption { display: flex; align-self: stretch; align-items: stretch; }
+.caption-btn { display: inline-grid; place-items: center; width: 46px; padding: 0; border: 0; background: transparent; color: var(--text-secondary); cursor: default; }
+.caption-btn:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+.caption-btn.is-close:hover { background: var(--danger); color: var(--note-ink-light); }
+.caption-btn svg { width: 16px; height: 16px; }
+.caption-ic { display: inline-grid; place-items: center; }
+.window-edges { position: fixed; inset: 0; z-index: var(--z-overlay); pointer-events: none; }
+.is-maximized .window-edges { display: none; }
+.window-edge { position: absolute; pointer-events: auto; }
+.window-edge[data-edge="North"] { top: 0; left: 8px; right: 8px; height: 4px; cursor: n-resize; }
+.window-edge[data-edge="South"] { bottom: 0; left: 8px; right: 8px; height: 4px; cursor: s-resize; }
+.window-edge[data-edge="West"] { left: 0; top: 8px; bottom: 8px; width: 4px; cursor: w-resize; }
+.window-edge[data-edge="East"] { right: 0; top: 8px; bottom: 8px; width: 4px; cursor: e-resize; }
+.window-edge[data-edge="NorthWest"] { top: 0; left: 0; width: 8px; height: 8px; cursor: nw-resize; }
+.window-edge[data-edge="NorthEast"] { top: 0; right: 0; width: 8px; height: 8px; cursor: ne-resize; }
+.window-edge[data-edge="SouthWest"] { bottom: 0; left: 0; width: 8px; height: 8px; cursor: sw-resize; }
+.window-edge[data-edge="SouthEast"] { bottom: 0; right: 0; width: 8px; height: 8px; cursor: se-resize; }
 .title-lead { display: flex; align-items: center; gap: var(--space-1); padding-left: var(--space-2); min-width: 0; }
 .title-actions [data-dock-toggle="right"] { margin-left: var(--space-1); }
 :root:not(.has-native-menus) .title-lead { min-width: max-content; }

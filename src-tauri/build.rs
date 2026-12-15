@@ -12,6 +12,8 @@ fn main() {
                 "desktop_entry_set",
                 "ui_scale_get",
                 "ui_scale_set",
+                "titlebar_get",
+                "titlebar_set",
             ]),
         ),
     )

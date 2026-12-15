@@ -23,7 +23,7 @@ export const BY_ID = registry.byId;
 
 const WITHOUT_BOARD = new Set([
   'home', 'new-board', 'new-tab', 'new-from-template', 'open-file', 'open-file-tab', 'open-from-cloud', 'trash', 'sample', 'copy-clip-token',
-  'reset-clip-token', 'commands', 'help', 'preferences', 'close-dialog', 'close-overlays', 'menus-in-window', 'practice-log',
+  'reset-clip-token', 'commands', 'help', 'preferences', 'close-dialog', 'close-overlays', 'desktop-titlebar', 'practice-log',
   'download-cutout-model', 'import-cutout-model',
 ]);
 

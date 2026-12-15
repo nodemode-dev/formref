@@ -1,14 +1,8 @@
 import { onLanguage, t } from '../lib/i18n';
 import { itemsOf, type MenuCommands, type MenuDef, type MenuItem as MenuSpec } from './menu';
 
-export const MENUS_IN_WINDOW_KEY = 'formref.menusInWindow';
-
-export function menusInWindow(): boolean {
-  try { return localStorage.getItem(MENUS_IN_WINDOW_KEY) === '1'; } catch { return false; }
-}
-
-export const isMacDesktop = (): boolean => '__TAURI_INTERNALS__' in window && /Mac/.test(navigator.platform);
-export const wantsNativeMenus = (): boolean => isMacDesktop() && !menusInWindow();
+/** Decided by the boot script in index.html before the first paint: macOS keeps its menus in the global menu bar only. */
+export const wantsNativeMenus = (): boolean => document.documentElement.classList.contains('has-native-menus');
 
 const NAMES: Record<string, string> = {
   mod: 'CmdOrCtrl', alt: 'Alt', shift: 'Shift', ctrl: 'Ctrl', '=': '=', '-': '-', '[': '[', ']': ']', ',': ',', '.': '.', '/': '/', ';': ';', "'": "'", '\\': '\\', '`': '`',
@@ -152,10 +146,6 @@ export class NativeMenus {
       this.items = items;
       this.textMode = textMode;
       this.shape = this.signature();
-      document.documentElement.classList.add('has-native-menus');
-    } catch (reason) {
-      if (!this.items.length) document.documentElement.classList.remove('has-native-menus');
-      throw reason;
     } finally {
       this.building = false;
       if (this.again) { this.again = false; void this.build().catch(() => undefined); }

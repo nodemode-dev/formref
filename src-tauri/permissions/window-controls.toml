@@ -32,3 +32,8 @@ commands.allow = ["ui_scale_get", "ui_scale_set"]
 identifier = "formref-window-start-drag"
 description = "Move the main window from an explicit drag gesture."
 commands.allow = ["window_start_drag"]
+
+[[permission]]
+identifier = "formref-titlebar"
+description = "Read and set Linux's Use the Desktop's Titlebar, read when the main window is built."
+commands.allow = ["titlebar_get", "titlebar_set"]
