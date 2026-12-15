@@ -161,6 +161,28 @@ def notices():
         return JSONResponse(status_code=500, content={"detail": "The third-party notices file is larger than expected."})
     return PlainTextResponse(text)
 
+def _inbox(name: str):
+    inbox = (settings.data_dir / "Inbox").resolve()
+    found = (inbox / name).resolve()
+    if not android.on_android() or found.parent != inbox or not found.is_file():
+        return None
+    return found
+
+@app.get("/api/android/inbox/{name}")
+def android_inbox(name: str):
+    """A file another Android app handed to FormRef (VIEW or SEND), copied into the Inbox by the app; the window opens or adds it."""
+    found = _inbox(name)
+    if found is None:
+        return JSONResponse(status_code=404, content={"detail": "That file is not in FormRef's inbox."})
+    return FileResponse(found, filename=found.name)
+
+@app.delete("/api/android/inbox/{name}")
+def android_inbox_done(name: str):
+    found = _inbox(name)
+    if found is not None:
+        found.unlink(missing_ok=True)
+    return {"removed": found is not None}
+
 @app.get("/api/capabilities")
 def capabilities():
     return {"capabilities": registry.describe(), "item_kinds": ["image", "note", "document", "swatch", "link", "board", "column", "todo", "shape", "stroke", "file", "table"], "text_formats": ["plain", "markdown"], "image_sampling": {"scope": "original", "frame": 0, "coordinates": "crop-and-flip-normalized"}, "exports": list(registry.exporters), "limits": {"asset_bytes": settings.max_upload_bytes, "expanded_archive_bytes": settings.max_archive_bytes, "image_pixels": settings.max_image_pixels, "png_pixels": settings.max_export_pixels, "png_edge": settings.max_export_edge, "undo_steps": 100}, "collaboration": "local-agent-sync", "cloud_sync": False, "accounts": False, "platform": "android" if android.on_android() else "desktop", "unavailable": android.missing() if android.on_android() else []}

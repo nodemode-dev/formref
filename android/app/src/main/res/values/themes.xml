@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="formref_background">#0A0A0A</color>
+
+    <style name="Theme.Formref" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/formref_background</item>
+        <item name="android:statusBarColor">@color/formref_background</item>
+        <item name="android:navigationBarColor">@color/formref_background</item>
+        <item name="colorPrimary">@color/formref_background</item>
+        <item name="colorAccent">#C9A27A</item>
+    </style>
+</resources>
