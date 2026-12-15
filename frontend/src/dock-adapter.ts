@@ -148,7 +148,7 @@ export function formrefDock(deps: DockDeps): DockAdapter<FormrefKind> {
     passKey: (e) => (isMac ? e.metaKey : e.ctrlKey) && deps.passes(e),
     isDockChord: () => false,
     chordLabel: () => `${mod}+J`,
-    tabs: () => ({ builtin: deps.android?.() ? ['chat'] : [...OFFERED], own: deps.ownTabs?.() ?? [] }),
+    tabs: () => ({ builtin: deps.android?.() ? [] : [...OFFERED], own: deps.ownTabs?.() ?? [] }),
     classes: { iconButton: 'icon-button small', button: 'button compact', primaryButton: 'primary', input: '', select: '', note: 'muted' },
     t: (_key, english) => english,
     onTheme: () => undefined,

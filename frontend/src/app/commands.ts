@@ -1,4 +1,5 @@
 import { S, error, selected, toast } from './editor';
+import { onAndroid } from '../lib/android';
 import { registry, type CommandDef } from './registry';
 import { CLIP_COMMANDS, FILE_COMMANDS } from './commands/file';
 import { EDIT_COMMANDS } from './commands/edit';
@@ -32,10 +33,18 @@ export function needsBoard(command: CommandDef): boolean {
   return S.home && !WITHOUT_BOARD.has(command.id) && !command.id.startsWith('demo-');
 }
 
+const DESKTOP_ONLY = /^(terminal|new-terminal|claude-code|chat|install-.+)$/;
+const DESKTOP_ONLY_WHY = 'Not available on Android: the terminal, Claude Code and the agent programs run on a computer. Start an agent in Termux from the dock, or use a model provider in the Agent panel.';
+
+/** On Android the terminal and the agent programs are left out; their commands stay listed, disabled, and say why. */
+export function androidBlocked(command: CommandDef): string {
+  return onAndroid() && DESKTOP_ONLY.test(command.id) ? DESKTOP_ONLY_WHY : '';
+}
+
 /** A command whose check fails counts as disabled, so one faulty check can never stop a menu or the palette opening. */
 export function isEnabled(command: CommandDef): boolean {
   try {
-    if (needsBoard(command)) return false;
+    if (needsBoard(command) || androidBlocked(command)) return false;
     return command.enabled ? command.enabled() : true;
   } catch (reason) {
     console.warn(`Enabled check for ${command.id} failed`, reason);
@@ -46,6 +55,8 @@ export function isEnabled(command: CommandDef): boolean {
 export function run(id: string) {
   const command = BY_ID.get(id);
   if (!command) throw new Error(`Unknown command ${id}`);
+  const why = androidBlocked(command);
+  if (why) { toast(why); return; }
   if (!isEnabled(command)) return;
   void Promise.resolve().then(() => command.run()).catch(error);
 }

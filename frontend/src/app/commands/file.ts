@@ -1,4 +1,5 @@
 import { api } from '../../lib/api';
+import { download } from '../../lib/android';
 import type { Command, Item } from '../../lib/types';
 import { sampleCommand } from '../../ui/sample';
 import { close as closeTab, forget, replaceActiveWithNext } from '../tabs';
@@ -8,13 +9,6 @@ import { openCloud } from '../cloud';
 import { $, S, closeOverlays, execute, fit, inputDialog, open, refreshBoards, selected, setInput, setText, start, toast, upload } from '../editor';
 import type { CommandDef } from '../registry';
 import { hasBoard, hasImages } from './when';
-
-function download(href: string, name: string) {
-  const link = document.createElement('a');
-  link.href = href;
-  link.download = name;
-  link.click();
-}
 
 export function downloadImages(items: Item[]) {
   const images = items.filter(i => i.kind === 'image' && i.asset_id);

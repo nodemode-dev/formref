@@ -6,6 +6,7 @@ import { isColor } from '../lib/color';
 import { nativeInvoke } from '../lib/host';
 import type { NativeWindow } from '../lib/host';
 import { desktopTitlebar, linuxDesktop, ownTitlebar, toggleDesktopTitlebar } from '../ui/titlebar';
+import { download } from '../lib/android';
 import { accentInk } from '../lib/accent';
 import { icon } from '../ui/icons';
 import { NOTE_FONTS } from '../ui/scene';
@@ -39,12 +40,9 @@ document.addEventListener('click', event => {
     if (target.dataset.shape) S.shapeKind = target.dataset.shape as typeof S.shapeKind;
     setTool(target.dataset.tool as Tool);
   } else if (target.dataset.export && S.state) {
-    const link = document.createElement('a');
     const format = target.dataset.export;
     if (format === 'images' && !S.state.board.items.some(item => item.kind === 'image' && item.asset_id)) { toast('This board has no pictures to export.'); return; }
-    link.href = api.exportUrl(S.state.board.id, format) + (format.startsWith('pdf') ? `&paper=${encodeURIComponent($<HTMLSelectElement>('export-paper').value)}` : '') + ($<HTMLInputElement>('export-stacks').checked ? '&stacks=true' : '');
-    link.download = '';
-    link.click();
+    download(api.exportUrl(S.state.board.id, format) + (format.startsWith('pdf') ? `&paper=${encodeURIComponent($<HTMLSelectElement>('export-paper').value)}` : '') + ($<HTMLInputElement>('export-stacks').checked ? '&stacks=true' : ''));
     closeOverlays();
     if (format === 'bee') {
       const left = S.state.board.items.filter(item => !['image', 'note', 'document', 'todo', 'link'].includes(item.kind)).length;
