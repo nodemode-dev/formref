@@ -1,7 +1,7 @@
 import { nativeInvoke } from '../lib/host';
 import { icon } from './icons';
 
-type Edge = 'North' | 'South' | 'East' | 'West' | 'NorthEast' | 'NorthWest' | 'SouthEast' | 'SouthWest';
+type Edge = string;
 interface Win {
   minimize(): Promise<void>;
   toggleMaximize(): Promise<void>;
@@ -11,7 +11,7 @@ interface Win {
 }
 interface TitlebarState { mode?: string; desktop?: boolean; setting?: boolean }
 
-const EDGES: Edge[] = ['North', 'South', 'East', 'West', 'NorthEast', 'NorthWest', 'SouthEast', 'SouthWest'];
+const EDGES: { id: Edge }[] = [{ id: 'North' }, { id: 'South' }, { id: 'East' }, { id: 'West' }, { id: 'NorthEast' }, { id: 'NorthWest' }, { id: 'SouthEast' }, { id: 'SouthWest' }];
 const root = document.documentElement;
 let desktop = root.classList.contains('has-desktop-titlebar');
 
@@ -26,7 +26,7 @@ export async function toggleDesktopTitlebar(say: (text: string) => void): Promis
   const answer = await nativeInvoke<TitlebarState>('titlebar_set', { desktop: !desktop })?.catch(() => null);
   if (!answer) { say("The titlebar setting could not be saved."); return; }
   desktop = answer.desktop === true;
-  say(desktop ? "FormRef uses the desktop's titlebar from the next start." : 'FormRef draws its own titlebar from the next start.');
+  say(desktop ? 'FormRef uses the titlebar of the desktop from the next start.' : 'FormRef draws its own titlebar from the next start.');
 }
 
 function currentWindow(): Win | null {
@@ -89,7 +89,7 @@ export function mountCaptionButtons(header: HTMLElement | null): void {
   for (const edge of EDGES) {
     const node = document.createElement('div');
     node.className = 'window-edge';
-    node.dataset.edge = edge;
+    node.dataset.edge = edge.id;
     edges.append(node);
   }
   document.body.append(edges);
