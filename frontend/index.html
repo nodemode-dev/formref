@@ -481,8 +481,22 @@
         <div id="agent-panel" class="panel-body agent-panel" role="tabpanel" data-panel="agent">
           <section class="panel-section agent-setup">
             <label class="field"><span>Runner</span><select id="agent-runner" aria-label="Agent runner"></select></label>
-            <label id="agent-model-field" class="field" hidden><span>Ollama model</span><select id="agent-model" aria-label="Ollama model"><option value="">Choose a model</option></select></label>
             <p id="agent-runner-note" class="field-description agent-note"></p>
+            <div id="agent-provider" class="agent-provider" hidden>
+              <label class="field"><span>Model provider</span><select id="agent-provider-pick" aria-label="Model provider"></select></label>
+              <label class="field"><span>Name</span><input id="agent-provider-name" type="text" spellcheck="false" maxlength="80" aria-label="Provider name"></label>
+              <label class="field"><span>Address</span><input id="agent-provider-url" type="url" spellcheck="false" placeholder="https://example.com/v1" aria-label="Provider address"></label>
+              <label class="field"><span>Model</span><input id="agent-provider-model" type="text" spellcheck="false" list="agent-provider-models" placeholder="Type a model, or List models" aria-label="Model"><datalist id="agent-provider-models"></datalist></label>
+              <label class="field"><span>Key</span><input id="agent-provider-key" type="password" spellcheck="false" autocomplete="off" placeholder="Paste a key to save it" aria-label="Provider key"></label>
+              <div class="agent-actions">
+                <button id="agent-provider-add" class="button compact" type="button"><span data-icon="plus"></span>Add your own</button>
+                <button id="agent-provider-list" class="button compact" type="button">List models</button>
+                <button id="agent-provider-forget" class="button compact" type="button">Remove key</button>
+                <button id="agent-provider-save" class="button compact primary" type="button">Save</button>
+              </div>
+              <p id="agent-provider-status" class="field-description" role="status"></p>
+              <p id="agent-provider-where" class="field-description"></p>
+            </div>
           </section>
           <div id="agent-log" class="agent-log" role="log" aria-live="polite"></div>
           <section class="panel-section agent-compose">

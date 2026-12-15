@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from ..agent import providers
 from ..agent.service import agents
 from ..core import window_key
 from ..core.config import settings
@@ -40,6 +41,53 @@ def save_agent_settings(patch: dict, request: Request):
         raise HTTPException(status_code=403, detail="Only the person in the FormRef window can change these settings.")
     window_key.require(request)
     return agents.save(patch)
+
+
+def _window_settings(request: Request) -> None:
+    if request.headers.get("x-formref-client"):
+        raise HTTPException(status_code=403, detail="Only the person in the FormRef window can change these settings.")
+    window_key.require(request)
+
+
+@router.get("/agent/providers")
+def provider_settings(request: Request):
+    _window_settings(request)
+    data = agents.providers()
+    return {"providers": data, "keys": providers.key_views(data), "where": providers.where_kept(), "presets": [p.id for p in providers.PRESETS]}
+
+
+@router.post("/agent/providers")
+def save_provider_settings(body: dict, request: Request):
+    _window_settings(request)
+    data = agents.save_providers(body.get("providers"))
+    return {"providers": data, "keys": providers.key_views(data), "where": providers.where_kept(), "presets": [p.id for p in providers.PRESETS]}
+
+
+class ProviderKey(BaseModel):
+    key: str = Field(min_length=1, max_length=4096)
+
+
+@router.post("/agent/providers/{pid}/key")
+def provider_key_set(pid: str, body: ProviderKey, request: Request):
+    _window_settings(request)
+    providers.key_set(pid, body.key)
+    return {"keys": providers.key_views(agents.providers()), "where": providers.where_kept()}
+
+
+@router.delete("/agent/providers/{pid}/key")
+def provider_key_clear(pid: str, request: Request):
+    _window_settings(request)
+    providers.key_clear(pid)
+    return {"keys": providers.key_views(agents.providers()), "where": providers.where_kept()}
+
+
+@router.get("/agent/providers/{pid}/models")
+async def provider_models(pid: str, request: Request):
+    _window_settings(request)
+    chosen = providers.find(agents.providers(), pid)
+    if chosen is None:
+        raise HTTPException(status_code=404, detail="There is no such provider.")
+    return {"models": await providers.models(chosen)}
 
 
 @router.post("/agent/turns")

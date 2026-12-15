@@ -24,8 +24,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 
 export class AgentPanel {
   private readonly runnerSelect = $<HTMLSelectElement>('agent-runner');
-  private readonly modelSelect = $<HTMLSelectElement>('agent-model');
-  private readonly modelField = $('agent-model-field');
+  private readonly provider = new ProviderSettings(() => void this.refreshRunners());
   private readonly runnerNote = $('agent-runner-note');
   private readonly log = $('agent-log');
   private readonly input = $<HTMLTextAreaElement>('agent-input');
@@ -60,7 +59,6 @@ export class AgentPanel {
       this.showRunner();
       void this.save({ runner: this.runnerSelect.value });
     });
-    this.modelSelect.addEventListener('change', () => void this.save({ ollama_model: this.modelSelect.value }));
     this.outside.addEventListener('change', () => void this.save({ outside_agents: this.outside.checked }));
     this.confirmChanges.addEventListener('change', () => void this.save({ confirm_changes: this.confirmChanges.checked }));
     for (const [key, field] of Object.entries(this.claudeFields)) field.addEventListener('change', () => void this.save({ [key]: field.value.trim() }).then(() => this.claudeState()));
@@ -85,21 +83,9 @@ export class AgentPanel {
       const data = await response.json() as { runners: Runner[]; settings: AgentSettings };
       this.runners = data.runners;
       this.settings = data.settings;
-      for (const runner of this.runners) {
-        const option = document.createElement('option');
-        option.value = runner.id;
-        option.textContent = runner.available ? runner.label : `${runner.label} (not found)`;
-        this.runnerSelect.append(option);
-      }
-      const ollama = this.runners.find(r => r.id === 'ollama');
-      for (const model of ollama?.models || []) {
-        const option = document.createElement('option');
-        option.value = model;
-        option.textContent = model;
-        this.modelSelect.append(option);
-      }
-      this.runnerSelect.value = data.settings.runner;
-      this.modelSelect.value = data.settings.ollama_model;
+      this.fillRunners();
+      this.runnerSelect.value = data.settings.runner === 'ollama' ? 'provider' : data.settings.runner;
+      void this.provider.load();
       this.outside.checked = data.settings.outside_agents;
       this.confirmChanges.checked = data.settings.confirm_changes;
       if (data.settings.seal_broken) this.setStatus('The saved agent permission was changed outside FormRef, so it is back to Ask.');
@@ -118,10 +104,30 @@ export class AgentPanel {
     this.input.focus({ preventScroll: true });
   }
 
+  private fillRunners() {
+    const have = new Map([...this.runnerSelect.options].map(option => [option.value, option]));
+    for (const runner of this.runners) {
+      const option = have.get(runner.id) ?? this.runnerSelect.appendChild(document.createElement('option'));
+      option.value = runner.id;
+      const text = runner.available || runner.id === 'provider' ? runner.label : `${runner.label} (not found)`;
+      if (option.textContent !== text) option.textContent = text;
+    }
+  }
+
+  private async refreshRunners() {
+    try {
+      const response = await fetch('/api/agent/runners');
+      if (!response.ok) return;
+      this.runners = (await response.json() as { runners: Runner[] }).runners;
+      this.fillRunners();
+      this.showRunner();
+    } catch { }
+  }
+
   private showRunner() {
     const runner = this.runners.find(r => r.id === this.runnerSelect.value);
-    this.modelField.hidden = runner?.id !== 'ollama';
-    const note = !runner ? '' : runner.available ? (runner.id === 'ollama' ? `Local models at ${runner.path}` : `Runs ${runner.path} on this computer with FormRef's tools attached.`) : runner.note;
+    this.provider.show(runner?.id === 'provider');
+    const note = !runner ? '' : runner.available ? (runner.id === 'provider' ? `Uses ${runner.path} with FormRef's tools attached.` : `Runs ${runner.path} on this computer with FormRef's tools attached.`) : runner.note;
     if (this.runnerNote.textContent !== note) this.runnerNote.textContent = note;
     this.updateButtons();
   }
@@ -314,5 +320,139 @@ export class AgentPanel {
 
   refresh() {
     this.updateButtons();
+  }
+}
+
+interface ProviderRow { id: string; kind: 'preset' | 'custom'; name: string; base_url: string; model: string; key_ref: string }
+interface ProviderData { active: string; list: ProviderRow[] }
+interface ProviderKey { id: string; present: boolean; last4: string | null; error?: string }
+interface ProviderAnswer { providers: ProviderData; keys: ProviderKey[]; where: string }
+
+/** The Model provider runner's settings (CONTRACTS.md C2): every preset and providers of your own; keys go to the engine's key store and never come back. */
+class ProviderSettings {
+  private readonly box = $('agent-provider');
+  private readonly pick = $<HTMLSelectElement>('agent-provider-pick');
+  private readonly name = $<HTMLInputElement>('agent-provider-name');
+  private readonly url = $<HTMLInputElement>('agent-provider-url');
+  private readonly model = $<HTMLInputElement>('agent-provider-model');
+  private readonly models = $<HTMLDataListElement>('agent-provider-models');
+  private readonly key = $<HTMLInputElement>('agent-provider-key');
+  private readonly forget = $<HTMLButtonElement>('agent-provider-forget');
+  private readonly status = $('agent-provider-status');
+  private readonly where = $('agent-provider-where');
+  private data: ProviderData | null = null;
+  private keys: ProviderKey[] = [];
+
+  constructor(private readonly changed: () => void) {
+    this.pick.addEventListener('change', () => { if (this.data) { this.data.active = this.pick.value; this.fill(); void this.store(); } });
+    $('agent-provider-save').addEventListener('click', () => void this.saveAll());
+    $('agent-provider-list').addEventListener('click', () => void this.listModels());
+    $('agent-provider-add').addEventListener('click', () => this.add());
+    this.forget.addEventListener('click', () => void this.clearKey());
+  }
+
+  show(on: boolean) { this.box.hidden = !on; }
+
+  private say(text: string) { if (this.status.textContent !== text) this.status.textContent = text; }
+
+  private current(): ProviderRow | undefined { return this.data?.list.find(p => p.id === this.data?.active); }
+
+  async load() {
+    const response = await fetch('/api/agent/providers', { headers: keyHeaders() });
+    if (!response.ok) { this.say('The provider settings could not be read.'); return; }
+    this.take(await response.json() as ProviderAnswer);
+  }
+
+  private take(answer: Partial<ProviderAnswer>) {
+    if (answer.providers) this.data = answer.providers;
+    if (answer.keys) this.keys = answer.keys;
+    if (answer.where && this.where.textContent !== answer.where) this.where.textContent = answer.where;
+    this.fill();
+  }
+
+  private fill() {
+    if (!this.data) return;
+    const have = new Map([...this.pick.options].map(option => [option.value, option]));
+    for (const row of this.data.list) {
+      const option = have.get(row.id) ?? this.pick.appendChild(document.createElement('option'));
+      option.value = row.id;
+      if (option.textContent !== row.name) option.textContent = row.name || row.id;
+      have.delete(row.id);
+    }
+    for (const gone of have.values()) gone.remove();
+    this.pick.value = this.data.active;
+    const row = this.current();
+    if (!row) return;
+    this.name.value = row.name;
+    this.name.disabled = row.kind === 'preset';
+    this.url.value = row.base_url;
+    this.model.value = row.model;
+    const key = this.keys.find(k => k.id === row.id);
+    this.key.value = '';
+    this.key.placeholder = key?.present ? `Saved key ending ${key.last4 ?? '****'}; paste a new one to replace it` : 'Paste a key to save it';
+    this.forget.disabled = !key?.present;
+    this.say(key?.error ?? '');
+  }
+
+  private async store(): Promise<boolean> {
+    const response = await fetch('/api/agent/providers', { method: 'POST', headers: { 'Content-Type': 'application/json', ...keyHeaders() }, body: JSON.stringify({ providers: this.data }) });
+    const body = await response.json().catch(() => ({})) as Partial<ProviderAnswer> & { detail?: string };
+    if (!response.ok) { this.say(body.detail || 'The provider settings were not saved.'); return false; }
+    this.take(body);
+    this.changed();
+    return true;
+  }
+
+  private async saveAll() {
+    const row = this.current();
+    if (!row || !this.data) return;
+    row.name = row.kind === 'custom' ? this.name.value.trim() : row.name;
+    row.base_url = this.url.value.trim();
+    row.model = this.model.value.trim();
+    const typed = this.key.value.trim();
+    if (!await this.store()) return;
+    if (typed) {
+      const response = await fetch(`/api/agent/providers/${encodeURIComponent(row.id)}/key`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...keyHeaders() }, body: JSON.stringify({ key: typed }) });
+      const body = await response.json().catch(() => ({})) as Partial<ProviderAnswer> & { detail?: string };
+      if (!response.ok) { this.say(body.detail || 'The key was not saved.'); return; }
+      this.take(body);
+    }
+    this.say('Saved.');
+  }
+
+  private async clearKey() {
+    const row = this.current();
+    if (!row) return;
+    const response = await fetch(`/api/agent/providers/${encodeURIComponent(row.id)}/key`, { method: 'DELETE', headers: keyHeaders() });
+    const body = await response.json().catch(() => ({})) as Partial<ProviderAnswer> & { detail?: string };
+    if (!response.ok) { this.say(body.detail || 'The key was not removed.'); return; }
+    this.take(body);
+    this.say('The key was removed.');
+  }
+
+  private async listModels() {
+    const row = this.current();
+    if (!row) return;
+    this.say('Asking the provider for its models.');
+    const response = await fetch(`/api/agent/providers/${encodeURIComponent(row.id)}/models`, { headers: keyHeaders() });
+    const body = await response.json().catch(() => ({})) as { models?: { id: string }[]; detail?: string };
+    if (!response.ok || !body.models) { this.say(body.detail || 'The provider did not list its models.'); return; }
+    const want = body.models.map(m => m.id);
+    const have = new Map([...this.models.options].map(option => [option.value, option]));
+    for (const id of want) if (!have.has(id)) { const option = document.createElement('option'); option.value = id; this.models.append(option); }
+    for (const [id, option] of have) if (!want.includes(id)) option.remove();
+    this.say(`${want.length} models listed. Pick one in Model, then Save.`);
+  }
+
+  private add() {
+    if (!this.data) return;
+    let n = 1;
+    while (this.data.list.some(p => p.id === `custom-${n}`)) n++;
+    const id = `custom-${n}`;
+    this.data.list.push({ id, kind: 'custom', name: `My provider ${n}`, base_url: '', model: '', key_ref: `provider:${id}` });
+    this.data.active = id;
+    this.fill();
+    this.say('Give it a name, its address and a model, then Save.');
+    this.name.focus();
   }
 }

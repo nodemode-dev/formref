@@ -8,12 +8,10 @@ import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 
-import httpx
-
 from ..core import seal
 from ..core.config import ROOT, settings
 from ..core.store import store
-from . import agent_lookup, runners
+from . import agent_lookup, providers, runners
 
 API_URL = os.environ.get("FORMREF_API_URL", "http://127.0.0.1:8320").rstrip("/")
 DEFAULTS = {"runner": "claude", "ollama_url": "http://127.0.0.1:11434", "ollama_model": "", "outside_agents": False, "model": "", "confirm_changes": True, "claude_folder": "", "claude_bin": "", "claude_first_message": "", "codex_bin": "", "cursor_bin": "", "antigravity_bin": "", "grok_bin": ""}
@@ -121,10 +119,31 @@ class Agents:
             except OSError:
                 pass
 
+    def providers(self) -> dict:
+        stored = self.stored()
+        if isinstance(stored.get("providers"), dict):
+            return providers.normalised(stored["providers"])
+        found = self.settings()
+        data = providers.from_ollama(found["ollama_url"], found["ollama_model"], found["runner"])
+        self._write({**stored, "providers": data, **({"runner": "provider"} if found["runner"] == "ollama" else {})})
+        return data
+
+    def save_providers(self, raw) -> dict:
+        data = providers.normalised(raw)
+        providers.check(data)
+        self._write({**self.stored(), "providers": data})
+        return data
+
+    def _write(self, values: dict) -> None:
+        settings.data_dir.mkdir(parents=True, exist_ok=True)
+        store.atomic_write(self.path, json.dumps(values, indent=1).encode())
+
     def save(self, patch: dict) -> dict:
         stored = self.stored()
         sealing = any(key in patch for key in seal.SEALED)
         current = {**DEFAULTS, **{k: v for k, v in stored.items() if k in DEFAULTS}}
+        if isinstance(stored.get("providers"), dict):
+            current["providers"] = stored["providers"]
         if sealing:
             current.update({k: v for k, v in self.settings().items() if k in seal.SEALED})
         for key, value in patch.items():
@@ -132,8 +151,8 @@ class Agents:
                 raise ValueError(f"Unknown agent setting {key}.")
             if key in ("outside_agents", "confirm_changes") and not isinstance(value, bool):
                 raise ValueError(f"{key} must be true or false.")
-            if key == "runner" and value not in ("claude", "codex", "cursor", "ollama"):
-                raise ValueError("runner must be claude, codex, cursor or ollama.")
+            if key == "runner" and value not in ("claude", "codex", "cursor", "provider", "ollama"):
+                raise ValueError("runner must be claude, codex, cursor or provider.")
             if key in ("ollama_url", "ollama_model", "model", "claude_folder", "claude_first_message") + seal.PATHS and not isinstance(value, str):
                 raise ValueError(f"{key} must be text.")
             if key == "ollama_url" and not loopback_url(value):
@@ -143,8 +162,7 @@ class Agents:
             current = seal.sign(current)
         elif seal.FIELD in stored:
             current[seal.FIELD] = stored[seal.FIELD]
-        settings.data_dir.mkdir(parents=True, exist_ok=True)
-        store.atomic_write(self.path, json.dumps(current, indent=1).encode())
+        self._write(current)
         return self.settings()
 
     def allows(self, client: str) -> bool:
@@ -163,17 +181,10 @@ class Agents:
             found = await asyncio.to_thread(runners.located, key)
             runs = found.state == "runs"
             rows.append({"id": key, "label": spec["label"], "available": runs, "path": found.path or "", "note": "" if runs else runners.said(found)})
-        url = self.settings()["ollama_url"]
-        models = []
-        try:
-            async with httpx.AsyncClient(timeout=1.5, trust_env=False) as client:
-                response = await client.get(url + "/api/tags")
-                response.raise_for_status()
-                models = [m.get("name", "") for m in response.json().get("models", [])]
-            note = "" if models else "Ollama is running but has no models; pull one with `ollama pull <model>`."
-        except (httpx.HTTPError, ValueError):
-            note = f"Ollama is not answering at {url}. Start it with `ollama serve`."
-        rows.append({"id": "ollama", "label": "Ollama", "available": bool(models), "path": url, "note": note, "models": models})
+        chosen = providers.find(self.providers())
+        ready = bool(chosen and chosen["model"] and chosen["base_url"])
+        note = "" if ready else f"Choose a model for {chosen['name'] if chosen else 'a provider'} under Model provider below."
+        rows.append({"id": "provider", "label": "Model provider", "available": ready, "path": f"{chosen['name']} · {chosen['model']}" if ready else "", "note": note})
         return rows
 
     def snapshot(self, board_id: str) -> dict:
@@ -278,7 +289,7 @@ class Agents:
 
         async def pump():
             try:
-                source = self._ollama(turn_id, prompt, token, config) if runner == "ollama" else self._cli(turn_id, runner, prompt, token, config)
+                source = self._provider(turn_id, prompt, token, "ollama" if runner == "ollama" else None) if runner in ("provider", "ollama") else self._cli(turn_id, runner, prompt, token, config)
                 async for event in source:
                     await queue.put(event)
             except Exception as exc:
@@ -339,46 +350,38 @@ class Agents:
             self.cli_active.remove(turn_id)
             runners.forget(token)
 
-    async def _ollama(self, turn_id, prompt, token, config):
+    async def _provider(self, turn_id, prompt, token, pid=None):
         from .. import mcp_server
-        model = config["ollama_model"]
-        if not model:
-            raise ValueError("Choose an Ollama model in the agent settings first.")
+        chosen = providers.find(self.providers(), pid)
+        if chosen is None:
+            raise ValueError("Choose a model provider in the Agent panel first.")
         listed = await mcp_server.mcp.list_tools()
-        tools = [{"type": "function", "function": {"name": t.name, "description": t.description or "", "parameters": t.inputSchema}} for t in listed]
-        messages = [{"role": "system", "content": runners.SYSTEM}, {"role": "user", "content": prompt}]
+        tools = [{"name": t.name, "description": t.description or "", "schema": t.inputSchema} for t in listed]
+        talk = providers.Conversation(chosen, runners.SYSTEM, prompt, tools)
         marker = mcp_server.CLIENT_TOKEN.set(token)
         try:
-            async with httpx.AsyncClient(timeout=180, trust_env=False) as client:
-                for _ in range(MAX_STEPS):
-                    if turn_id in self.stopped:
-                        return
-                    response = await client.post(config["ollama_url"] + "/v1/chat/completions", json={"model": model, "messages": messages, "tools": tools, "stream": False})
-                    response.raise_for_status()
-                    reply = response.json()["choices"][0]["message"]
-                    messages.append(reply)
-                    if reply.get("content"):
-                        yield {"type": "text", "text": reply["content"]}
-                    calls = reply.get("tool_calls") or []
-                    if not calls:
-                        return
-                    for call in calls:
-                        name = call["function"]["name"]
-                        try:
-                            args = json.loads(call["function"].get("arguments") or "{}")
-                        except ValueError:
-                            args = {}
-                        yield {"type": "tool", "name": name, "args": args, "id": call.get("id", "")}
-                        try:
-                            result = await mcp_server.mcp.call_tool(name, args)
-                            content = result[0] if isinstance(result, tuple) else result
-                            text = "\n".join(getattr(part, "text", "") for part in content) if isinstance(content, list) else json.dumps(content, default=str)
-                            ok = True
-                        except Exception as exc:
-                            text, ok = str(exc), False
-                        yield {"type": "tool_result", "id": call.get("id", ""), "ok": ok, "summary": runners._short(text)}
-                        messages.append({"role": "tool", "tool_call_id": call.get("id", ""), "content": text[:20000]})
-                yield {"type": "error", "message": f"Stopped after {MAX_STEPS} steps."}
+            for _ in range(MAX_STEPS):
+                if turn_id in self.stopped:
+                    return
+                text, calls = await talk.step()
+                if text:
+                    yield {"type": "text", "text": text}
+                if not calls:
+                    return
+                results = []
+                for call in calls:
+                    yield {"type": "tool", "name": call["name"], "args": call["args"], "id": call["id"]}
+                    try:
+                        result = await mcp_server.mcp.call_tool(call["name"], call["args"])
+                        content = result[0] if isinstance(result, tuple) else result
+                        said = "\n".join(getattr(part, "text", "") for part in content) if isinstance(content, list) else json.dumps(content, default=str)
+                        ok = True
+                    except Exception as exc:
+                        said, ok = str(exc), False
+                    yield {"type": "tool_result", "id": call["id"], "ok": ok, "summary": runners._short(said)}
+                    results.append((call, said[:20000]))
+                talk.answer(results)
+            yield {"type": "error", "message": f"Stopped after {MAX_STEPS} steps."}
         finally:
             mcp_server.CLIENT_TOKEN.reset(marker)
 
