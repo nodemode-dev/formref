@@ -10,7 +10,9 @@ treats it as not confidential. The default scope, drive.file, lets FormRef creat
 browsing all of Drive needs drive.readonly, an opt-in. Dropbox uses PKCE with no secret and without a redirect:
 Dropbox's page shows a code and the person pastes it back.
 
-Tokens stay in the service, in a file only its owner can read, refresh themselves, and never reach the browser.
+Tokens and Google's client secret stay in the service, in the family's key store (core/keys.py), refresh themselves
+and never reach the browser; cloud.json, readable only by its owner, keeps the rest. Files from 0.48 and earlier that
+held them in plain text are sealed when first read and the plain copies removed.
 """
 from __future__ import annotations
 
@@ -25,6 +27,7 @@ from urllib.parse import urlencode
 
 import httpx
 
+from . import keys
 from .config import settings
 from .store import store
 
@@ -70,20 +73,79 @@ def _dropbox_content() -> str:
     return _base("CLOUD_DROPBOX_CONTENT", "https://content.dropboxapi.com")
 
 
-def _read() -> dict:
-    try:
-        return json.loads(STORE.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
+def _secret(name: str, field: str) -> str:
+    return f"cloud:{name}:{field}"
 
 
-def _write(data: dict) -> None:
+def _plain(data: dict) -> dict:
+    out = json.loads(json.dumps(data))
+    for name in PROVIDERS:
+        entry = out.get(name)
+        if isinstance(entry, dict):
+            entry.pop("account", None)
+            if isinstance(entry.get("app"), dict):
+                entry["app"].pop("clientSecret", None)
+    return out
+
+
+def _file_write(data: dict) -> None:
     with store.lock:
         store.atomic_write(STORE, json.dumps(data, indent=2).encode())
         try:
             os.chmod(STORE, 0o600)
         except OSError:
             pass
+
+
+def _seal_legacy(data: dict) -> None:
+    sealed = False
+    for name in PROVIDERS:
+        entry = data.get(name)
+        if not isinstance(entry, dict):
+            continue
+        if entry.get("account"):
+            keys.seal_plain(_secret(name, "account"), json.dumps(entry["account"]))
+            sealed = True
+        secret = (entry.get("app") or {}).get("clientSecret") if isinstance(entry.get("app"), dict) else None
+        if secret:
+            keys.seal_plain(_secret(name, "client-secret"), secret)
+            sealed = True
+    if sealed:
+        _file_write(_plain(data))
+
+
+def _read() -> dict:
+    try:
+        data = json.loads(STORE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
+    _seal_legacy(data)
+    for name in PROVIDERS:
+        account = keys.get(_secret(name, "account"))
+        secret = keys.get(_secret(name, "client-secret"))
+        if account:
+            data.setdefault(name, {})["account"] = json.loads(account)
+        if secret:
+            data.setdefault(name, {}).setdefault("app", {})["clientSecret"] = secret
+    return data
+
+
+def _write(data: dict) -> None:
+    for name in PROVIDERS:
+        entry = data.get(name) if isinstance(data.get(name), dict) else {}
+        account = entry.get("account")
+        secret = (entry.get("app") or {}).get("clientSecret") if isinstance(entry.get("app"), dict) else ""
+        if account:
+            keys.put(_secret(name, "account"), json.dumps(account))
+        else:
+            keys.delete(_secret(name, "account"))
+        if secret:
+            keys.put(_secret(name, "client-secret"), secret)
+        else:
+            keys.delete(_secret(name, "client-secret"))
+    _file_write(_plain(data))
 
 
 def provider(name: str) -> str:

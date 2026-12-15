@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, FileResponse, PlainTextResponse
 from starlette.middleware.cors import CORSMiddleware
-from .core import engine_log, origins, page_policy, startup
+from .core import engine_log, keys, origins, page_policy, startup
 from .core.window_key import WindowKeyGuard
 from .core.config import ROOT, VERSION, notices_path, settings
 from .core.engine import broker, EngineError
@@ -48,6 +48,11 @@ async def lifespan(app):
         log.error("%s", err)
         raise
     log.info("FormRef %s using %s", VERSION, settings.data_dir)
+    if not keys.started() and not keys.on_android():
+        try:
+            keys.start()
+        except keys.SecretsError as err:
+            log.error("keys: %s", err)
     try:
         terminal.start(asyncio.get_running_loop())
         async with mcp_server.session_manager.run():
@@ -117,6 +122,10 @@ async def revision_conflict(request, exc):
 async def engine_error(request, exc):
     code = 503 if exc.code.startswith("engine_") else 409 if "locked" in str(exc).lower() else 422
     return JSONResponse(status_code=code, content={"detail": str(exc), "code": exc.code})
+
+@app.exception_handler(keys.SecretsError)
+async def keys_unusable(request, exc):
+    return JSONResponse(status_code=503, content={"detail": f"Saved keys cannot be used: {exc}", "code": "keys_unusable"})
 
 @app.exception_handler(ValueError)
 async def bad_input(request, exc):

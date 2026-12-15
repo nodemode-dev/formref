@@ -12,4 +12,5 @@ onnxruntime
 numpy
 websockets
 keyring
+cryptography
 ptyprocess
