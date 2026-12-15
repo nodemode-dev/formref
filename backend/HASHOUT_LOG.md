@@ -8,12 +8,13 @@
 
 ## Contents
 
+- [v0.49.0 · Keys, providers, agents and Android](#v0490--keys-providers-agents-and-android)
 - [v0.48.1 · The window's pages carry a Content-Security-Policy](#v0481--the-windows-pages-carry-a-content-security-policy)
 - [v0.48.0 · Install tabs for the five agent programs](#v0480--install-tabs-for-the-five-agent-programs)
 - [v0.48.0 · Chat sends the message on standard input](#v0480--chat-sends-the-message-on-standard-input)
 - [v0.48.0 · The Terminal tab's shell on Windows](#v0480--the-terminal-tabs-shell-on-windows)
 - [v0.48.0 · Windows starts for Claude Code, Codex and Cursor](#v0480--windows-starts-for-claude-code-codex-and-cursor)
-- [v0.48.0 · Grok is the fifth agent program](#v0480--grok-is-the-fifth-agent-program)
+- [v0.48.0 · Grok Build is the fifth agent program](#v0480--grok-build-is-the-fifth-agent-program)
 - [v0.48.0 · The family's program finder 1.2.0](#v0480--the-familys-program-finder-120)
 - [Unreleased · Full third-party licence texts in every build](#unreleased--full-third-party-licence-texts-in-every-build)
 - [Unreleased · The family's canonical program finder 1.1.0](#unreleased--the-familys-canonical-program-finder-110)
@@ -72,6 +73,14 @@
 - [v0.1.0 · Local board service and SDK MCP](#v010--local-board-service-and-sdk-mcp)
 - [boot_backend.bat](#boot_backendbat)
 
+## v0.49.0 · Keys, providers, agents and Android
+
+- Keys (CONTRACTS.md C5): `app/core/form_secrets.py` is the family's file byte for byte; `app/core/keys.py` configures it once at engine start (app id `formref`, the data folder; the key file in the user config folder) or, on Android, with the Keystore's data key handed in by `formref_android.start`. The cloud sign-ins and Google's client secret left `cloud.json` for it (`cloud:[service]:account`, `cloud:google:client-secret`); a plain `cloud.json` of 0.48 is sealed on first read and rewritten without them only after sealing worked. A key store that cannot be used answers 503 with its reason, never as an empty key. `cryptography` 50.0.2 is pinned (it was already a dependency of mcp's pyjwt); both freezes collect keyring and the AES-GCM module, and the selfcheck names them. The settings seal (`core/seal.py`) is separate and stays; its sealed program paths gained `opencode_bin` and `ollama_bin` in LATER, so earlier seals stay valid.
+- Providers (C2): `app/agent/providers.py` follows formDAM's (same presets, OpenCode's endpoint per model, keys only over https or to this device) with async httpx for the panel's turn loop. The Ollama runner was FormRef's only model path, so it became the Model provider runner; the stored runner `ollama` maps to the Ollama preset with its address and model, and `ollama_url`, `ollama_model` stay readable for that move. `Agents.save` keeps `providers` when it rewrites `agent.json`.
+- Agents (C3): OpenCode and Ollama are registered into the shared finder at run time (`agent/agent_extra.py`, formchem's), so `agent_lookup.py` keeps its 1.2.0 hash; Grok's title is Grok Build. OpenCode tabs get an `opencode.json` of their own folder with the `formref_tab` entry; Ollama tabs run the Ollama provider's model, or `ollama list`. The status test expects the seven programs and Grok Build's title, changed in the same commit.
+- Android (C5): `formref_android.py` serves the same app on 127.0.0.1 in the app's process, sets `FORMREF_ENGINE_PATH` to `libformref_core.so` in the native library folder and `FORMREF_ROOT` to the extracted `formref_res`. `app/core/android.py` holds `available()`; ONNX Runtime, PDFium and resvg are checked where they are imported and answer 501 Not available on Android. The terminal, Claude Code's Chat and the CLI runners refuse in plain words; `/api/android/inbox/[name]` serves files other apps handed over, only on Android and only from the Inbox.
+- Removed code: the Ollama-only chat-completions loop in `service.py` (the provider loop covers it).
+
 ## v0.48.1 · The window's pages carry a Content-Security-Policy
 
 - refers-to: `app/core/page_policy.py` (new) :: INLINE_SCRIPT, LOOPBACK_HOST, EMBED_FRAMES, script_hashes, header; `app/main.py` :: frontend; `../src-tauri/tauri.conf.json` :: app.security.csp, devCsp
@@ -113,7 +122,7 @@ On Windows a program that is a plain `.cmd` goes through `cmd.exe /c`, and the f
 
 The finder's own short-name retry (1.2.0) runs first, so the files are only needed when it is not enough. Checked on Linux by standing in `agent_lookup.windows` and short names: a spaced `claude.cmd` with a quoted, `&` first message opened with the note file and typed the message; a Cursor turn with `&` and parentheses was started with the file sentence; every file was removed on revoke.
 
-## v0.48.0 · Grok is the fifth agent program
+## v0.48.0 · Grok Build is the fifth agent program
 
 - refers-to: `app/agent/programs.py` :: REPORTED, TITLES, TAB_FILES, _mcp_file, _servers, write_tab_entry, remove_tab_entry, tab_folder, leave_tab_folder, open_tab; `app/agent/claude_code.py` :: OVERRIDES, SETTINGS; `app/agent/service.py` :: DEFAULTS; `app/core/seal.py` :: PATHS, LATER; `app/routers/terminal.py` :: AgentOpen; `app/agent_manifest.py` :: DOCK; `tests/test_agent_programs.py`; `tests/test_agent_guards.py`
 
@@ -125,7 +134,7 @@ Grok Build reads a project's `.mcp.json` in Claude Code's format, so a Grok tab 
 
 - refers-to: `app/agent/agent_lookup.py` (the family's file, 1.2.0, copied byte for byte from the sprint reference, sha256 83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b) :: PROGRAMS, install_argv, short_name, start_argv; `app/agent_manifest.py` :: LOOKUP_HASHES; `tests/test_windows_start.py`; `tests/test_dock_manifest.py` :: test_the_shared_finder_imports_nothing_from_the_app
 
-1.2.0 adds Grok (xAI's `grok` program) as a fifth program with its makers' install lines and its folders (`~/.grok/bin`, on Windows `%USERPROFILE%\.grok\bin` and `%LOCALAPPDATA%\Programs\grok`), Cursor's Windows install line, `install_argv` (the install line as words for a terminal tab: PowerShell on Windows, the login shell elsewhere), and a retry with short (8.3) names when the program's path and another word both have a space. The 1.1.0 hash stays recorded beside the new one.
+1.2.0 adds Grok Build (xAI's `grok` program) as a fifth program with its makers' install lines and its folders (`~/.grok/bin`, on Windows `%USERPROFILE%\.grok\bin` and `%LOCALAPPDATA%\Programs\grok`), Cursor's Windows install line, `install_argv` (the install line as words for a terminal tab: PowerShell on Windows, the login shell elsewhere), and a retry with short (8.3) names when the program's path and another word both have a space. The 1.1.0 hash stays recorded beside the new one.
 
 On Windows a spaced program path followed by a spaced or empty word, or a spaced path with `@`, is now started by its short name where the volume keeps them, so the two tests that expected a refusal for those cases expect the started words when `short_name` gives a different path and the refusal only when it does not; operators stay refused. Both forms pass on Linux, with and without a stand-in that gives short names. The finder now imports `ctypes` (inside `short_name`, Windows only), so the import list in the test names it.
 

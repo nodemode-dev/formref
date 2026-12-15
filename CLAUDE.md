@@ -9,6 +9,8 @@ Start a continuation by reading the matching planning sidecar and the affected s
 | Native board commands, layout and history | `native/formref-core/src/` |
 | Frontend canvas, inspectors and themes | `frontend/src/` |
 | Asset/import/export and persistence service | `backend/app/` |
+| Android app (Chaquopy engine, WebView, `libformref_core.so`) | `android/`, `setup/build_android`, `backend/formref_android.py` |
+| Model providers and keys (shared key store, never your own) | `backend/app/agent/providers.py`, `backend/app/core/keys.py`, `backend/app/core/form_secrets.py` |
 | Agent-driven board editing | `./formref mcp` with a running backend |
 | Developer/user documentation | `README.md`, `.docs/wiki/` |
 | Project workflow knowledge | `.claude/skills/formref-harness/` |

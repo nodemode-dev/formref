@@ -5,7 +5,8 @@
 | Rust core | `native/formref-core/src/` | Board schema, geometry, commands, layout, history and JSON-lines protocol |
 | Python service | `backend/app/` | Asset ingest, durable boards, import/export, HTTP, revision events and MCP tools |
 | Browser frontend | `frontend/src/` | Mounted keyed views, pointer previews, selection/camera and command dispatch |
-| Agent service | `backend/app/agent/` | Claude Code, Codex, Cursor and Ollama turns with FormRef's MCP attached; see [Agent](Agent.md) |
+| Agent service | `backend/app/agent/` | Claude Code, Codex, Cursor and model provider turns with FormRef's MCP attached; see [Agent](Agent.md) |
+| Android shell | `android/`, `setup/build_android`, `backend/formref_android.py` | The same engine and window inside an Android app, with the Rust engine as `libformref_core.so`; see `android/README.md` |
 | Browser clipper | `clipper/` | Extension that saves images, text, links and pages through the token-gated `/api/clip` routes; see [Browser clipper](Clipper.md) |
 | Project harness | `.claude/skills/formref-harness/` | Subsystem knowledge, constraints and failure recovery |
 
