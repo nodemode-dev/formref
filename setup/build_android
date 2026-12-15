@@ -6,7 +6,9 @@
 # The app is the same window and the same engine as the desktop app: Chaquopy runs the engine's Python inside the app on
 # 127.0.0.1, the Rust board engine (formref-core) is built for aarch64-linux-android and carried as its own program,
 # lib/arm64-v8a/libformref_core.so, and an Android WebView shows the window. ONNX Runtime, PDFium and resvg have no
-# Android build, so they are not in the APK and the engine says Not available on Android for what needs them. FormRef
+# Android build, so they are not in the APK; the window does that work instead with pdf.js, ONNX Runtime Web and resvg's
+# WebAssembly build (copied in step 4), and the engine says Not available on Android for what is left (PDF export and
+# Click to select). The small U2NetP model ships as on the desktop. FormRef
 # runs no formai-binaries program, so nothing is fetched from there (FORMAI_ANDROID_ALLOW_MISSING_BINARIES changes
 # nothing here). VERSION defaults to the one in src-tauri/tauri.conf.json.
 #
@@ -68,11 +70,25 @@ CARGO_TARGET_DIR="$STAGE/core-target" \
 cp "$STAGE/core-target/aarch64-linux-android/release/formref-core" "$STAGE/jniLibs/arm64-v8a/libformref_core.so"
 
 say "4 of 6: the engine and the window, staged for Chaquopy"
-tar -C backend --exclude='__pycache__' --exclude='*.pyc' --exclude='bundled_models' -cf - app formref_android.py | tar -C "$STAGE/python" -xf -
+tar -C backend --exclude='__pycache__' --exclude='*.pyc' -cf - app formref_android.py | tar -C "$STAGE/python" -xf -
 RES="$STAGE/python/formref_res"
 mkdir -p "$RES/frontend/dist"
 : > "$RES/__init__.py"
 tar -C frontend/dist --exclude='*.map' -cf - . | tar -C "$RES/frontend/dist" -xf -
+# pdf.js, ONNX Runtime Web and resvg's WebAssembly build run in the window on Android only (frontend/src/app/window-work.ts):
+# their release files are copied unmodified, with their licences, from the pinned packages in frontend/package.json.
+WIN="$RES/frontend/dist/window"
+NM="frontend/node_modules"
+mkdir -p "$WIN/pdfjs/wasm" "$WIN/ort" "$WIN/resvg"
+cp "$NM/pdfjs-dist/build/pdf.min.mjs" "$NM/pdfjs-dist/build/pdf.worker.min.mjs" "$NM/pdfjs-dist/LICENSE" "$WIN/pdfjs/"
+cp -R "$NM/pdfjs-dist/cmaps" "$WIN/pdfjs/"
+# The Foxit faces only: pdf.js's Liberation Sans is GPL-2.0 with a font exception, so it stays out and pdf.js draws
+# those standard fonts with the device's own sans-serif instead.
+mkdir -p "$WIN/pdfjs/standard_fonts"
+cp "$NM"/pdfjs-dist/standard_fonts/{Foxit*.pfb,LICENSE_FOXIT} "$WIN/pdfjs/standard_fonts/"
+cp "$NM"/pdfjs-dist/wasm/{openjpeg.wasm,jbig2.wasm,qcms_bg.wasm,LICENSE_OPENJPEG,LICENSE_JBIG2,LICENSE_QCMS,LICENSE_PDFJS_OPENJPEG,LICENSE_PDFJS_JBIG2,LICENSE_PDFJS_QCMS} "$WIN/pdfjs/wasm/"
+cp "$NM/onnxruntime-web/dist/ort.bundle.min.mjs" "$NM/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm" "$WIN/ort/"
+cp "$NM/@resvg/resvg-wasm/index.mjs" "$NM/@resvg/resvg-wasm/index_bg.wasm" "$WIN/resvg/"
 cp LICENSE NOTICE.md "$RES/"
 
 say "5 of 6: the notices for what the APK carries"
@@ -81,7 +97,7 @@ say "5 of 6: the notices for what the APK carries"
   --python-version 3.13 --implementation cp --abi cp313 --abi abi3 --only-binary=:all: \
   --find-links "$STAGE/wheels" --extra-index-url https://chaquo.com/pypi-13.1 \
   -r backend/requirements_android.txt
-"$STAGE/venv/bin/python" setup/notices_android.py --site "$STAGE/site" --python "$CHAQUOPY_PYTHON" --desktop THIRD-PARTY-NOTICES.txt --out "$RES/THIRD-PARTY-NOTICES.txt"
+"$STAGE/venv/bin/python" setup/notices_android.py --site "$STAGE/site" --python "$CHAQUOPY_PYTHON" --window "$WIN" --desktop THIRD-PARTY-NOTICES.txt --out "$RES/THIRD-PARTY-NOTICES.txt"
 
 say "6 of 6: the APK"
 export ANDROID_SDK_ROOT="$SDK" ANDROID_HOME="$SDK"

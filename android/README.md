@@ -2,7 +2,17 @@
 
 The Android app is the same window and the same engine as the desktop app. Chaquopy runs the engine's Python inside the app on 127.0.0.1, the Rust board engine (`formref-core`) runs as its own program from the app's native library folder (`lib/arm64-v8a/libformref_core.so`), and an Android WebView shows the window. It installs on Android 14 (API 34) and newer, `arm64-v8a`.
 
-ONNX Runtime, PDFium (pypdfium2) and resvg have no Android build for Python 3.13: neither PyPI nor Chaquopy's package index publishes one. They are not in the APK. The engine starts without them, and each feature that needs one answers "Not available on Android" in plain words: background removal with a segmentation model, PDF pages as pictures, PDF text and PDF export, and drawing SVG pictures into exports and colour sampling. The board, pictures, notes, documents, drawing, the vector tools, PNG export, `.formref` saving and reopening, palettes of raster pictures, Find similar, the Agent panel with a model provider and Google Drive and Dropbox work. SVG pictures still show on the board, drawn by the WebView. The canvas is HTML and SVG, so there is no WebGPU or WebGL path to port; the window records which of WebGPU, WebGL2 or neither the device offers.
+ONNX Runtime, PDFium (pypdfium2) and resvg have no Android build for Python 3.13: neither PyPI nor Chaquopy's package index publishes one. They are not in the APK. Their work is done in the window instead (`frontend/src/app/window-work.ts`), with libraries `setup/build_android` copies unmodified into `formref_res/frontend/dist/window/` and that load only on Android, the first time they are needed:
+
+| Feature | In the window | Licence |
+|---|---|---|
+| PDF Pages to Images, PDF text for board search | pdf.js (`pdfjs-dist` 6.5.438), its worker, CMaps, Foxit standard fonts and WebAssembly decoders (its GPL-licensed Liberation Sans is left out; the device's sans-serif stands in) | Apache-2.0 (fonts and decoders BSD-2-Clause, BSD-3-Clause, MIT) |
+| Remove Background: Subject (Auto), Object cutout, Person cutout, Sharp edges | ONNX Runtime Web (`onnxruntime-web` 1.31.1), WebGPU when the device offers an adapter, WebAssembly otherwise, running the same ONNX files with FormCut's sizes, normalisation and shaping | MIT |
+| SVG pictures in PNG exports, palettes and colour sampling | resvg (`@resvg/resvg-wasm` 2.6.2), unmodified | MPL-2.0 |
+
+The window sends the results to the engine under `/api/android/` (`backend/app/routers/android_window.py`, 404 on a computer), which stores, lays out and records them exactly as its own: one undoable step per action, the cutout's original kept for Restore, the pages laid out beside the PDF. The engine serves the downloaded or bundled model files to the window from there; the U2NetP model ships in the APK as on the desktop. The page's security policy adds `'wasm-unsafe-eval'` on Android only. The desktop window bundle is unchanged apart from one small module that loads none of these.
+
+Still not available on Android: PDF export (no permissive in-window PDF writer matches the engine's text-and-fonts export) answers "Not available on Android" in plain words, and Click to select (SAM 2.1) is not offered, since its encoder and point decoder have no window-side runner here. The board, pictures, notes, documents, drawing, the vector tools, PNG export, `.formref` saving and reopening, palettes, Find similar, the Agent panel with a model provider and Google Drive and Dropbox work. The canvas is HTML and SVG, so there is no WebGPU or WebGL path to port; the window records which of WebGPU, WebGL2 or neither the device offers.
 
 ## Build
 
