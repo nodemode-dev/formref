@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.48.1" src="https://img.shields.io/badge/version-v0.48.1-eef0f4?style=flat-square">
+  <img alt="version 0.49.0" src="https://img.shields.io/badge/version-v0.49.0-eef0f4?style=flat-square">
   <img alt="Rust engine" src="https://img.shields.io/badge/Rust%20engine-b7410e?style=flat-square&logo=rust&logoColor=white">
   <img alt="TypeScript and FastAPI" src="https://img.shields.io/badge/TypeScript%20%2B%20FastAPI-3178c6?style=flat-square&logo=typescript&logoColor=white">
-  <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
+  <img alt="macOS, Windows, Linux, Android" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20Android-native-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.48.1" src="https://img.shields.io/badge/status-Live%20--%20v0.48.1-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.49.0" src="https://img.shields.io/badge/status-Live%20--%20v0.49.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -120,7 +120,7 @@ On Linux and Windows FormRef draws its own titlebar: the menus (File, Edit, View
 
 ## Android
 
-FormRef for Android (Android 14 and newer, arm64) is the same window and engine as the desktop app: the engine runs inside the app on 127.0.0.1 and the Rust board engine runs as its own program. A wide window with a mouse gets the desktop layout, a tablet the same layout touch-sized, a phone one column with the side panels on their rails; every menu stays in its row, which scrolls sideways when narrow. Board files and pictures shared from other apps open in FormRef, and every save and export goes through Android's save sheet. Background removal with a model, PDF pages, PDF text and PDF export, and drawing SVG pictures into exports need packages that have no Android build, so they say Not available on Android; the terminal and the agent programs live in Termux, started from the dock's Termux tab once Termux allows it, and Ollama is reached by its address. Build it with `setup/build_android` (see [`android/README.md`](android/README.md)).
+FormRef for Android (Android 14 and newer, arm64) is the same window and engine as the desktop app: the engine runs inside the app on 127.0.0.1 and the Rust board engine runs as its own program. A wide window with a mouse gets the desktop layout, a tablet the same layout touch-sized, a phone one column with the side panels on their rails; every menu stays in its row, which scrolls sideways when narrow. Board files and pictures shared from other apps open in FormRef, and every save and export goes through Android's save sheet. PDF pages and PDF text (pdf.js), background removal with the U2Net and IS-Net models (ONNX Runtime Web, on WebGPU where the device has it) and SVG pictures in exports (resvg's WebAssembly build) run in the window there, loaded the first time they are used; PDF export and Click to select (SAM 2.1) have no Android build, so PDF export says Not available on Android and Click to select is not offered; the terminal and the agent programs live in Termux, started from the dock's Termux tab once Termux allows it, and Ollama is reached by its address. Build it with `setup/build_android` (see [`android/README.md`](android/README.md)).
 
 ## Download
 

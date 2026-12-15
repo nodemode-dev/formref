@@ -1,5 +1,30 @@
 # FormRef changelog
 
+## v0.49.0 · 2026-12-15
+
+FormRef comes to Android, the Agent panel works with model providers such as OpenCode, OpenCode and Ollama join the agent programs, and FormRef draws its own titlebar on Linux and Windows.
+
+Added
+
+- FormRef for Android (Android 14 and newer): the same boards, window and engine as on a computer, inside one app. A wide window with a mouse gets the desktop layout, a tablet the same layout with larger controls, and a phone one column with the side panels folded; every menu stays in its row, which scrolls sideways when the screen is narrow. Board files and pictures shared from other apps open in FormRef, and every save and export asks where to put the file.
+- On Android, PDF Pages to Images, searching the text of PDFs, Remove Background with Subject (Auto), Object cutout, Person cutout and Sharp edges, and SVG pictures in PNG exports, palettes and colour sampling all work: the app does that work in its own window, loading what it needs the first time you use it, and uses the phone's graphics chip for background removal where it can. The Object cutout model comes with the app; the others download from Background models as on a computer.
+- On Android, Claude Code, Codex, OpenCode and Grok Build run in Termux: the terminal panel lists the ones Termux has, with a Start button each, or shows the two steps that let FormRef use Termux. Ollama is reached by its address, on another computer or in Termux.
+- Model providers in the Agent panel: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, and providers of your own with any OpenAI-compatible address. Pick one, type or list its models, and paste a key; the agent then works on your board through FormRef's tools with that model.
+- OpenCode and Ollama in the terminal panel, the Agent panel and the palette's Install commands. An OpenCode tab is connected to the board's tools, and an Ollama tab runs the model chosen for the Ollama provider.
+- On Linux and Windows FormRef draws its own titlebar, with the menus, the board tabs, and minimise, maximise and close at the right; drag empty titlebar space to move the window, double-click it to maximise, and drag any edge to resize.
+- On Linux, View, Use the Desktop's Titlebar (also in Preferences) brings back the desktop's own titlebar from the next start, with the menus in a row under it.
+
+Changed
+
+- Grok is now called Grok Build everywhere, its maker's name for it.
+- The Agent panel's Ollama runner is now Model provider, with Ollama as one of the providers; your Ollama address and model carry over.
+- Keys and sign-ins are kept in the system's password store, or, where there is none, in an encrypted file only your account can read, its key stored apart from it. Google Drive and Dropbox sign-ins saved by earlier versions move there the first time they are used.
+- On a Mac the menus are only in the menu bar at the top of the screen; Menus in Window is gone.
+
+Not available on Android
+
+- PDF export and Click to select (SAM 2.1) need parts that have no Android version yet: PDF export says so, and Click to select is not offered. The terminal and Claude Code's Chat are left out too, since the agents run in Termux there.
+
 ## v0.48.1 · 2026-12-11
 
 Interface size works in a browser tab, and the window gets a security policy.
