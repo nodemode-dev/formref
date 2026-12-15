@@ -3,6 +3,7 @@ import io
 import json
 import uuid
 
+from . import android
 from .config import settings
 from .pdf_draw import serialized
 from .store import MissingBoard, store
@@ -12,6 +13,7 @@ MAX_PAGES = 200
 
 @serialized
 def page_items(board_id: str, item_id: str, first: int = 1, last: int = 0, dpi: int = 150) -> dict:
+    android.need("pypdfium2")
     try:
         import pypdfium2 as pdfium
     except ImportError as exc:
@@ -83,6 +85,7 @@ def pdf_text(asset_id: str) -> list[str]:
             return json.loads(cache.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             pass
+    android.need("pypdfium2")
     try:
         import pypdfium2 as pdfium
     except ImportError as exc:

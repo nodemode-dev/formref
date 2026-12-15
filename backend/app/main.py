@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, FileResponse, PlainTextResponse
 from starlette.middleware.cors import CORSMiddleware
-from .core import engine_log, keys, origins, page_policy, startup
+from .core import android, engine_log, keys, origins, page_policy, startup
 from .core.window_key import WindowKeyGuard
 from .core.config import ROOT, VERSION, notices_path, settings
 from .core.engine import broker, EngineError
@@ -123,6 +123,10 @@ async def engine_error(request, exc):
     code = 503 if exc.code.startswith("engine_") else 409 if "locked" in str(exc).lower() else 422
     return JSONResponse(status_code=code, content={"detail": str(exc), "code": exc.code})
 
+@app.exception_handler(android.NotOnAndroid)
+async def not_on_android(request, exc):
+    return JSONResponse(status_code=501, content={"detail": str(exc), "code": "not_on_android"})
+
 @app.exception_handler(keys.SecretsError)
 async def keys_unusable(request, exc):
     return JSONResponse(status_code=503, content={"detail": f"Saved keys cannot be used: {exc}", "code": "keys_unusable"})
@@ -159,7 +163,7 @@ def notices():
 
 @app.get("/api/capabilities")
 def capabilities():
-    return {"capabilities": registry.describe(), "item_kinds": ["image", "note", "document", "swatch", "link", "board", "column", "todo", "shape", "stroke", "file", "table"], "text_formats": ["plain", "markdown"], "image_sampling": {"scope": "original", "frame": 0, "coordinates": "crop-and-flip-normalized"}, "exports": list(registry.exporters), "limits": {"asset_bytes": settings.max_upload_bytes, "expanded_archive_bytes": settings.max_archive_bytes, "image_pixels": settings.max_image_pixels, "png_pixels": settings.max_export_pixels, "png_edge": settings.max_export_edge, "undo_steps": 100}, "collaboration": "local-agent-sync", "cloud_sync": False, "accounts": False}
+    return {"capabilities": registry.describe(), "item_kinds": ["image", "note", "document", "swatch", "link", "board", "column", "todo", "shape", "stroke", "file", "table"], "text_formats": ["plain", "markdown"], "image_sampling": {"scope": "original", "frame": 0, "coordinates": "crop-and-flip-normalized"}, "exports": list(registry.exporters), "limits": {"asset_bytes": settings.max_upload_bytes, "expanded_archive_bytes": settings.max_archive_bytes, "image_pixels": settings.max_image_pixels, "png_pixels": settings.max_export_pixels, "png_edge": settings.max_export_edge, "undo_steps": 100}, "collaboration": "local-agent-sync", "cloud_sync": False, "accounts": False, "platform": "android" if android.on_android() else "desktop", "unavailable": android.missing() if android.on_android() else []}
 
 app.include_router(router)
 app.include_router(agent_router)

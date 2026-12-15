@@ -8,7 +8,7 @@ import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from ..core import seal
+from ..core import android, seal
 from ..core.config import ROOT, settings
 from ..core.store import store
 from . import agent_lookup, providers, runners
@@ -178,6 +178,9 @@ class Agents:
     async def available(self) -> list[dict]:
         rows = []
         for key, spec in runners.CLI.items():
+            if android.on_android():
+                rows.append({"id": key, "label": spec["label"], "available": False, "path": "", "note": android.PROGRAMS})
+                continue
             found = await asyncio.to_thread(runners.located, key)
             runs = found.state == "runs"
             rows.append({"id": key, "label": spec["label"], "available": runs, "path": found.path or "", "note": "" if runs else runners.said(found)})
@@ -315,6 +318,8 @@ class Agents:
         yield {"type": "done", "turn_id": turn_id, "changed": after != self.turns[turn_id]["before"], "stopped": turn_id in self.stopped}
 
     async def _cli(self, turn_id, runner, prompt, token, config):
+        if android.on_android():
+            raise ValueError(android.PROGRAMS)
         found = await asyncio.to_thread(runners.located, runner)
         if found.state != "runs":
             raise ValueError(runners.said(found))

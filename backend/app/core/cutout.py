@@ -117,6 +117,8 @@ def cut_out(asset_id, tolerance, method="plain", points=None, box=None):
 
 def _model_cutout(source, name, method, points, box):
     """A cutout from one of FormCut's models: the matte shaped as FormCut shapes it, times any existing alpha."""
+    from . import android
+    android.need("onnxruntime")
     from . import segment
     alpha = segment.shaped(segment.matte(method, source, points, box))
     kept = float((alpha > 0.5).mean())

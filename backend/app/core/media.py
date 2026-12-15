@@ -2,12 +2,14 @@ import io
 import warnings
 import xml.etree.ElementTree as ET
 from PIL import Image
+from . import android
 from .config import settings
 from .store import store
 
 
 def svg_png(data):
     """A checked SVG (no external references, see store.check_svg) as PNG at its own size, drawn by resvg, which needs no system library."""
+    android.need("resvg_py")
     import resvg_py
     width, height = store.check_svg(data)
     try:

@@ -18,6 +18,8 @@ from pathlib import Path
 
 from PIL import Image, ImageColor
 
+from . import android
+
 PDFIUM = threading.RLock()
 TOP_DOWN = (1.0, 0.0, 0.0, -1.0, 0.0, 0.0)
 FALLBACKS = (
@@ -329,6 +331,7 @@ class Canvas:
 
 def render(pages, title, fonts=None):
     """`pages` is a list of (width_pt, height_pt, draw) where draw(canvas) paints one page; returns the PDF bytes."""
+    android.need("pypdfium2")
     import pypdfium2 as pdfium
     import pypdfium2.raw as raw
     fonts = fonts or Fonts()

@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from ..agent import chat, claude_code, programs, terminal
-from ..core import origins, window_key
+from ..core import android, origins, window_key
 
 router = APIRouter(prefix="/api", tags=["terminal"])
 EXIT = json.dumps({"type": "exit"})
@@ -57,6 +57,7 @@ def list_terminals(request: Request):
 @router.post("/terminal")
 def open_terminal(body: Open, request: Request):
     _window_only(request)
+    android.refuse(android.TERMINAL)
     return terminal.open_session(body.cwd or None, body.cols, body.rows).describe()
 
 
@@ -83,6 +84,7 @@ def claude_status(request: Request):
 @router.post("/claudecode")
 def claude_open(body: ClaudeOpen, request: Request):
     _window_only(request)
+    android.refuse(android.TERMINAL)
     return claude_code.open_tab(body.prompt or None, body.cols, body.rows, body.fresh, body.resume or None)
 
 
@@ -95,12 +97,13 @@ class AgentOpen(BaseModel):
 @router.get("/agent/status")
 def agent_status(request: Request, fresh: bool = False):
     _window_only(request)
-    return programs.status(fresh)
+    return {} if android.on_android() else programs.status(fresh)
 
 
 @router.post("/terminal/agent")
 def agent_open(body: AgentOpen, request: Request):
     _window_only(request)
+    android.refuse(android.TERMINAL)
     try:
         return programs.open_tab(body.kind, body.cols, body.rows)
     except LookupError as e:
@@ -118,6 +121,7 @@ class AgentInstall(BaseModel):
 @router.post("/agents/install")
 def agent_install(body: AgentInstall, request: Request):
     _window_only(request)
+    android.refuse(android.TERMINAL)
     try:
         return programs.install_tab(body.kind, body.cols, body.rows)
     except LookupError as e:
@@ -143,6 +147,7 @@ def chat_state(request: Request):
 @router.post("/chat")
 def chat_send(body: ChatSend, request: Request):
     _window_only(request)
+    android.refuse(android.PROGRAMS)
     try:
         return chat.send(body.text, body.context, body.note)
     except RuntimeError as e:
