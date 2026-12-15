@@ -1,6 +1,6 @@
 ---
 name: formref-harness
-description: Builds, repairs and operates FormRef, the Form family reference board (PureRef plus Milanote) with a Rust engine, FastAPI service and TypeScript canvas. Use when asked to continue the FormRef build, add or fix a board command, change the right-click menu, docks, tabs, icons or shortcuts, work on the embedded agent panel or its Claude Code, Codex, Cursor or Ollama runners, debug the MCP server or outside-agent consent, import an iStack board, export or persist boards, re-render the FormRef parity tab in the FormAI matrix, or cut a FormRef release. Also use to arrange a live board through the formref MCP tools. Not for other Form apps, generic moodboard advice, or PureRef and Milanote support questions.
+description: Builds, repairs and operates FormRef, the Form family reference board (PureRef plus Milanote) with a Rust engine, FastAPI service and TypeScript canvas. Use when asked to continue the FormRef build, add or fix a board command, change the right-click menu, docks, tabs, icons or shortcuts, work on the embedded agent panel or its Claude Code, Codex, Cursor or model provider runners, the agent dock (OpenCode, Grok Build, Ollama), the Android app, the own titlebar and menus per platform, the key store, debug the MCP server or outside-agent consent, import an iStack board, export or persist boards, re-render the FormRef parity tab in the FormAI matrix, or cut a FormRef release. Also use to arrange a live board through the formref MCP tools. Not for other Form apps, generic moodboard advice, or PureRef and Milanote support questions.
 ---
 
 # FormRef harness
@@ -18,6 +18,7 @@ Route every FormRef task through this file first. It maps the subsystems, states
 | Store, assets, iStack import, exports, session | `backend/app/core/`, `backend/app/routers/boards.py` | `sub-skills/persistence/SUB-SKILL.md` |
 | Browser clipper extension and its pairing | `clipper/`, `backend/app/core/clipper.py`, `backend/app/routers/clip.py` | `sub-skills/persistence/SUB-SKILL.md` |
 | FormRef tab in the FormAI parity matrix | planning sidecar `parity_render.py`, `parity_rows.json` | `sub-skills/parity/SUB-SKILL.md` |
+| Android app, model providers, keys, titlebar and menus per platform | `android/`, `setup/build_android`, `backend/formref_android.py`, `backend/app/agent/providers.py`, `backend/app/core/keys.py`, `src-tauri/src/titlebar.rs`, `frontend/src/ui/titlebar.ts` | `sub-skills/android-providers-menus/SUB-SKILL.md` |
 | Version, commits, the two zips | version sites listed in the release specialist | `sub-skills/release/SUB-SKILL.md` |
 | Throttled browser and live service checks | a procedure, no repo code | `sub-skills/verification/SUB-SKILL.md` |
 
@@ -26,7 +27,8 @@ Route every FormRef task through this file first. It maps the subsystems, states
 ```text
 canvas (frontend)  -> REST /api -> FastAPI service -> Rust engine (JSON lines)
 MCP server (stdio) -> REST /api -> same service    -> same engine
-agent panel        -> /api/agent -> runners -> MCP server (CLI runners) or FastMCP in-process (Ollama)
+agent panel        -> /api/agent -> runners -> MCP server (CLI runners) or FastMCP in-process (model providers)
+Android app        -> Chaquopy runs the same service on 127.0.0.1 -> libformref_core.so (the same engine)
 ```
 
 One engine owns every mutation, so the canvas, REST, MCP and the agent share one undo history. Never add a second path that edits a board file directly.

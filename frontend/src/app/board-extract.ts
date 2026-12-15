@@ -23,7 +23,7 @@ async function toBoard(move: boolean, params?: Record<string, unknown>) {
 
 export function registerBoardExtract(): void {
   const has = () => selected().length > 0;
-  const params = { title: { type: 'string' as const, description: 'title of the new board; default "<board> selection"' } };
+  const params = { title: { type: 'string' as const, description: 'title of the new board; default "[board] selection"' } };
   registry.add(
     { group: 'Organize', id: 'copy-to-board', label: 'Copy Selection to New Board', icon: 'board', run: p => toBoard(false, p), enabled: has, params, description: 'Copies the selected items, their column children and the connections between them onto a new board, opened in a new tab; this board is unchanged.' },
     { group: 'Organize', id: 'move-to-board', label: 'Move Selection to New Board', icon: 'board', run: p => toBoard(true, p), enabled: has, params, description: 'Moves the selected items, their column children and the connections between them onto a new board, opened in a new tab; they leave this board through the Trash, and Undo here brings them back.' },

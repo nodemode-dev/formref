@@ -85,6 +85,7 @@
       "name": "formref-harness",
       "sub_skills": [
         "agent",
+        "android-providers-menus",
         "engine",
         "mcp",
         "parity",
