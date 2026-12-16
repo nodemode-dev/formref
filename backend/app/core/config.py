@@ -3,8 +3,8 @@ import os
 import sys
 from pathlib import Path
 
-ROOT = Path(getattr(sys, "_MEIPASS", "")).resolve() if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[3]
-VERSION = "0.48.1"
+ROOT = Path(os.environ["FORMREF_ROOT"]).resolve() if os.environ.get("FORMREF_ROOT") else Path(getattr(sys, "_MEIPASS", "")).resolve() if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[3]
+VERSION = "0.49.0"
 NOTICES_NAME = "THIRD-PARTY-NOTICES.txt"
 
 

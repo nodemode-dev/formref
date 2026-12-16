@@ -1,4 +1,5 @@
 import { request } from '../lib/api';
+import { onAndroid } from '../lib/android';
 import type { Item, State } from '../lib/types';
 import { S, applyState, inputDialog, selected, setSelection, toast } from './editor';
 import { registry } from './registry';
@@ -24,7 +25,10 @@ async function pagesToImages(params?: Record<string, unknown>) {
   }
   const dpi = typeof params?.dpi === 'number' ? params.dpi : 150;
   toast('Rendering PDF pages...');
-  const result = await request<State & { added: string[]; pages: number }>(`/boards/${S.state.board.id}/items/${item.id}/pdf-pages?first=${first}&last=${Number.isFinite(last) ? last : 0}&dpi=${dpi}`, { method: 'POST' });
+  // On Android pdf.js draws the pages in the window (window-work.ts); on a computer the engine draws them with pdfium.
+  const result = onAndroid()
+    ? await (await import('./window-work')).windowPdfPages(S.state.board.id, item, first, Number.isFinite(last) ? last : 0, dpi)
+    : await request<State & { added: string[]; pages: number }>(`/boards/${S.state.board.id}/items/${item.id}/pdf-pages?first=${first}&last=${Number.isFinite(last) ? last : 0}&dpi=${dpi}`, { method: 'POST' });
   applyState(result);
   setSelection(result.added);
   toast(`Pages added: ${result.added.length} of ${result.pages}.`);

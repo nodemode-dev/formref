@@ -91,6 +91,13 @@ def runtime_available() -> bool:
 def listing() -> dict:
     with _lock:
         progress = {key: dict(value) for key, value in _progress.items()}
+    from . import android
+    if android.on_android() and not runtime_available():
+        # The window runs U2Net and IS-Net with ONNX Runtime Web (core/android.py); SAM 2.1 stays unavailable there.
+        return {"runtime": True, "window": True, "processor": None, "models": [
+            {"id": key, "name": spec["name"], "license": spec["license"], "size": spec["size"], "ready": ready(key),
+             "bundled": all((BUNDLED / name).is_file() for name in spec["files"]), "files": list(spec["files"]),
+             "download": progress.get(key)} for key, spec in MODELS.items() if key != "click-select"]}
     return {
         "runtime": runtime_available(),
         "processor": providers()[0] if runtime_available() else None,

@@ -38,7 +38,14 @@
       root.setAttribute('data-ft-dock-w', String(dkW));
       root.style.setProperty('--ft-dock-size', dkH + 'px');
       root.style.setProperty('--ft-dock-wsize', dkW + 'px');
-      if ('__TAURI_INTERNALS__' in window && /Mac/.test(navigator.platform) && store.getItem('formref.menusInWindow') !== '1') root.classList.add('has-native-menus');
+      var plat = window.__FORM_PLATFORM__, bar = window.__FORMREF_TITLEBAR;
+      if (plat && plat.os === 'android') {
+        root.setAttribute('data-platform', 'android');
+        root.setAttribute('data-form', plat.form === 'desktop' || plat.form === 'tablet' ? plat.form : 'phone');
+        if (plat.form !== 'desktop' && plat.form !== 'tablet') { root.dataset.leftDock = 'collapsed'; root.dataset.rightDock = 'collapsed'; }      } else if ('__TAURI_INTERNALS__' in window) {
+        if (bar === 'mac' || /Mac/.test(navigator.platform || '')) root.classList.add('has-native-menus');
+        else root.classList.add(bar === 'desktop' ? 'has-desktop-titlebar' : 'has-own-titlebar');
+      }
       var rawScale = store.getItem('formai.uiScale'), scale = rawScale === null ? 1 : Number(rawScale);
       scale = isFinite(scale) ? Math.round(Math.min(2, Math.max(0.5, scale)) * 100) / 100 : 1;
       if (scale !== 1 && !('__TAURI_INTERNALS__' in window)) root.style.setProperty('zoom', String(scale));
@@ -55,7 +62,7 @@
   <link rel="stylesheet" href="/src/styles/board.css">
   <link rel="stylesheet" href="/src/styles/home.css">
   <link rel="stylesheet" href="/src/styles/prefs.css">
-</head>
+  <link rel="stylesheet" href="/src/styles/android.css"></head>
 <body>
 <div id="app" class="app">
   <header class="titlebar">
@@ -137,7 +144,7 @@
         <div class="sidebar-bottom">
           <div class="local-indicator"><span class="status-dot"></span><span id="connection-state">Engine connecting</span></div>
           <button class="sidebar-row" data-action="help"><span data-icon="keyboard"></span><span>Keyboard shortcuts</span><span class="key">?</span></button>
-          <div class="sidebar-foot">FORM FAMILY<span>v0.48.1</span></div>
+          <div class="sidebar-foot">FORM FAMILY<span>v0.49.0</span></div>
         </div>
       </div>
     </aside>
@@ -481,8 +488,22 @@
         <div id="agent-panel" class="panel-body agent-panel" role="tabpanel" data-panel="agent">
           <section class="panel-section agent-setup">
             <label class="field"><span>Runner</span><select id="agent-runner" aria-label="Agent runner"></select></label>
-            <label id="agent-model-field" class="field" hidden><span>Ollama model</span><select id="agent-model" aria-label="Ollama model"><option value="">Choose a model</option></select></label>
             <p id="agent-runner-note" class="field-description agent-note"></p>
+            <div id="agent-provider" class="agent-provider" hidden>
+              <label class="field"><span>Model provider</span><select id="agent-provider-pick" aria-label="Model provider"></select></label>
+              <label class="field"><span>Name</span><input id="agent-provider-name" type="text" spellcheck="false" maxlength="80" aria-label="Provider name"></label>
+              <label class="field"><span>Address</span><input id="agent-provider-url" type="url" spellcheck="false" placeholder="https://example.com/v1" aria-label="Provider address"></label>
+              <label class="field"><span>Model</span><input id="agent-provider-model" type="text" spellcheck="false" list="agent-provider-models" placeholder="Choose a model" aria-label="Model"><datalist id="agent-provider-models"></datalist></label>
+              <label class="field"><span>Key</span><input id="agent-provider-key" type="password" spellcheck="false" autocomplete="off" placeholder="Paste a key to save it" aria-label="Provider key"></label>
+              <div class="agent-actions">
+                <button id="agent-provider-add" class="button compact" type="button"><span data-icon="plus"></span>Add your own</button>
+                <button id="agent-provider-list" class="button compact" type="button">List models</button>
+                <button id="agent-provider-forget" class="button compact" type="button">Remove key</button>
+                <button id="agent-provider-save" class="button compact primary" type="button">Save</button>
+              </div>
+              <p id="agent-provider-status" class="field-description" role="status"></p>
+              <p id="agent-provider-where" class="field-description"></p>
+            </div>
           </section>
           <div id="agent-log" class="agent-log" role="log" aria-live="polite"></div>
           <section class="panel-section agent-compose">
@@ -494,7 +515,7 @@
             </div>
             <p id="agent-status" class="field-description agent-status" role="status">Each change the agent makes is one undoable step.</p>
             <label class="check-row"><input id="agent-confirm" type="checkbox" checked>Ask me before an agent removes items or moves 10 or more at once</label>
-            <label class="check-row"><input id="agent-outside" type="checkbox">Allow outside agents (Claude Code, Codex, Cursor, Antigravity, Grok or any MCP client started outside FormRef) to edit boards</label>
+            <label class="check-row"><input id="agent-outside" type="checkbox">Allow outside agents (Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity or any MCP client started outside FormRef) to edit boards</label>
           </section>
           <section class="panel-section agent-dock-settings">
             <span class="section-label">CLAUDE CODE IN THE TERMINAL DOCK</span>
@@ -504,7 +525,9 @@
             <label class="field"><span>Codex program</span><input id="agent-codex-bin" type="text" spellcheck="false" placeholder="Default: codex found on this computer" aria-label="Codex program"></label>
             <label class="field"><span>Cursor program</span><input id="agent-cursor-bin" type="text" spellcheck="false" placeholder="Default: cursor-agent found on this computer" aria-label="Cursor program"></label>
             <label class="field"><span>Antigravity program</span><input id="agent-antigravity-bin" type="text" spellcheck="false" placeholder="Default: agy found on this computer" aria-label="Antigravity program"></label>
-            <label class="field"><span>Grok program</span><input id="agent-grok-bin" type="text" spellcheck="false" placeholder="Default: grok found on this computer" aria-label="Grok program"></label>
+            <label class="field"><span>OpenCode program</span><input id="agent-opencode-bin" type="text" spellcheck="false" placeholder="Default: opencode found on this computer" aria-label="OpenCode program"></label>
+            <label class="field"><span>Grok Build program</span><input id="agent-grok-bin" type="text" spellcheck="false" placeholder="Default: grok found on this computer" aria-label="Grok Build program"></label>
+            <label class="field"><span>Ollama program</span><input id="agent-ollama-bin" type="text" spellcheck="false" placeholder="Default: ollama found on this computer" aria-label="Ollama program"></label>
             <label class="field"><span>Start with message</span><input id="agent-claude-first" type="text" placeholder="Optional first message for every new session" aria-label="Start with message"></label>
           </section>
         </div>
@@ -683,6 +706,7 @@
         <label class="check-row"><input id="native-bottom" type="checkbox">Always on bottom (behind other windows)</label>
         <label class="check-row"><input id="native-fullscreen" type="checkbox">Fullscreen</label>
         <label class="check-row"><input id="native-decorations" type="checkbox" checked>Window decorations</label>
+        <label class="check-row" hidden><input id="native-desktop-titlebar" type="checkbox">Use the desktop's titlebar (from the next start)</label>
         <label class="field-row"><span>Window opacity</span><input id="native-opacity" type="range" min="20" max="100" step="5" value="100" aria-label="Window opacity"></label>
         <label class="check-row"><input id="native-click-through" type="checkbox">Click-through (Ctrl+Alt+K turns it off)</label>
         <label id="desktop-entry-row" class="check-row" hidden><input id="desktop-entry" type="checkbox">Add to the applications menu (AppImage)</label>
@@ -745,7 +769,7 @@
       <div class="prefs-secbody">
       <section class="prefs-group">
       <h3 class="prefs-label">ABOUT</h3>
-      <p class="field-description" data-no-i18n translate="no">FormRef <span>v0.48.1</span></p>
+      <p class="field-description" data-no-i18n translate="no">FormRef <span>v0.49.0</span></p>
       <p class="field-description" data-no-i18n translate="no">by nodemode.ai</p>
       <p class="field-description">Apache License 2.0. Third-party notices are in NOTICE.md.</p>
       <details id="third-party-notices" class="prefs-notices"><summary>Third-party licence texts</summary><pre class="prefs-notices-text" tabindex="0" data-no-i18n translate="no"></pre></details>

@@ -300,3 +300,11 @@ v0.36.0: the owner's render assets/formref_icon_macos.png is now the master and 
 - logged: v0.36.0 · 2026-10-22
 
 The Form family boot sequence from formvis 1.96.4: a 360 by 200 rounded splash (transparent, no shadow, built hidden, masked to a 16 px radius natively on macOS by round_splash, then shown) with the FormRef icon, Starting FormRef and a bar that fills over 2.6 s. The main window stays hidden (macOS: on screen at alpha 0, ignoring the mouse, so its web view keeps rendering) until the page calls app_ready after its first paint; it appears at max(2.6 s from launch, ready), the bar completes in 220 ms and the splash closes; a 20 s fallback shows it anyway. Constants equal formvis. Two deliberate differences: the main window keeps its transparent background (board transparency modes) instead of reveal::BACKGROUND, and there is no overlay title bar or traffic-light placement, because FormRef keeps the native frame and switches decorations at run time. The splash page loads from the same origin as the main page (frontendDist, the engine on 127.0.0.1:8320, or the Vite dev server).
+
+## v0.49.0 · FormRef's own titlebar on Linux and Windows (CONTRACTS.md C4)
+
+- refers-to: src/titlebar.rs; src/main.rs :: open_main, generate_handler; build.rs; permissions/window-controls.toml :: formref-titlebar; capabilities/main-window.json
+- kind: rationale
+- logged: v0.49.0 · 2026-12-15
+
+`titlebar.rs` is formchem's. The main window is built with `decorations` from `titlebar::decorated`: off on Linux and Windows, where the page draws its own titlebar with the menus, and on when Linux's Use the Desktop's Titlebar is set (`titlebar.json` in the app's config folder) or on macOS, which keeps its native frame and the global menu bar. The choice is read before the window is built and handed to the page as `window.__FORMREF_TITLEBAR` by an initialization script, so nothing changes after the window shows; a change takes effect at the next start. The capability gains minimise, toggle maximise (also the internal one the drag script uses for double-click), close, start dragging and start resize dragging for the main window only. The existing Window decorations switch still calls `window_configure`; the page hides it while FormRef draws its own titlebar.

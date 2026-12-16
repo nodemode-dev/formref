@@ -1,4 +1,5 @@
 import { api } from '../../lib/api';
+import { onAndroid } from '../../lib/android';
 import { startCrop } from '../crop-mode';
 import { cutoutOptions, downloadModel, togglePicking } from '../cutout';
 import { $, S, applyState, editable, execute, inputDialog, selected, selectedImages, toast } from '../editor';
@@ -41,7 +42,10 @@ async function background(action: 'remove' | 'restore') {
   const tolerance = Number($<HTMLInputElement>('cutout-tolerance').value) || 12;
   const options = action === 'remove' ? cutoutOptions(images) : { method: 'plain' };
   if (action === 'remove') toast(images.length > 1 ? `Removing ${images.length} backgrounds...` : 'Removing background...');
-  const next = await api.background(S.state.board.id, images.map(i => i.id), action, tolerance, options.method, options.points);
+  // On Android the models run in the window with ONNX Runtime Web (window-work.ts); the plain method stays on the engine.
+  const next = onAndroid() && action === 'remove' && options.method !== 'plain'
+    ? await (await import('../window-work')).windowCutouts(S.state.board.id, options.method, images)
+    : await api.background(S.state.board.id, images.map(i => i.id), action, tolerance, options.method, options.points);
   applyState(next);
   const skipped = next.skipped || [];
   if (skipped.length) toast(`${skipped.length} of ${images.length} skipped: ${skipped[0].reason}`);

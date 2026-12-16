@@ -1,5 +1,6 @@
 import type { Board, Item, State } from '../lib/types';
 import { api, request } from '../lib/api';
+import { download } from '../lib/android';
 import { MarkdownView, safeHref } from '../lib/markdown';
 const element = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const signature = (item: Item) => JSON.stringify([item.title, item.text, item.data.text_format || 'plain']);
@@ -24,10 +25,7 @@ export class SourceEditor {
       if (!format || !item || !this.board) return;
       // Exports are of the saved document, so an unsaved draft is never half-exported.
       if (this.title.value !== item.title || this.source.value !== item.text || this.format.value !== String(item.data.text_format || 'plain')) this.hooks.notify('Exported the saved version. Save first to include your draft.');
-      const link = document.createElement('a');
-      link.href = `/api/boards/${this.board.id}/items/${item.id}/export?format=${format}`;
-      link.download = '';
-      link.click();
+      download(`/api/boards/${this.board.id}/items/${item.id}/export?format=${format}`);
     });
   }
   open(board: Board, item: Item, markdown = false) { this.token++; this.board = board; this.itemId = item.id; this.baseline = signature(item); this.conflict = false; this.saving = false; this.title.value = item.title; this.source.value = item.text; this.format.value = markdown ? 'markdown' : String(item.data.text_format || 'plain'); this.preview(); text('document-status', item.locked ? 'This reference is locked. Unlock it before saving.' : 'Draft changes are saved only when you choose Save.'); this.controls(); this.dialog.showModal(); this.source.focus(); }

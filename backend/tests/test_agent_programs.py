@@ -76,7 +76,7 @@ def test_the_status_route_is_the_windows_alone(bare):
 
 def test_the_status_names_each_missing_program_with_its_install_line(client, nothing_installed):
     found = client.get("/api/agent/status?fresh=1").json()
-    assert set(found) == {"claude", "codex", "cursor", "antigravity", "grok"}
+    assert set(found) == {"claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama"}
     for kind in found:
         assert found[kind]["installed"] is False and found[kind]["path"] is None and found[kind]["version"] is None and found[kind]["signedIn"] is None
         assert found[kind]["install"] and "\n" not in found[kind]["install"]
@@ -93,7 +93,7 @@ def test_the_status_finds_each_program_with_its_version(client, stand_ins):
                               "said": f"Codex is at {stand_ins / 'codex'} (the engine's PATH).", "signedIn": None, "install": found["codex"]["install"], "title": "Codex"}
     assert found["cursor"]["path"] == str(stand_ins / "cursor-agent") and found["cursor"]["version"] == "0.99.1"
     assert found["antigravity"]["path"] == str(stand_ins / "agy") and found["antigravity"]["finding"] == "runs" and found["antigravity"]["signedIn"] is None
-    assert found["grok"]["path"] == str(stand_ins / "grok") and found["grok"]["version"] == "0.99.1" and found["grok"]["title"] == "Grok"
+    assert found["grok"]["path"] == str(stand_ins / "grok") and found["grok"]["version"] == "0.99.1" and found["grok"]["title"] == "Grok Build"
     assert found["claude"]["installed"] is True and found["claude"]["version"] == "2.9.9" and found["claude"]["signedIn"] is False
     assert found["claude"]["how"] == "override" and found["claude"]["looked"] == ["your setting (empty)"]
 
@@ -156,7 +156,7 @@ def test_a_program_tab_has_its_own_token_in_its_environment_until_it_closes(clie
 
 
 @pytest.mark.skipif(os.name == "nt", reason="the stand-ins are shell scripts")
-@pytest.mark.parametrize("kind,title,file,where", [("antigravity", "Antigravity", (".agents", "mcp_config.json"), "serverUrl"), ("grok", "Grok", (".mcp.json",), "url")])
+@pytest.mark.parametrize("kind,title,file,where", [("antigravity", "Antigravity", (".agents", "mcp_config.json"), "serverUrl"), ("grok", "Grok Build", (".mcp.json",), "url")])
 def test_each_antigravity_or_grok_tab_has_a_folder_and_an_entry_of_its_own_until_it_closes(client, bare, stand_ins, kind, title, file, where):
     from app.agent import programs, terminal
     from app.agent.service import agents

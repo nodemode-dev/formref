@@ -3,6 +3,8 @@ import hashlib
 import re
 from pathlib import Path
 
+from . import android
+
 INLINE_SCRIPT = re.compile(rb"<script(?P<attrs>[^>]*)>(?P<body>.*?)</script\s*>", re.IGNORECASE | re.DOTALL)
 SOURCE_ATTR = re.compile(rb"\ssrc\s*=", re.IGNORECASE)
 LOOPBACK_HOST = re.compile(r"(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?")
@@ -28,9 +30,12 @@ def script_hashes(path: Path) -> tuple[str, ...]:
 
 def header(path: Path, host: str) -> str:
     sockets = f" ws://{host}" if LOOPBACK_HOST.fullmatch(host) else ""
+    # On Android pdf.js, ONNX Runtime Web and resvg run as WebAssembly in the window (core/android.py); on a computer
+    # the engine does that work, so the desktop policy stays without it.
+    wasm = ("'wasm-unsafe-eval'",) if android.on_android() else ()
     return "; ".join((
         "default-src 'self'",
-        "script-src " + " ".join(("'self'",) + script_hashes(path)),
+        "script-src " + " ".join(("'self'",) + wasm + script_hashes(path)),
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob:",
         "media-src 'self' blob:",

@@ -9,7 +9,9 @@ import './app/cutout';
 import './app/cloud';
 import { bindDocks, showPanel, toggleDock } from './ui/dock';
 import { AgentPanel } from './ui/panels/agent';
-import { S, drawCamera, onState, selection, toast } from './app/editor';
+import { S, drawCamera, error, onState, open, selection, toast, upload } from './app/editor';
+import { api } from './lib/api';
+import { beforeSave, mountAndroid, onAndroid } from './lib/android';
 import { restore } from './app/tabs';
 import { mountDock, registerTerminal } from './app/terminal';
 import { attachCatalogue } from './app/catalogue';
@@ -50,6 +52,24 @@ import { registerDesktopEntry } from './app/desktop-entry';
 import { bootScale } from './lib/ui-scale';
 import { registerInterfaceSize } from './app/interface-size';
 
+mountAndroid(files => {
+  const boards = files.filter(file => /\.(formref|zip|istack|json)$/i.test(file.name));
+  void (async () => {
+    for (const file of boards) {
+      const result = await api.import(file);
+      await open(result.board.id, result);
+    }
+    const rest = files.filter(file => !boards.includes(file));
+    if (rest.length && S.state) await upload(rest);
+    else if (rest.length) toast('Open a board first, then share the pictures to FormRef again.');
+  })().catch(error);
+});
+if (onAndroid()) {
+  // SVG pictures are drawn in the window on Android (app/window-work.ts), loaded only once a board holds one.
+  const work = () => import('./app/window-work');
+  onState(state => { if (state.board.items.some(item => item.kind === 'image' && item.data.mime === 'image/svg+xml')) void work().then(module => module.drawBoardSvgs(state)); });
+  beforeSave(() => work().then(module => module.svgsDrawn()));
+}
 bootScale();
 bindLanguage();
 registerTerminal();

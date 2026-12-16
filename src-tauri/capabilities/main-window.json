@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main-window",
-  "description": "Only the FormRef main loopback page may change its own window modes.",
+  "description": "Only the FormRef main loopback page may change its own window modes. On Linux and Windows it also minimises, maximises, closes, moves and resizes the window from FormRef's own titlebar and edges, and on Linux reads and sets Use the Desktop's Titlebar.",
   "windows": ["main"],
   "platforms": ["macOS", "windows", "linux"],
   "local": true,
@@ -17,6 +17,13 @@
     "formref-app-ready",
     "formref-desktop-entry",
     "formref-ui-scale",
+    "formref-titlebar",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-start-dragging",
+    "core:window:allow-start-resize-dragging",
     "core:webview:allow-set-webview-zoom",
     "core:event:allow-listen",
     "core:event:allow-unlisten"

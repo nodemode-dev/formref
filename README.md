@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.48.1" src="https://img.shields.io/badge/version-v0.48.1-eef0f4?style=flat-square">
+  <img alt="version 0.49.0" src="https://img.shields.io/badge/version-v0.49.0-eef0f4?style=flat-square">
   <img alt="Rust engine" src="https://img.shields.io/badge/Rust%20engine-b7410e?style=flat-square&logo=rust&logoColor=white">
   <img alt="TypeScript and FastAPI" src="https://img.shields.io/badge/TypeScript%20%2B%20FastAPI-3178c6?style=flat-square&logo=typescript&logoColor=white">
-  <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
+  <img alt="macOS, Windows, Linux, Android" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20Android-native-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.48.1" src="https://img.shields.io/badge/status-Live%20--%20v0.48.1-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.49.0" src="https://img.shields.io/badge/status-Live%20--%20v0.49.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -97,10 +97,10 @@
 ```sh
 ./formref import ./moodboard --title "Golden hour" --recursive   # a folder of pictures becomes a board
 ./formref open "Golden hour"                                     # show a board in the window
-./formref mcp                                                    # MCP server on stdio for Claude Code, Codex, Cursor, Antigravity and Grok
+./formref mcp                                                    # MCP server on stdio for Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity
 ```
 
-`.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo, and the server also answers on `http://127.0.0.1:8320/mcp`. Antigravity (Google's `agy` program) reads `~/.gemini/config/mcp_config.json`, or `.agents/mcp_config.json` in a workspace: give it the same `formref` entry there. Grok (xAI's `grok` program, Grok Build) reads this repo's `.mcp.json` the way Claude Code does. The terminal panel opens Claude Code, Codex, Cursor, Antigravity and Grok each in a tab of its own when the program is installed, and gives each Antigravity and Grok tab a folder of its own with the board tools' entry, taken out when the tab closes. A program that is not on the computer gets an Install button in the panel (and an Install command in the palette) that runs its maker's install command in a terminal tab, with the command shown, and opens the program when it is there. Outside agents are refused until you allow them in the Agent panel, and the commands above count as one: with the choice at its default, `./formref import` and `./formref open` stop with `outside_agents_off`, so allow outside agents in FormRef first (the window asks the first time one is refused). Only the FormRef window can change that choice. See [`AGENTS.md`](AGENTS.md).
+`.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo, and the server also answers on `http://127.0.0.1:8320/mcp`. Antigravity (Google's `agy` program) reads `~/.gemini/config/mcp_config.json`, or `.agents/mcp_config.json` in a workspace: give it the same `formref` entry there. Grok Build (xAI's `grok` program) reads this repo's `.mcp.json` the way Claude Code does. The terminal panel opens Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama each in a tab of its own when the program is installed, and gives each OpenCode, Antigravity and Grok Build tab a folder of its own with the board tools' entry (an `opencode.json` for OpenCode), taken out when the tab closes; an Ollama tab runs the model chosen for the Ollama provider, and an Ollama server that answers at its address is named in the panel even without the program. A program that is not on the computer gets an Install button in the panel (and an Install command in the palette) that runs its maker's install command in a terminal tab, with the command shown, and opens the program when it is there. Outside agents are refused until you allow them in the Agent panel, and the commands above count as one: with the choice at its default, `./formref import` and `./formref open` stop with `outside_agents_off`, so allow outside agents in FormRef first (the window asks the first time one is refused). Only the FormRef window can change that choice. See [`AGENTS.md`](AGENTS.md).
 
 ## Under the hood
 
@@ -108,7 +108,19 @@
 - **Python service:** FastAPI handles assets, imports and exports, persistence and the MCP server on 127.0.0.1:8320.
 - **Vanilla TypeScript:** a Vite view with stable keyed DOM, the Form family dark tokens and inline icons.
 - **Desktop shell:** Tauri 2 packages the app with its own frozen engine, so nothing else needs to run.
-- **Embedded agent:** a panel that runs Claude Code, Codex, Cursor or Ollama on your board and asks before it removes or bulk-moves items.
+- **Embedded agent:** a panel that runs Claude Code, Codex, Cursor or a model provider on your board and asks before it removes or bulk-moves items.
+
+## Model providers
+
+The Agent panel's Model provider runner talks to a language model with FormRef's board tools: OpenCode (`https://opencode.ai/inference/openai/v1`, with the Responses API for `gpt-` models and Anthropic's Messages API for the models its list marks so), OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, and providers of your own (a name, an OpenAI-compatible address, a key and a model, typed or picked with List models). The choice is kept as `providers` in the data folder's `agent.json`; an earlier Ollama runner's address and model move into the Ollama preset on first run. Keys go to the system keychain, or where there is none, to an encrypted file readable only by your account with its key in your config folder, and are sent only to their own provider's address. The Google Drive and Dropbox sign-ins are kept the same way.
+
+## Menus and the titlebar
+
+On Linux and Windows FormRef draws its own titlebar: the menus (File, Edit, View, Insert, Images, Organize, Window, Help), the board tabs, and minimise, maximise or restore and close at the right; empty titlebar space moves the window, a double-click maximises it, and every edge resizes it. On Linux, View, Use the Desktop's Titlebar (also in Preferences) gives the window the desktop's own titlebar from the next start, with the menus in their row under it. On macOS the menus are only in the menu bar at the top of the screen, never in the window.
+
+## Android
+
+FormRef for Android (Android 14 and newer, arm64) is the same window and engine as the desktop app: the engine runs inside the app on 127.0.0.1 and the Rust board engine runs as its own program. A wide window with a mouse gets the desktop layout, a tablet the same layout touch-sized, a phone one column with the side panels on their rails; every menu stays in its row, which scrolls sideways when narrow. Board files and pictures shared from other apps open in FormRef, and every save and export goes through Android's save sheet. PDF pages and PDF text (pdf.js), background removal with the U2Net and IS-Net models (ONNX Runtime Web, on WebGPU where the device has it) and SVG pictures in exports (resvg's WebAssembly build) run in the window there, loaded the first time they are used; PDF export and Click to select (SAM 2.1) have no Android build, so PDF export says Not available on Android and Click to select is not offered; the terminal and the agent programs live in Termux, started from the dock's Termux tab once Termux allows it, and Ollama is reached by its address. Build it with `setup/build_android` (see [`android/README.md`](android/README.md)).
 
 ## Download
 

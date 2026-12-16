@@ -9,9 +9,9 @@ FormRef has an Agent panel in the right dock (the Agent button in the title bar,
 | Claude Code | `claude` on PATH, signed in | `claude -p` with stream-json output, FormRef's MCP server passed inline and every other tool turned off |
 | Codex | `codex` on PATH or in its usual install places (npm's global folder, `~/.local/bin`, Homebrew, the app bundle on a Mac), signed in, this folder trusted in Codex | `codex exec --json`, reading `.codex/config.toml` |
 | Cursor | `agent` or `cursor-agent` on PATH or in its usual install places, signed in | `agent -p` with stream-json output and MCP approval, reading `.cursor/mcp.json` |
-| Ollama | `ollama serve` on a loopback address and a pulled model with tool support | In-process: FormRef lists its MCP tools, sends them to Ollama's OpenAI-compatible chat endpoint and calls the tools Ollama picks |
+| Model provider | a provider chosen under Model provider (OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio or your own), a model and, for hosted ones, a key | In-process: FormRef lists its MCP tools, sends them to the model on the provider's own API (chat completions, OpenAI's Responses API for OpenCode's `gpt-` models, or Anthropic's Messages API) and calls the tools the model picks |
 
-The runner list shows which are installed and why one is not. Settings (runner, model, Ollama address and model) are saved in the data folder. The Ollama address must be loopback.
+The runner list shows which are installed or set up and why one is not. Settings (runner, model, providers) are saved in the data folder's `agent.json`; keys go to the system keychain or, without one, an encrypted file whose key lives in the config folder, and only to their own provider's address. An Ollama runner from 0.48 and earlier becomes the Ollama provider with the same address and model. On Android only the Model provider runner runs; Claude Code, Codex and Cursor live in Termux there.
 
 ## A turn
 

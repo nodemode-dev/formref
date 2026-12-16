@@ -54,5 +54,18 @@
  "That item does not exist on this board.",
  "The {0} sign-in has expired; connect again.",
  "Those items are not in the trash.",
- "FormRef was added to your applications menu. You can remove it now or turn this off at any time in Preferences."
+ "FormRef was added to your applications menu. You can remove it now or turn this off at any time in Preferences.",
+ "{0} models listed. Pick one in Model, then Save.",
+ "Saved key ending {0}; paste a new one to replace it",
+ "{0} opened in Termux.",
+ "Choose a model for {0} under Model provider below.",
+ "Keys are kept in this computer's password store. A key is sent only to the address of its own provider.",
+ "Keys are kept in an encrypted file in FormRef's own storage, its key held by the Android Keystore. A key is sent only to the address of its own provider.",
+ "No system password store answers here, so keys are kept in an encrypted file in the FormRef data folder, readable only by your account, with its key in your config folder. A key is sent only to the address of its own provider.",
+ "FormRef for Android has no terminal of its own. Claude Code, Codex, OpenCode and Grok Build run in Termux: the Termux tab of the dock lists the ones it finds there and starts them.",
+ "Not available on Android: Claude Code, Codex and Cursor run as programs on a computer. In the Agent panel choose Model provider instead, or start an agent in Termux from the dock.",
+ "Not available on Android: {0} need a package that has no Android build. Open the board in FormRef on a computer for this.",
+ "FormRef uses the titlebar of the desktop from the next start.",
+ "FormRef draws its own titlebar from the next start.",
+ "The window sent something the engine cannot use. Reload FormRef and try again."
 ]

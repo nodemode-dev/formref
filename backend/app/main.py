@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, FileResponse, PlainTextResponse
 from starlette.middleware.cors import CORSMiddleware
-from .core import engine_log, origins, page_policy, startup
+from .core import android, engine_log, keys, origins, page_policy, startup
 from .core.window_key import WindowKeyGuard
 from .core.config import ROOT, VERSION, notices_path, settings
 from .core.engine import broker, EngineError
@@ -20,6 +20,7 @@ from .routers.clip import router as clip_router
 from .routers.cloud import router as cloud_router
 from .routers.terminal import router as terminal_router
 from .routers.window import router as window_router
+from .routers.android_window import router as android_window_router
 from .routers.commands import PollWatch, router as commands_router
 from .routers.searches import router as searches_router
 from .routers.practice import router as practice_router
@@ -31,6 +32,7 @@ from .mcp_server import mcp as mcp_server
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/javascript", ".mjs")
 mimetypes.add_type("text/css", ".css")
+mimetypes.add_type("application/wasm", ".wasm")
 
 mcp_server.settings.stateless_http = True
 mcp_server.settings.json_response = True
@@ -48,6 +50,11 @@ async def lifespan(app):
         log.error("%s", err)
         raise
     log.info("FormRef %s using %s", VERSION, settings.data_dir)
+    if not keys.started() and not keys.on_android():
+        try:
+            keys.start()
+        except keys.SecretsError as err:
+            log.error("keys: %s", err)
     try:
         terminal.start(asyncio.get_running_loop())
         async with mcp_server.session_manager.run():
@@ -118,6 +125,14 @@ async def engine_error(request, exc):
     code = 503 if exc.code.startswith("engine_") else 409 if "locked" in str(exc).lower() else 422
     return JSONResponse(status_code=code, content={"detail": str(exc), "code": exc.code})
 
+@app.exception_handler(android.NotOnAndroid)
+async def not_on_android(request, exc):
+    return JSONResponse(status_code=501, content={"detail": str(exc), "code": "not_on_android"})
+
+@app.exception_handler(keys.SecretsError)
+async def keys_unusable(request, exc):
+    return JSONResponse(status_code=503, content={"detail": f"Saved keys cannot be used: {exc}", "code": "keys_unusable"})
+
 @app.exception_handler(ValueError)
 async def bad_input(request, exc):
     return JSONResponse(status_code=422, content={"detail": str(exc)})
@@ -148,9 +163,31 @@ def notices():
         return JSONResponse(status_code=500, content={"detail": "The third-party notices file is larger than expected."})
     return PlainTextResponse(text)
 
+def _inbox(name: str):
+    inbox = (settings.data_dir / "Inbox").resolve()
+    found = (inbox / name).resolve()
+    if not android.on_android() or found.parent != inbox or not found.is_file():
+        return None
+    return found
+
+@app.get("/api/android/inbox/{name}")
+def android_inbox(name: str):
+    """A file another Android app handed to FormRef (VIEW or SEND), copied into the Inbox by the app; the window opens or adds it."""
+    found = _inbox(name)
+    if found is None:
+        return JSONResponse(status_code=404, content={"detail": "That file is not in FormRef's inbox."})
+    return FileResponse(found, filename=found.name)
+
+@app.delete("/api/android/inbox/{name}")
+def android_inbox_done(name: str):
+    found = _inbox(name)
+    if found is not None:
+        found.unlink(missing_ok=True)
+    return {"removed": found is not None}
+
 @app.get("/api/capabilities")
 def capabilities():
-    return {"capabilities": registry.describe(), "item_kinds": ["image", "note", "document", "swatch", "link", "board", "column", "todo", "shape", "stroke", "file", "table"], "text_formats": ["plain", "markdown"], "image_sampling": {"scope": "original", "frame": 0, "coordinates": "crop-and-flip-normalized"}, "exports": list(registry.exporters), "limits": {"asset_bytes": settings.max_upload_bytes, "expanded_archive_bytes": settings.max_archive_bytes, "image_pixels": settings.max_image_pixels, "png_pixels": settings.max_export_pixels, "png_edge": settings.max_export_edge, "undo_steps": 100}, "collaboration": "local-agent-sync", "cloud_sync": False, "accounts": False}
+    return {"capabilities": registry.describe(), "item_kinds": ["image", "note", "document", "swatch", "link", "board", "column", "todo", "shape", "stroke", "file", "table"], "text_formats": ["plain", "markdown"], "image_sampling": {"scope": "original", "frame": 0, "coordinates": "crop-and-flip-normalized"}, "exports": list(registry.exporters), "limits": {"asset_bytes": settings.max_upload_bytes, "expanded_archive_bytes": settings.max_archive_bytes, "image_pixels": settings.max_image_pixels, "png_pixels": settings.max_export_pixels, "png_edge": settings.max_export_edge, "undo_steps": 100}, "collaboration": "local-agent-sync", "cloud_sync": False, "accounts": False, "platform": "android" if android.on_android() else "desktop", "unavailable": android.missing() if android.on_android() else []}
 
 app.include_router(router)
 app.include_router(agent_router)
@@ -158,6 +195,7 @@ app.include_router(clip_router)
 app.include_router(cloud_router)
 app.include_router(terminal_router)
 app.include_router(window_router)
+app.include_router(android_window_router)
 app.include_router(commands_router)
 app.include_router(searches_router)
 app.include_router(practice_router)

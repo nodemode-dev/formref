@@ -116,7 +116,11 @@ const paths = {
   direct: '<path d="M5 3l12 7-5.5 1.4L9 17z"/><rect x="15" y="15" width="5" height="5"/>',
   curvature: '<path d="M3 18c3-9 6-12 9-12s6 3 9 12"/><circle cx="3" cy="18" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="21" cy="18" r="1.6"/>',
   bezier: '<path d="M12 3l5 8.5L12 21l-5-9.5z"/><circle cx="12" cy="12" r="1.6"/><path d="M12 3v7.4"/>',
-  restart: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 4v5h5"/>'
+  restart: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 4v5h5"/>',
+  'cap-min': '<path d="M6 12h12"/>',
+  'cap-max': '<rect x="6" y="6" width="12" height="12" rx="1"/>',
+  'cap-restore': '<rect x="6" y="9" width="9" height="9" rx="1"/><path d="M9 9V6h9v9h-3"/>',
+  'cap-close': '<path d="M7 7l10 10M17 7L7 17"/>'
 } as const;
 
 export type IconName = keyof typeof paths;

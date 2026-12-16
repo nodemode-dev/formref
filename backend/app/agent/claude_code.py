@@ -5,15 +5,16 @@ import time
 from pathlib import Path
 
 from ..core.config import ROOT, settings
-from . import agent_lookup, terminal
+from . import agent_extra, agent_lookup, terminal
 from .service import TOKEN_FOLDER, agents
 
+agent_extra.register(agent_lookup)
 FILES: dict[str, list[Path]] = {}
 BESIDE = ".formref-tab"
 PASTE = ("\x1b[200~", "\x1b[201~")
 
-OVERRIDES = {"claude": ("FORMREF_CLAUDE_BIN",), "codex": ("FORMREF_CODEX_BIN",), "cursor": ("FORMREF_CURSOR_BIN",), "antigravity": ("FORMREF_ANTIGRAVITY_BIN",), "grok": ("FORMREF_GROK_BIN",)}
-SETTINGS = {"claude": "claude_bin", "codex": "codex_bin", "cursor": "cursor_bin", "antigravity": "antigravity_bin", "grok": "grok_bin"}
+OVERRIDES = {kind: (f"FORMREF_{kind.upper()}_BIN",) for kind in agent_extra.TITLES}
+SETTINGS = {kind: f"{kind}_bin" for kind in agent_extra.TITLES}
 OTHERWISE = {kind: "give its path in the Agent panel" for kind in SETTINGS}
 NOTE =("You are Claude Code running in the terminal dock inside FormRef, the reference board app open on this computer. "
         "Work on boards with the formref_tab MCP server's tools: start with list_boards or get_board to learn ids, "

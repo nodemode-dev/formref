@@ -1,4 +1,5 @@
 import { api } from '../lib/api';
+import { download } from '../lib/android';
 import { newItem, uid } from '../lib/types';
 import { itemBounds } from '../lib/geometry';
 import { ContextMenu } from '../ui/context-menu';
@@ -333,12 +334,8 @@ stage.addEventListener('dblclick', event => {
   if (item.kind === 'document' || (item.kind === 'note' && item.data.text_format === 'markdown')) openEditor(item.id);
   else if (item.kind === 'board' && typeof item.data.board_id === 'string') void open(item.data.board_id).catch(error);
   else if (item.kind === 'link' && /^https?:\/\//i.test(item.url)) window.open(item.url, '_blank', 'noopener,noreferrer');
-  else if (item.kind === 'file' && item.asset_id) {
-    const link = document.createElement('a');
-    link.href = api.assetUrl(item.asset_id);
-    link.download = item.title || 'attachment';
-    link.click();
-  } else if (item.kind === 'image') fit([item]);
+  else if (item.kind === 'file' && item.asset_id) download(api.assetUrl(item.asset_id), item.title || 'attachment');
+  else if (item.kind === 'image') fit([item]);
 });
 
 let dragDepth = 0;

@@ -1,6 +1,6 @@
 ---
 name: agent
-description: FormRef's embedded agent. Load for the Agent panel, adding or fixing a runner (Claude Code, Codex, Cursor, Ollama), turn streaming, Stop, Undo This Turn, or the outside-agent consent switch and prompt.
+description: FormRef's embedded agent. Load for the Agent panel, adding or fixing a runner (Claude Code, Codex, Cursor, a model provider), turn streaming, Stop, Undo This Turn, the agent dock's programs (OpenCode, Grok Build, Ollama), or the outside-agent consent switch and prompt.
 ---
 
 # Agent
@@ -12,8 +12,11 @@ FormVis is the model. The panel runs a turn on a runner; runners act only throug
 | File | Owns |
 | --- | --- |
 | `backend/app/agent/runners.py` | CLI detection, command lines, system prompt, event parsing per runner |
-| `backend/app/agent/service.py` | settings in `agent.json`, per-turn tokens, turn loop, Ollama loop over FastMCP, Stop, Undo This Turn by snapshot, refusal counter |
-| `backend/app/routers/agent.py` | `/api/agent/runners`, `/settings`, `/turns` (SSE), `/turns/[id]/stop`, `/turns/[id]/undo`, `/confirm/[id]`, `/api/session` |
+| `backend/app/agent/service.py` | settings in `agent.json` (with `providers`), per-turn tokens, turn loop, the provider loop over FastMCP, Stop, Undo This Turn by snapshot, refusal counter |
+| `backend/app/agent/providers.py` | the provider presets and your own, keys through `core/keys.py`, the wire per model (chat completions, Responses, Messages) |
+| `backend/app/agent/agent_extra.py` | OpenCode and Ollama registered into the shared finder at run time; Grok titled Grok Build |
+| `backend/app/agent/programs.py` | the dock's program status, tabs with their own MCP entry (`opencode.json`, `.mcp.json`, `.agents/mcp_config.json`), Ollama tabs, Install tabs |
+| `backend/app/routers/agent.py` | `/api/agent/runners`, `/settings`, `/providers` (with `/key` and `/models`), `/turns` (SSE), `/turns/[id]/stop`, `/turns/[id]/undo`, `/confirm/[id]`, `/api/session` |
 | `backend/app/main.py` | the consent gate on mutating requests that carry `X-FormRef-Client` |
 | `frontend/src/ui/panels/agent.ts` | the panel; `frontend/src/main.ts` wires it and the consent dialog |
 
@@ -22,9 +25,13 @@ FormVis is the model. The panel runs a turn on a runner; runners act only throug
 - Claude Code: `claude -p PROMPT --output-format stream-json --verbose --mcp-config JSON --strict-mcp-config --tools "" --allowedTools mcp__formref --append-system-prompt TEXT`. The MCP child runs with this backend's own interpreter, `-m app.mcp_server`, so it can never pick a different Python.
 - Codex: `codex exec --json PROMPT`; it reads `.codex/config.toml` only after the folder is trusted in Codex.
 - Cursor: `agent -p PROMPT --output-format stream-json --approve-mcps`; it reads the project `.cursor/mcp.json`.
-- Ollama: OpenAI-compatible `/v1/chat/completions` with tools from the in-process FastMCP instance.
+- Model provider: the active entry of `providers`, with tools from the in-process FastMCP instance. OpenCode `gpt-` models use `/responses`, models its list marks Anthropic use `https://opencode.ai/inference/anthropic/v1/messages`, the rest `/chat/completions`; Anthropic uses Messages; every other preset chat completions. The runner value `ollama` of 0.48 and earlier is the Ollama preset.
 
 Re-check flags against the vendor pages before changing them; do not rely on memory. Codex and Cursor parsing is defensive because their event shapes are only partly documented.
+
+## Dock programs
+
+The dock (`frontend/src/dock/`, hash-locked) offers Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama; the labels OpenCode, Grok Build and Ollama come from `frontend/src/dock-adapter.ts`, never from edits to the dock module. Grok Bot never appears. On Android the dock offers only the Termux and Ollama tabs (see the android specialist).
 
 ## Consent
 

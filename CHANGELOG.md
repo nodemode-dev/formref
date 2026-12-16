@@ -1,5 +1,30 @@
 # FormRef changelog
 
+## v0.49.0 · 2026-12-15
+
+FormRef comes to Android, the Agent panel works with model providers such as OpenCode, OpenCode and Ollama join the agent programs, and FormRef draws its own titlebar on Linux and Windows.
+
+Added
+
+- FormRef for Android (Android 14 and newer): the same boards, window and engine as on a computer, inside one app. A wide window with a mouse gets the desktop layout, a tablet the same layout with larger controls, and a phone one column with the side panels folded; every menu stays in its row, which scrolls sideways when the screen is narrow. Board files and pictures shared from other apps open in FormRef, and every save and export asks where to put the file.
+- On Android, PDF Pages to Images, searching the text of PDFs, Remove Background with Subject (Auto), Object cutout, Person cutout and Sharp edges, and SVG pictures in PNG exports, palettes and colour sampling all work: the app does that work in its own window, loading what it needs the first time you use it, and uses the phone's graphics chip for background removal where it can. The Object cutout model comes with the app; the others download from Background models as on a computer.
+- On Android, Claude Code, Codex, OpenCode and Grok Build run in Termux: the terminal panel lists the ones Termux has, with a Start button each, or shows the two steps that let FormRef use Termux. Ollama is reached by its address, on another computer or in Termux.
+- Model providers in the Agent panel: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, and providers of your own with any OpenAI-compatible address. Pick one, type or list its models, and paste a key; the agent then works on your board through FormRef's tools with that model.
+- OpenCode and Ollama in the terminal panel, the Agent panel and the palette's Install commands. An OpenCode tab is connected to the board's tools, and an Ollama tab runs the model chosen for the Ollama provider.
+- On Linux and Windows FormRef draws its own titlebar, with the menus, the board tabs, and minimise, maximise and close at the right; drag empty titlebar space to move the window, double-click it to maximise, and drag any edge to resize.
+- On Linux, View, Use the Desktop's Titlebar (also in Preferences) brings back the desktop's own titlebar from the next start, with the menus in a row under it.
+
+Changed
+
+- Grok is now called Grok Build everywhere, its maker's name for it.
+- The Agent panel's Ollama runner is now Model provider, with Ollama as one of the providers; your Ollama address and model carry over.
+- Keys and sign-ins are kept in the system's password store, or, where there is none, in an encrypted file only your account can read, its key stored apart from it. Google Drive and Dropbox sign-ins saved by earlier versions move there the first time they are used.
+- On a Mac the menus are only in the menu bar at the top of the screen; Menus in Window is gone.
+
+Not available on Android
+
+- PDF export and Click to select (SAM 2.1) need parts that have no Android version yet: PDF export says so, and Click to select is not offered. The terminal and Claude Code's Chat are left out too, since the agents run in Termux there.
+
 ## v0.48.1 · 2026-12-11
 
 Interface size works in a browser tab, and the window gets a security policy.
@@ -12,12 +37,12 @@ Fixed
 
 ## v0.48.0 · 2026-12-11
 
-Grok joins the agents, every agent program can be installed from the terminal panel, the agent programs and Chat start safely on Windows, the AppImage runs on Wayland desktops and joins the applications menu, the interface can be made larger or smaller, and new users start on FORM-DARK with FormRef's own accent.
+Grok Build joins the agents, every agent program can be installed from the terminal panel, the agent programs and Chat start safely on Windows, the AppImage runs on Wayland desktops and joins the applications menu, the interface can be made larger or smaller, and new users start on FORM-DARK with FormRef's own accent.
 
 Added
 
-- Grok (xAI's grok program, Grok Build) is the fifth agent program beside Claude Code, Codex, Cursor and Antigravity. It has a tab of its own in the terminal panel, connected to FormRef's board tools through a private .mcp.json in the tab's own folder that is taken out when the tab closes, and a Grok program field in the Agent panel.
-- Install buttons: a program that is not on this computer gets an Install button in the terminal panel's More agents list, and Claude Code's not-installed note gets one too. One click runs the maker's own install command in a new terminal tab, with the command shown at the top, and FormRef opens the program when the install has finished. The palette has Install Claude Code, Install Codex, Install Cursor, Install Antigravity and Install Grok.
+- Grok Build (xAI's grok program) is the fifth agent program beside Claude Code, Codex, Cursor and Antigravity. It has a tab of its own in the terminal panel, connected to FormRef's board tools through a private .mcp.json in the tab's own folder that is taken out when the tab closes, and a Grok program field in the Agent panel.
+- Install buttons: a program that is not on this computer gets an Install button in the terminal panel's More agents list, and Claude Code's not-installed note gets one too. One click runs the maker's own install command in a new terminal tab, with the command shown at the top, and FormRef opens the program when the install has finished. The palette has Install Claude Code, Install Codex, Install Cursor, Install Antigravity and Install Grok Build.
 - Interface size: Preferences, General sets the size of the whole interface to 75, 90, 100, 110, 125 or 150%, or any size from 50 to 200%. View, Interface Size and the palette have Interface Zoom In, Interface Zoom Out and Interface Actual Size. In the desktop app the size is the window's own zoom, so text stays sharp, and it is applied before the window shows. The board's own zoom is unchanged, and so are its keys.
 - The Linux AppImage adds itself to the applications menu, with its icons, the first time it starts, and says so once with a Remove button. Preferences, Window has "Add to the applications menu (AppImage)" to turn this off or on at any time. The deb and rpm packages are not affected.
 - Themes: FORM-DARK, a true black theme, and four new light themes, Paper, Mist, Sage and Blossom. The theme list holds 26 themes, 13 of them light. Ember, Violet Haze, Slate, Mono, Deep Ocean, Rose Noir, Terminal Green and High Contrast are no longer offered, but anyone who chose one keeps it until they pick another.
@@ -32,7 +57,7 @@ Changed
 
 Fixed
 
-- On Windows, Claude Code, Codex, Cursor, Antigravity, Grok and Chat start when a path has spaces or a message holds quotes, line breaks or characters such as & and %. The instructions FormRef gives Claude Code go in a private file when the command line would refuse them, a first message that cannot be passed is typed into the tab once it is ready, and paths with spaces are given by their short names.
+- On Windows, Claude Code, Codex, Cursor, Antigravity, Grok Build and Chat start when a path has spaces or a message holds quotes, line breaks or characters such as & and %. The instructions FormRef gives Claude Code go in a private file when the command line would refuse them, a first message that cannot be passed is typed into the tab once it is ready, and paths with spaces are given by their short names.
 - On Windows the Terminal tab opens your shell when COMSPEC is written in quotes or names a missing file.
 - The Windows installer closes a running FormRef engine before it replaces or removes its files, so installing over a running FormRef no longer stops with an error.
 - Linux AppImage no longer crashes at start on Wayland desktops; it uses the system's Wayland libraries when present; FORMREF_BUNDLED_WAYLAND=1 keeps the AppImage's own copies; deb, rpm and Flatpak are not affected.

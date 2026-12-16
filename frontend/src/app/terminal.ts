@@ -1,6 +1,9 @@
 import { Dock } from '../dock/dock';
+import { dockIcon } from '../dock/icons';
 import { formrefDock, outsideAgents, type FormrefKind } from '../dock-adapter';
 import { showPanel } from '../ui/dock';
+import { onAndroid } from '../lib/android';
+import { OLLAMA, TERMUX, mountOllama, mountTermux } from '../ui/termux';
 import { S, consent, drawCamera, error, selection, setSelection, toast } from './editor';
 import { commandForKey } from './keys';
 import { registry, type CommandDef } from './registry';
@@ -26,7 +29,13 @@ export function mountDock(): Dock<FormrefKind> {
     select: ids => { if (ids.length) setSelection(ids); },
     exists: id => !!S.state?.board.items.some(item => item.id === id),
     openSettings: () => { showPanel('agent'); document.getElementById('agent-outside')?.focus(); },
-    passes: event => ['terminal', 'claude-code'].includes(commandForKey(event)?.id ?? ''),  }));
+    passes: event => ['terminal', 'claude-code'].includes(commandForKey(event)?.id ?? ''),
+    android: onAndroid,
+    ownTabs: () => onAndroid() ? [
+      { id: TERMUX.id, label: TERMUX.label, icon: dockIcon('terminal', 16), mount: mountTermux },
+      { id: OLLAMA.id, label: OLLAMA.label, icon: dockIcon('agent', 16), mount: (host: HTMLElement) => mountOllama(host, () => showPanel('agent')) },
+    ] : [],
+  }));
   let wasOpen = made.isOpen();
   made.onChange = () => {
     const open = made.isOpen();
@@ -71,7 +80,7 @@ export async function installAgent(kind: 'claude' | 'codex' | 'cursor' | Formref
   await mountDock().install(kind);
 }
 
-const INSTALLS = [['claude', 'Install Claude Code'], ['codex', 'Install Codex'], ['cursor', 'Install Cursor'], ['antigravity', 'Install Antigravity'], ['grok', 'Install Grok']] as const;
+const INSTALLS = [['claude', 'Install Claude Code'], ['codex', 'Install Codex'], ['opencode', 'Install OpenCode'], ['grok', 'Install Grok Build'], ['cursor', 'Install Cursor'], ['antigravity', 'Install Antigravity'], ['ollama', 'Install Ollama']] as const;
 
 export function registerTerminal(): void {
   registry.add(...INSTALLS.map(([kind, label]): CommandDef => ({

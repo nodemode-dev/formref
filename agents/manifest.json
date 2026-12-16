@@ -85,6 +85,7 @@
       "name": "formref-harness",
       "sub_skills": [
         "agent",
+        "android-providers-menus",
         "engine",
         "mcp",
         "parity",
@@ -106,9 +107,11 @@
       "terminal",
       "claude",
       "codex",
+      "opencode",
+      "grok",
       "cursor",
       "antigravity",
-      "grok"
+      "ollama"
     ]
   },
   "extensions": null

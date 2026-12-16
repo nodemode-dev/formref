@@ -8,7 +8,7 @@ Every action lives once in `frontend/src/app/commands.ts` with its label, icon a
 
 ## Menubar
 
-File, Edit, View, Insert, Images, Organize, Window and Help sit in the top bar on Windows and Linux and in the macOS menu bar on a Mac (View, Menus in Window moves them into the window there). The tree is a list of command ids in `frontend/src/app/menus.ts`; labels, keys and enabled states come from the command table. F10 opens the first menu, Alt with a menu's first letter opens that menu unless the combination is a shortcut. A menu opens just under its name and never covers the menubar; it is at most three quarters of the window tall and the rest scrolls, with a fade and a small down arrow at its bottom while rows remain below. Submenus keep under the menubar too. In a narrow window the menubar scrolls sideways.
+File, Edit, View, Insert, Images, Organize, Window and Help sit in FormRef's own titlebar on Windows and Linux (with minimise, maximise or restore and close at the right, and resize edges all round), in a row under the desktop's titlebar when Linux's Use the Desktop's Titlebar is on, in the macOS menu bar only on a Mac, and in their own row on Android on every form factor. The tree is a list of command ids in `frontend/src/app/menus.ts`; labels, keys and enabled states come from the command table. F10 opens the first menu, Alt with a menu's first letter opens that menu unless the combination is a shortcut. A menu opens just under its name and never covers the menubar; it is at most three quarters of the window tall and the rest scrolls, with a fade and a small down arrow at its bottom while rows remain below. Submenus keep under the menubar too. In a narrow window the menubar scrolls sideways.
 
 ## Home
 

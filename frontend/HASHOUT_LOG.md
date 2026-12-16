@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.49.0 · Titlebar, providers, Android and the dock's new programs](#v0490--titlebar-providers-android-and-the-docks-new-programs)
 - [v0.48.1 · Menus are placed in the page's zoomed space](#v0481--menus-are-placed-in-the-pages-zoomed-space)
 - [v0.48.1 · Width breakpoints and viewport sizes follow the interface size](#v0481--width-breakpoints-and-viewport-sizes-follow-the-interface-size)
 - [v0.48.0 · The upload limit sentence in every table](#v0480--the-upload-limit-sentence-in-every-table)
@@ -16,7 +17,7 @@
 - [v0.48.0 · The interface scale engine](#v0480--the-interface-scale-engine)
 - [v0.48.0 · The applications menu notice and its switch](#v0480--the-applications-menu-notice-and-its-switch)
 - [v0.48.0 · Install buttons and Install commands](#v0480--install-buttons-and-install-commands)
-- [v0.48.0 · A Grok tab and a Grok program field](#v0480--a-grok-tab-and-a-grok-program-field)
+- [v0.48.0 · A Grok Build tab and a Grok Build program field](#v0480--a-grok-build-tab-and-a-grok-build-program-field)
 - [v0.48.0 · The shared dock at module 2.3.1](#v0480--the-shared-dock-at-module-231)
 - [v0.47.0 · Right-click menus keep under the bar](#v0470--right-click-menus-keep-under-the-bar)
 - [v0.47.0 · The more-below hint](#v0470--the-more-below-hint)
@@ -89,6 +90,17 @@
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
 
+## v0.49.0 · Titlebar, providers, Android and the dock's new programs
+
+- Platform before first paint (CONTRACTS.md C4, C5): the boot script in `index.html` sets `data-platform` and `data-form` on Android (phones start with both side panels on their rails), `has-native-menus` on macOS, and `has-own-titlebar` or `has-desktop-titlebar` on Linux and Windows from `window.__FORMREF_TITLEBAR`, which the shell injects. Menus in Window is gone: macOS never shows a menu row in the window, so `native-menu.ts` reads the class instead of adding it after the menu bar is built.
+- `ui/titlebar.ts`: minimise, maximise or restore and close, and eight resize edges, through the global Tauri window API; `data-tauri-drag-region` on the titlebar and its empty areas (the Tauri drag script also maximises on double-click). Use the Desktop's Titlebar is a View command and a Preferences row, on Linux only, saved by the shell and read when the window is built. The Window decorations switch is hidden while FormRef draws its own titlebar, since a native frame would sit on top of it.
+- Agent panel (C2): the Model provider runner replaces Ollama; its section lists every preset and providers of your own, edits address and model (List models fills a datalist), sends keys to the engine and shows only their last four characters. Option rows and model rows are updated in place.
+- Android (C3, C5): every save and export goes through `download()` in `lib/android.ts`, which hands the engine address to the shell's save sheet; files other apps share arrive as inbox names through `window.__formrefOpen` and open as boards or are added as pictures. The terminal, Claude Code, Chat and Install commands stay listed but disabled with the reason. The dock gets no built-in tabs there, only Termux (the agents Termux reports, or its two setup steps) and Ollama (by address); rows update in place. The canvas is DOM and SVG, so there is no WebGPU or WebGL path; `data-gpu` records what the device offers.
+- Android window work: `app/window-work.ts` replaces pdfium, ONNX Runtime and resvg there, and is reached only through `import()` behind `onAndroid()` (in `pdf.ts`, `pdf-text.ts`, `commands/images.ts` and `main.ts`). pdf.js draws pages at the engine's dpi and pixel cap and reads page text with the engine's limits; ONNX Runtime Web runs U2Net (320 square, ImageNet mean and deviation) and IS-Net (1024 square, scaled to its maximum minus a half) with Auto's one-percent rule, min-max stretch and the 0.5 threshold, 0.1 feather shaping, times the picture's own alpha, and the engine's nothing-kept and all-kept limits; resvg draws each SVG picture on a board once, at the engine's size, before any export (`beforeSave` in `lib/android.ts`). The libraries load from `/window/` with `/* @vite-ignore */`, so they are never in the bundle. Click to select is hidden on Android when the model listing says the window runs the models. Two new strings, in all 23 full tables.
+- Dock: OpenCode, Grok Build and Ollama labels and the tour sentences come from `dock-adapter.ts` strings; the shared dock module 2.3.1 is unchanged.
+- Translations: 63 new strings and 9 changed in place in the 23 full tables; `scripts/i18n_extra.json` lists the ones the extractor cannot see (engine sentences, strings starting with a placeholder or holding a semicolon). The edge names are kept out of the extractor's reach since they are never shown.
+- Removed code: `MENUS_IN_WINDOW_KEY`, `menusInWindow`, `isMacDesktop` and the Menus in Window command; the Ollama model select.
+
 ## v0.48.1 · Menus are placed in the page's zoomed space
 
 - refers-to: `src/lib/ui-scale.ts` :: rootZoom (new, the same function as FormDesign's copy); `src/ui/menu.ts` :: viewW, viewH, local, menuCap, barFloor, PopupMenu.showSub, openAt, openUnder, openBeside, the bar's open; `src/ui/context-menu.ts` :: show, openChild, place
@@ -155,7 +167,7 @@ In the desktop app the window asks `desktop_entry_status` once at start. When th
 
 The adapter gives the dock module's `install(kind, {cols, rows})`, which posts to `/api/agents/install` and returns the tab's record, so module 2.3.1 shows an Install button in the More agents row for a program that is not on the computer and in Claude Code's not-installed note, and opens the program once the install tab ends and the program is found. The palette has Install Claude Code, Install Codex, Install Cursor, Install Antigravity and Install Grok (group Terminal, window only), each calling the dock's own `install`, which opens the dock if needed. The five labels and the engine's refusal sentence are in all 23 full tables (German by hand, the rest by a short script after it); `i18n_check.py` counts are unchanged.
 
-## v0.48.0 · A Grok tab and a Grok program field
+## v0.48.0 · A Grok Build tab and a Grok Build program field
 
 - refers-to: `src/dock-adapter.ts` :: FormrefKind, KINDS, record, formrefDock (tabs, agentStatus); `src/app/terminal.ts` :: dock, mountDock; `index.html` :: `#agent-grok-bin`, `#agent-outside`; `src/ui/panels/agent.ts` :: AgentSettings, claudeFields; `src/lib/i18n/tables/*.json`
 
@@ -165,7 +177,7 @@ The adapter's extra kinds are one type, `FormrefKind` (`antigravity` and `grok`)
 
 - refers-to: `src/dock/` (the family's module 2.3.1, every file and `MANIFEST.json` copied whole); `../backend/app/agent_manifest.py` :: DOCK; `../agents/manifest.json`; `../backend/tests/test_dock_manifest.py`
 
-2.3.0 adds Grok as a fifth kind in `agents.ts`, an Install button in the More agents row and in Claude Code's not-installed note when the adapter gives `install`, and opens Claude Code first when the dock opens with no tab and Chat was not the last tab shown. 2.3.1 gives the two Install buttons the adapter's `button` class as well as `primaryButton`; FormRef's `primary` class alone is a modifier, so without it they would not be drawn as buttons. An adapter written for 2.2.x compiles unchanged, so this commit changes no adapter code; the Grok tab and the Install buttons come with the adapter and engine changes that follow. The recorded dock tab list in the manifest gains `grok`. FormRef does not translate the module's own sentences, so its changed words need no table entries.
+2.3.0 adds Grok Build as a fifth kind in `agents.ts`, an Install button in the More agents row and in Claude Code's not-installed note when the adapter gives `install`, and opens Claude Code first when the dock opens with no tab and Chat was not the last tab shown. 2.3.1 gives the two Install buttons the adapter's `button` class as well as `primaryButton`; FormRef's `primary` class alone is a modifier, so without it they would not be drawn as buttons. An adapter written for 2.2.x compiles unchanged, so this commit changes no adapter code; the Grok Build tab and the Install buttons come with the adapter and engine changes that follow. The recorded dock tab list in the manifest gains `grok`. FormRef does not translate the module's own sentences, so its changed words need no table entries.
 
 ## v0.47.0 · Right-click menus keep under the bar
 
