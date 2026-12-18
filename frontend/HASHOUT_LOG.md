@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [after v0.49.0 · Vite 8.3.8, no version change](#after-v0490--vite-838-no-version-change)
 - [v0.49.0 · Titlebar, providers, Android and the dock's new programs](#v0490--titlebar-providers-android-and-the-docks-new-programs)
 - [v0.48.1 · Menus are placed in the page's zoomed space](#v0481--menus-are-placed-in-the-pages-zoomed-space)
 - [v0.48.1 · Width breakpoints and viewport sizes follow the interface size](#v0481--width-breakpoints-and-viewport-sizes-follow-the-interface-size)
@@ -89,6 +90,12 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## after v0.49.0 · Vite 8.3.8, no version change
+
+- `package.json`, `package-lock.json` (2026-12-17): GHSA-p4f5-76q4-ffq7 (critical): Vite 8.3.0 to 8.3.6 lets a dev server exposed to the network run code sent to it, and `npm audit` failed CI on 8.3.4. Vite moves to 8.3.8, still an exact pin (`npm install --save-exact vite@8.3.8`); 8.3.8 is the newest 8.3 release, so the window stays on the minor it was built and checked with. The dev server was never exposed (`server.host` is false) and Vite does not ship in the app.
+- The lockfile is npm's output; it also moves rolldown 1.2.13 to 1.2.19 and @rolldown/pluginutils 1.0.1 to 1.1.2. NOTICE.md names Vite 8.3.8.
+- Checked: `npm ci`, `npm audit --audit-level=low` (0 vulnerabilities), `npm run build`.
 
 ## v0.49.0 · Titlebar, providers, Android and the dock's new programs
 
