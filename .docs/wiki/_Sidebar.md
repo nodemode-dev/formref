@@ -1,12 +1,38 @@
-- [FormRef](Home.md)
-- [Getting Started](Getting-Started.md)
-- [Canvas](Canvas.md)
-- [Files](Files.md)
-- [Shell](Shell.md)
-- [Agent](Agent.md)
-- [MCP](MCP.md)
-- [Browser clipper](Clipper.md)
-- [Cloud storage](Cloud.md)
-- [Architecture](Architecture.md)
-- [Engine Contract](Engine-Contract.md)
-- [Releases](Releases.md)
+**FormRef**
+
+- [[Home]]
+- [[Getting-Started]]
+- [[Architecture]]
+
+**User Manual**
+
+- [[User-Manual]]
+- [[Manual-Boards-and-Files]]
+- [[Manual-Canvas-and-Cards]]
+- [[Manual-Images-and-Study]]
+- [[Manual-Organize-and-Find]]
+- [[Manual-Drawing-and-Vector]]
+- [[Manual-Agent-and-Terminal]]
+- [[Manual-Clipper-and-Cloud]]
+- [[Manual-Settings-and-Shortcuts]]
+- [[Manual-Android-and-Touch]]
+
+**Subsystems**
+
+- [[Canvas]]
+- [[Files]]
+- [[Shell]]
+- [[Engine-Contract]]
+- [[Agents-and-MCP]]
+- [[Agent]]
+- [[MCP]]
+- [[Clipper]]
+- [[Cloud]]
+- [[Languages]]
+- [[Android]]
+
+**Operations**
+
+- [[Development-Workflow]]
+- [[Releases]]
+- [[Troubleshooting]]

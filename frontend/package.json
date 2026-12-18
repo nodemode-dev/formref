@@ -20,6 +20,6 @@
     "onnxruntime-web": "1.31.1",
     "pdfjs-dist": "6.5.438",
     "typescript": "7.0.2",
-    "vite": "8.3.4"
+    "vite": "8.3.8"
   }
 }

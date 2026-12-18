@@ -4,18 +4,19 @@ Collect images, notes and planning content on an infinite board, then select ite
 
 | Action | Default input |
 | --- | --- |
-| Pan | Space + drag or middle-button drag |
+| Pan | Space + drag, middle-button drag, or the Hand tool (H) |
 | Zoom about pointer | Wheel |
 | Marquee | Drag an empty board region |
 | Undo | Ctrl/Cmd+Z |
-| Redo | Ctrl/Cmd+Shift+Z |
-| Export | Ctrl/Cmd+S |
-| Import | I |
-| Remove selection | Delete |
-| Group/ungroup | G / Shift+G |
-| Duplicate selection | D |
-| Fit content | F |
-| Reset zoom | 1 |
+| Redo | Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y |
+| Save board (`.formref`) | Ctrl/Cmd+S |
+| Export | Ctrl/Cmd+E |
+| Add images | Ctrl/Cmd+I |
+| Remove selection | Delete or Backspace |
+| Group/ungroup | Ctrl/Cmd+G / Ctrl/Cmd+Shift+G |
+| Duplicate selection | Ctrl/Cmd+D |
+| Fit view | F |
+| Reset zoom | Ctrl/Cmd+0 or 1 |
 
 Image geometry supports crop, flips, rotation, opacity and grayscale. Preserve original image bytes while arranging; a display thumbnail is not an export source. The inspector changes selected properties through the same engine commands used by agents.
 
@@ -40,7 +41,7 @@ The current manual and toolbar are authoritative for offered controls; keyboard 
 
 ## Illustrator tools are optional
 
-The Pen, Curvature, Pencil and Direct Selection tools, path editing and Live Corners, polygon, star, arc, spiral and grid shapes, stroke, arrowhead and gradient options, Pathfinder and Smart Guides are off by default (v0.11.0). Preferences, Illustrator tools turns them on for this browser or desktop window and they appear at once; turning them off removes their commands, keys and controls and returns an active vector tool to Select. Paths already on a board draw, move and export either way. Agents see these commands in the catalogue marked as optional; running one while they are off answers that the person can turn them on.
+The Pen, Curvature, Pencil and Direct Selection tools, path editing and Live Corners, polygon, star, arc, spiral and grid shapes, stroke, arrowhead and gradient options, Pathfinder and Smart Guides are off by default (v0.11.0). Preferences, Vector tools, Vector drawing tools turns them on for this browser or desktop window and they appear at once; turning them off removes their commands, keys and controls and returns an active vector tool to Select. Paths already on a board draw, move and export either way. Agents see these commands in the catalogue marked as optional; running one while they are off answers that the person can turn them on.
 
 ## Grid and reference viewing
 
