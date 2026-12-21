@@ -14,7 +14,7 @@ import uuid
 import httpx
 from mcp.server.fastmcp import FastMCP, Image
 from mcp.types import ToolAnnotations
-from .core.config import settings
+from .core.config import VERSION, settings
 
 API_URL = os.environ.get("FORMREF_API_URL", "http://127.0.0.1:8320").rstrip("/")
 _api_parts = urlparse(API_URL)
@@ -129,6 +129,7 @@ async def lifespan(server):
                 await asyncio.to_thread(_owned_process.wait, timeout=3)
 
 mcp = FastMCP("FormRef", instructions="Edit reference boards through the authoritative Rust engine. Read the board before choosing item IDs. Every mutation updates the same local editor and persists. Arrange and transform commands respect locks. Never infer that absent iStack source files were recovered. Assets may be supplied as base64, or read from the configured FORMREF_MCP_IMPORT_DIR only.", lifespan=lifespan)
+mcp._mcp_server.version = VERSION
 
 @mcp.tool(annotations=_read)
 async def list_boards() -> list[dict]:

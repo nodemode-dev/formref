@@ -8,7 +8,7 @@ python_bin="${FORMREF_PYTHON:-$root/backend/venv/bin/python}"
 if [[ "${OS:-}" == "Windows_NT" ]]; then python_bin="${FORMREF_PYTHON:-$root/backend/venv/Scripts/python.exe}"; fi
 case "$action" in
   help|--help|-h)
-    printf '%s\n' 'Usage: ./formref [install|dev|core|build|backend|frontend|serve|mcp|claude|desktop|clipper [--new]|doctor|help]' '       ./formref open <board title or id> [--no-window]' '       ./formref import <folder> [--title NAME] [--recursive] [--no-window]' '       ./formref agents sync [--check]   (copy .claude/skills to .agents/skills, write agents/manifest.json and the agent command reference from the open window'"'"'s catalogue)' '       ./formref i18n check [--strict] | i18n review <folder> [language ...] | i18n apply <sheet.csv> [--dry-run]   (translation coverage, review sheets, reviewed wording back in)' 'The whole app, start to finish: ./build_app (--web, --open, --clean)'
+    printf '%s\n' 'Usage: ./formref [install|dev|core|build|backend|frontend|serve|mcp|claude|desktop|clipper [--new]|doctor|help]' '       ./formref run mcp [--check]   (the MCP server on stdio, the same as mcp; --check prints its name, version and tool count)' '       ./formref open <board title or id> [--no-window]' '       ./formref import <folder> [--title NAME] [--recursive] [--no-window]' '       ./formref agents sync [--check]   (copy .claude/skills to .agents/skills, write agents/manifest.json and the agent command reference from the open window'"'"'s catalogue)' '       ./formref i18n check [--strict] | i18n review <folder> [language ...] | i18n apply <sheet.csv> [--dry-run]   (translation coverage, review sheets, reviewed wording back in)' 'The whole app, start to finish: ./build_app (--web, --open, --clean)'
     ;;
   doctor)
     printf '%s\n' 'FormRef local environment'
@@ -40,8 +40,13 @@ case "$action" in
     cd backend
     exec "$python_bin" -m uvicorn app.main:app --host 127.0.0.1 --port 8320
     ;;
-  mcp)
+  mcp|--mcp|run)
+    if [[ "$action" == run ]]; then
+      [[ "${2:-}" == mcp ]] || { printf '%s\n' 'Usage: ./formref run mcp [--check]' >&2; exit 2; }
+      shift
+    fi
     cd backend
+    if [[ "${2:-}" == --check ]]; then exec "$python_bin" formref_engine.py run mcp --check; fi
     exec "$python_bin" -m app.mcp_server
     ;;
   open|import|agents)

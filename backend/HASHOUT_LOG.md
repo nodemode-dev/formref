@@ -8,6 +8,7 @@
 
 ## Contents
 
+- [v0.50.0 · The engine's first step, one command for MCP, and a folder on Windows](#v0500--the-engines-first-step-one-command-for-mcp-and-a-folder-on-windows)
 - [v0.49.0 · Keys, providers, agents and Android](#v0490--keys-providers-agents-and-android)
 - [v0.48.1 · The window's pages carry a Content-Security-Policy](#v0481--the-windows-pages-carry-a-content-security-policy)
 - [v0.48.0 · Install tabs for the five agent programs](#v0480--install-tabs-for-the-five-agent-programs)
@@ -72,6 +73,20 @@
 - [v0.2.0 · Canvas settings and snapping through MCP](#v020--canvas-settings-and-snapping-through-mcp)
 - [v0.1.0 · Local board service and SDK MCP](#v010--local-board-service-and-sdk-mcp)
 - [boot_backend.bat](#boot_backendbat)
+
+## v0.50.0 · The engine's first step, one command for MCP, and a folder on Windows
+
+- refers-to: `engine_start.py` (new, the family's shared file, unchanged); `formref_engine.py` :: main, serve; `app/mcp_server.py` :: mcp; `app/agent_manifest.py` :: launch, mcp_section; `freeze_engine.bat`; `../formref`; `../formref.bat`; `../src-tauri/tauri.windows.conf.json`; `../src-tauri/tauri.dev.conf.json`; `../.github/workflows/ci.yml`
+- kind: rationale
+- logged: v0.50.0 · 2026-12-21
+
+`engine_start.prepare()` is the first call in `main()`. On Windows Python 3.12's `platform` asks WMI with no time limit, so on a PC whose WMI never answers the engine hung and the app never opened. The same call takes `run mcp`, `mcp` and `--mcp` as one and runs `--check` itself; `-m app.mcp_server`, which FormRef's own agent tabs use, stays. `watch_start` runs from the open log until just before the server, and after 30 seconds writes where the start is stuck.
+
+The server told clients version 1.30.0, which is the MCP SDK's: `FastMCP` takes no version, so its low-level server is given `config.VERSION`. `agents/manifest.json` gains `mcp.launch`, the bundled `-engine` program (never `formref-core`) with the first pair of `MCP_WORDS`, and `agents sync --check` fails when the entry file stops answering them.
+
+A one-file engine unpacks itself into %TEMP% at every start and antivirus can hold it past the window's 90 seconds. `freeze_engine.bat` now makes a folder, runs the selfcheck there, and copies the program and `formref-engine-files` into `src-tauri/binaries`; `tauri.windows.conf.json` packs that folder beside the engine. `tauri dev` starts no packaged engine, so `tauri.dev.conf.json` takes the folder out again with `null`, or a computer that never froze one could not start it. macOS and Linux keep `--onefile` (`freeze_engine`).
+
+The CI's Apt mirror step deleted the fastest mirror and pinned one slow one; formcompiler's `linux-packages` action measures them and keeps Playwright's browser between runs.
 
 ## v0.49.0 · Keys, providers, agents and Android
 

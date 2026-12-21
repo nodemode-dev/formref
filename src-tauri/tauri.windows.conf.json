@@ -1,0 +1,7 @@
+{
+  "bundle": {
+    "resources": {
+      "binaries/formref-engine-files": "formref-engine-files"
+    }
+  }
+}

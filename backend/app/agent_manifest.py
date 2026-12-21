@@ -77,12 +77,22 @@ def approval_gated(names: list[str]) -> list[str]:
     return gated
 
 
+def launch() -> dict:
+    bins = json.loads((ROOT / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))["bundle"]["externalBin"]
+    entry = (ROOT / "backend" / "formref_engine.py").read_text(encoding="utf-8")
+    words = re.search(r'\(\["(\w+)", "(\w+)"\]', (ROOT / "backend" / "engine_start.py").read_text(encoding="utf-8"))
+    engine = next((Path(b).name for b in bins if b.endswith("-engine")), None)
+    if not engine or not words or "asked = engine_start.prepare()" not in entry or "if asked or " not in entry:
+        raise SystemExit("formref: backend/formref_engine.py does not answer the MCP words, or no engine is bundled.")
+    return {"binary": engine, "args": list(words.groups())}
+
+
 def mcp_section() -> dict:
     from . import mcp_server
     tools = asyncio.run(mcp_server.mcp.list_tools())
     names = [tool.name for tool in tools]
     transports = [name for name, present in (("stdio", 'transport="stdio"' in (BACKEND / "mcp_server.py").read_text(encoding="utf-8")), ("http", "streamable_http_app()" in (BACKEND / "main.py").read_text(encoding="utf-8"))) if present]
-    return {"tools": names, "read_only": [tool.name for tool in tools if tool.annotations and tool.annotations.readOnlyHint], "approval_gated": approval_gated(names), "transports": transports}
+    return {"tools": names, "read_only": [tool.name for tool in tools if tool.annotations and tool.annotations.readOnlyHint], "approval_gated": approval_gated(names), "transports": transports, "launch": launch()}
 
 
 def skills_section() -> list[dict]:
