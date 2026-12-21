@@ -9,6 +9,7 @@
 ## Contents
 
 - [v0.50.0 · The engine's first step, one command for MCP, and a folder on Windows](#v0500--the-engines-first-step-one-command-for-mcp-and-a-folder-on-windows)
+- [v0.50.0 · Whether a key is kept, without opening the keychain](#v0500--whether-a-key-is-kept-without-opening-the-keychain)
 - [v0.49.0 · Keys, providers, agents and Android](#v0490--keys-providers-agents-and-android)
 - [v0.48.1 · The window's pages carry a Content-Security-Policy](#v0481--the-windows-pages-carry-a-content-security-policy)
 - [v0.48.0 · Install tabs for the five agent programs](#v0480--install-tabs-for-the-five-agent-programs)
@@ -87,6 +88,17 @@ The server told clients version 1.30.0, which is the MCP SDK's: `FastMCP` takes 
 A one-file engine unpacks itself into %TEMP% at every start and antivirus can hold it past the window's 90 seconds. `freeze_engine.bat` now makes a folder, runs the selfcheck there, and copies the program and `formref-engine-files` into `src-tauri/binaries`; `tauri.windows.conf.json` packs that folder beside the engine. `tauri dev` starts no packaged engine, so `tauri.dev.conf.json` takes the folder out again with `null`, or a computer that never froze one could not start it. macOS and Linux keep `--onefile` (`freeze_engine`).
 
 The CI's Apt mirror step deleted the fastest mirror and pinned one slow one; formcompiler's `linux-packages` action measures them and keeps Playwright's browser between runs.
+
+## v0.50.0 · Whether a key is kept, without opening the keychain
+
+- refers-to: `app/core/key_index.py` (new); `app/core/keys.py`; `app/agent/providers.py` :: key_views; `app/routers/agent.py` :: provider_settings; `app/core/cloud.py` :: public, states
+- kind: rationale
+
+The Agent panel read every provider key to say whether it was there, so a locked keychain could ask for its password when the panel opened. `key_index.py` keeps the names and the last four characters in `keys.json` in the data folder, never the key, and the panel is answered from there. The key is read only when a request goes to its provider.
+
+Keys saved before 0.50.0 have no entry. `adopt()` lists their names once, from the panel's own route; their last four characters stay unknown until the key is saved again.
+
+The cloud storage page asked the same way each time Preferences opened. `cloud.py` :: public now says configured and connected from the index, and reads a sign-in only when a file is sent or fetched. A sign-in moved out of the old plain file gets its entry as it is moved (`keys.seal_plain`).
 
 ## v0.49.0 · Keys, providers, agents and Android
 

@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 from ..agent import providers
 from ..agent.service import agents
-from ..core import window_key
+from ..core import keys, window_key
 from ..core.config import settings
 from ..core.store import store
 
@@ -52,6 +52,7 @@ def _window_settings(request: Request) -> None:
 @router.get("/agent/providers")
 def provider_settings(request: Request):
     _window_settings(request)
+    keys.adopt()
     data = agents.providers()
     return {"providers": data, "keys": providers.key_views(data), "where": providers.where_kept(), "presets": [p.id for p in providers.PRESETS]}
 

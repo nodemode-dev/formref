@@ -10,6 +10,7 @@ from .agent.service import MOVES
 BACKEND = Path(__file__).resolve().parent
 ROOT = BACKEND.parents[1]
 PATH = ROOT / "agents" / "manifest.json"
+SHELL = ROOT / "src-tauri" / "tauri.conf.json"
 SKILLS = ROOT / ".claude" / "skills"
 GATED_TYPES = frozenset({"remove", *MOVES})
 DOCK = {"present": True, "positions": ["bottom", "right"], "tabs": ["chat", "terminal", "claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama"]}
@@ -78,9 +79,9 @@ def approval_gated(names: list[str]) -> list[str]:
 
 
 def launch() -> dict:
-    bins = json.loads((ROOT / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))["bundle"]["externalBin"]
-    entry = (ROOT / "backend" / "formref_engine.py").read_text(encoding="utf-8")
-    words = re.search(r'\(\["(\w+)", "(\w+)"\]', (ROOT / "backend" / "engine_start.py").read_text(encoding="utf-8"))
+    bins = json.loads(SHELL.read_text(encoding="utf-8"))["bundle"]["externalBin"]
+    entry = (BACKEND.parent / "formref_engine.py").read_text(encoding="utf-8")
+    words = re.search(r'\(\["(\w+)", "(\w+)"\]', (BACKEND.parent / "engine_start.py").read_text(encoding="utf-8"))
     engine = next((Path(b).name for b in bins if b.endswith("-engine")), None)
     if not engine or not words or "asked = engine_start.prepare()" not in entry or "if asked or " not in entry:
         raise SystemExit("formref: backend/formref_engine.py does not answer the MCP words, or no engine is bundled.")

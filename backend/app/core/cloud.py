@@ -114,7 +114,7 @@ def _seal_legacy(data: dict) -> None:
         _file_write(_plain(data))
 
 
-def _read() -> dict:
+def _file() -> dict:
     try:
         data = json.loads(STORE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -122,6 +122,11 @@ def _read() -> dict:
     if not isinstance(data, dict):
         data = {}
     _seal_legacy(data)
+    return data
+
+
+def _read() -> dict:
+    data = _file()
     for name in PROVIDERS:
         account = keys.get(_secret(name, "account"))
         secret = keys.get(_secret(name, "client-secret"))
@@ -218,13 +223,13 @@ def title(name: str) -> str:
 
 
 def public(name: str) -> dict:
-    entry = _read().get(name, {})
-    app, account = entry.get("app", {}), entry.get("account")
-    configured = bool(app.get("clientId") and (name == "dropbox" or app.get("clientSecret")))
-    return {"configured": configured, "connected": bool(account), "clientId": app.get("clientId", ""), "fullDrive": bool(app.get("fullDrive"))}
+    app = _file().get(name, {}).get("app", {})
+    configured = bool(app.get("clientId") and (name == "dropbox" or keys.summary(_secret(name, "client-secret"))[0]))
+    return {"configured": configured, "connected": keys.summary(_secret(name, "account"))[0], "clientId": app.get("clientId", ""), "fullDrive": bool(app.get("fullDrive"))}
 
 
 def states() -> dict:
+    keys.adopt()
     return {name: public(name) for name in PROVIDERS}
 
 
