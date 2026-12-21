@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="form-dark"data-left-dock="open" data-right-dock="open" data-right-panel="inspector">
+<html lang="en" data-theme="form-dark" data-left-dock="open" data-right-dock="open" data-right-panel="inspector">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -62,6 +62,7 @@
   <link rel="stylesheet" href="/src/styles/board.css">
   <link rel="stylesheet" href="/src/styles/home.css">
   <link rel="stylesheet" href="/src/styles/prefs.css">
+  <link rel="stylesheet" href="/src/styles/select-list.css">
   <link rel="stylesheet" href="/src/styles/android.css"></head>
 <body>
 <div id="app" class="app">
@@ -89,7 +90,7 @@
       <button class="button" data-action="export"><span data-icon="export"></span>Export</button>
       <button class="icon-button" data-action="agent" data-icon="agent" title="Agent panel" aria-label="Open agent"></button>
       <button class="icon-button" data-action="terminal" data-icon="terminal" title="Terminal · Ctrl/Cmd+J" aria-label="Show terminal"></button>
-      <button class="icon-button" data-action="preferences" data-icon="settings" title="Preferences" aria-label="Preferences"></button>
+      <button class="icon-button" data-action="preferences" data-prefs-open data-icon="settings" title="Preferences" aria-label="Preferences" aria-haspopup="dialog" aria-expanded="false"></button>
       <button class="icon-button" data-dock-toggle="right" data-icon="dock-right" aria-label="Toggle right panel" title="Collapse right panel"></button>
     </div>
   </header>
@@ -611,25 +612,31 @@
         <select id="theme-select">
           <option value="form-dark">FORM-DARK</option>
           <option value="studio">Studio Dark</option>
-          <option value="light">Studio Light</option>
-          <option value="midnight">Midnight</option>
-          <option value="forest">Forest</option>
-          <option value="sand">Sand</option>
-          <option value="mono" hidden disabled>Mono</option>
           <option value="nodemode-dark">NodeMode Dark</option>
+          <option value="light">Studio Light</option>
           <option value="github-dark">GitHub Dark</option>
-          <option value="ember" hidden disabled>Ember</option>
-          <option value="violet" hidden disabled>Violet Haze</option>
-          <option value="slate" hidden disabled>Slate</option>
-          <option value="ocean" hidden disabled>Deep Ocean</option>
-          <option value="rose" hidden disabled>Rose Noir</option>
-          <option value="terminal" hidden disabled>Terminal Green</option>
-          <option value="contrast" hidden disabled>High Contrast</option>
+          <option value="midnight">Midnight Blue</option>
+          <option value="forest">Forest</option>
+          <option value="ember">Ember</option>
+          <option value="violet">Violet Haze</option>
+          <option value="slate">Slate</option>
+          <option value="mono">Mono Ink</option>
+          <option value="sand">Sand (light)</option>
+          <option value="ocean">Deep Ocean</option>
+          <option value="rose">Rose Noir</option>
+          <option value="terminal">Terminal Green</option>
+          <option value="contrast">High Contrast</option>
           <option value="amoled">AMOLED Black</option>
-          <option value="paper">Paper</option>
-          <option value="mist">Mist</option>
-          <option value="sage">Sage</option>
-          <option value="blossom">Blossom</option>
+          <option value="paper">Paper (light)</option>
+          <option value="mist">Mist (light)</option>
+          <option value="sage">Sage (light)</option>
+          <option value="blossom">Blossom (light)</option>
+          <option value="graphite">Graphite</option>
+          <option value="dusk">Dusk</option>
+          <option value="fjord">Fjord</option>
+          <option value="aurora">Aurora</option>
+          <option value="cocoa">Cocoa</option>
+          <optgroup label="More looks">
           <option value="nineties">90s</option>
           <option value="duck">Duck</option>
           <option value="pro-dark">Pro Dark</option>
@@ -643,6 +650,7 @@
           <option value="breeze-dark">Breeze Dark</option>
           <option value="soft-light">Soft Light</option>
           <option value="soft-dark">Soft Dark</option>
+          </optgroup>
         </select>
       </label>
       <label class="field-row"><span>Accent</span><input id="accent-select" type="color" value="#c9a27a"></label>
@@ -665,6 +673,11 @@
       <section class="prefs-group">
       <h3 class="prefs-label">Language</h3>
       <label class="field-row"><span>Language</span><select id="language-select" aria-label="Language" data-no-i18n></select></label>
+      </section>
+      <section id="dock-tour-row" class="prefs-group">
+      <h3 class="prefs-label">Agent dock tour</h3>
+      <button id="dock-tour-again" class="button full" type="button">Show agent dock tour again</button>
+      <p id="dock-tour-note" class="field-description" role="status">&nbsp;</p>
       </section>
       </div>
      </section>

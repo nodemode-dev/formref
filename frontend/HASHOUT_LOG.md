@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.50.0 · The family's gear, themes, tour, lists, menus and Home's seam](#v0500--the-familys-gear-themes-tour-lists-menus-and-homes-seam)
 - [after v0.49.0 · Vite 8.3.8, no version change](#after-v0490--vite-838-no-version-change)
 - [v0.49.0 · Titlebar, providers, Android and the dock's new programs](#v0490--titlebar-providers-android-and-the-docks-new-programs)
 - [v0.48.1 · Menus are placed in the page's zoomed space](#v0481--menus-are-placed-in-the-pages-zoomed-space)
@@ -90,6 +91,27 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.50.0 · The family's gear, themes, tour, lists, menus and Home's seam
+
+- refers-to: `index.html`; `src/ui/icons.ts` :: settings; `src/ui/prefs-window.ts`; `src/ui/select-list.ts`, `src/styles/select-list.css` (new); `src/app/dock-tour.ts` (new); `src/app/terminal.ts` :: offerTourAgain; `src/dock-adapter.ts`; `src/app/home.ts` :: sidePanel; `src/styles/tokens.css`, `shell.css`, `home.css`; `src/lib/i18n/tables`
+- kind: rationale
+
+Gear: the settings icon is the family's filled gear. Each button that opens Preferences carries `data-prefs-open` and `aria-expanded`.
+
+Preferences already had the rail and the wire. Added: Home and End in the rail, one tab stop for the rail, and the openers' state.
+
+Themes: the family's 26 come first and in the family's order, the other 13 under More looks. Graphite, Dusk, Fjord, Aurora and Cocoa are new rules in `tokens.css`; the eight that were hidden in the list are offered again. Every id is as it was, so a saved theme still opens. Midnight, Mono, Sand, Paper, Mist, Sage and Blossom took the family's longer names; Studio Light kept its own, because the shared translations of "Light" mean a lamp in some languages. A theme change now sends `formref:theme`, so an open terminal takes the new colours at once.
+
+Tour: `firstRun` writes the seen mark when the tour starts, not when it closes, so quitting in the middle does not bring it back; it waits while Home or a dialog covers the dock. The close button says Skip. `src/dock` is unchanged. The mark is in `formref.dock`, which the shell keeps across restarts (`src-tauri/src/window_store.rs`).
+
+Lists: each select opens the family's glass list; the select stays the control and gets the usual `input` and `change`. The list goes inside the open dialog, since a modal dialog makes everything outside it inert, and uses `popover` to leave the dialog's clipping. Android keeps its own picker; `data-native` on a select leaves it alone.
+
+Menus: the menu bar's and the right-click menus have the family's glass card, 30 px rows and 12 px corners. How they open, fit and scroll is unchanged.
+
+Home: the seam takes focus, arrow keys (Shift for bigger steps), Home, End and Enter, says its width to screen readers, and a double-click puts it back to 232 px. Focus goes to the other arrow when the panel is folded or opened.
+
+Translations: 19 strings in 23 tables, applied with `scripts/i18n_apply.py`. They are mine; no native speaker has read them.
 
 ## after v0.49.0 · Vite 8.3.8, no version change
 

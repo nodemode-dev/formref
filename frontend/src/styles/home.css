@@ -5,7 +5,8 @@
 
 .home-resizer { position: relative; min-width: 0; background: var(--bg-secondary); cursor: col-resize; touch-action: none; }
 .home-resizer::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 1px; background: var(--border-color); transform-origin: right center; transition: background-color .15s ease, transform .15s ease; }
-.home-resizer:hover::after, .home-resizer.dragging::after { background: var(--accent-color); transform: scaleX(2); }
+.home-resizer:focus { outline: 0; }
+.home-resizer:hover::after, .home-resizer.dragging::after, .home-resizer:focus-visible::after { background: var(--accent-color); transform: scaleX(2); }
 .home-nav-hide, .home-nav-show { position: absolute; top: 50%; z-index: var(--z-raised); display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 56px; margin-top: calc(var(--space-7) * -1); padding: 0; border: 1px solid var(--border-light); border-left: 0; border-radius: 0 var(--radius-md) var(--radius-md) 0; background: var(--bg-secondary); color: var(--text-secondary); }
 .home-nav-hide { left: calc(var(--home-nav-w, 232px) + 6px); }
 .home-nav-show { left: 0; display: none; }
@@ -16,7 +17,9 @@
 
 .home-nav { display: flex; flex-direction: column; gap: 2px; min-height: 0; padding: var(--space-3) var(--space-2) var(--space-3); background: var(--bg-secondary); overflow-y: auto; }
 .home-brand { display: flex; align-items: center; gap: var(--space-2); flex: none; height: 36px; margin-bottom: var(--space-3); padding: 0 var(--space-2); color: var(--text-primary); font-size: 15px; font-weight: 600; letter-spacing: -.005em; white-space: nowrap; }
-.home-brand span { overflow: hidden; color: var(--text-muted); font-size: 12px; font-weight: 400; letter-spacing: 0; text-overflow: ellipsis; }
+.home-brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.home-brand-text b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; }
+.home-brand-text span { overflow: hidden; color: var(--text-muted); font-size: 12px; font-weight: 400; letter-spacing: 0; text-overflow: ellipsis; }
 .home-nav-title { padding: var(--space-3) var(--space-3) var(--space-2); color: var(--text-muted); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .home-nav-item { display: flex; align-items: center; gap: var(--space-3); flex: none; height: 34px; padding: 0 var(--space-3); border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--text-secondary); font: inherit; font-size: 13px; text-align: left; }
 .home-nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }

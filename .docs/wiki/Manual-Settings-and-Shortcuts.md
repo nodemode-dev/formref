@@ -4,11 +4,11 @@ Back to [[User-Manual]].
 
 ## Preferences
 
-**Edit > Preferences** (Ctrl+comma, Cmd+comma on a Mac) is one window: a rail of categories on the left and foldable cards on the right. Below 760 pixels wide the rail becomes a row of icons along the top.
+**Edit > Preferences** (Ctrl+comma, Cmd+comma on a Mac) is one window: a rail of categories on the left and foldable cards on the right, joined by a wire. In the rail the arrow keys, Home and End move between categories, and the double arrow folds it to icons. Below 760 pixels wide the rail becomes a row of icons along the top.
 
 | Category | Settings |
 | --- | --- |
-| General | Appearance (the theme), Accent, Interface size (75 to 150 percent, or Custom from 50 to 200), Language |
+| General | Appearance (the theme), Accent, Interface size (75 to 150 percent, or Custom from 50 to 200), Language, Show agent dock tour again (the tour shows once, the first time you open the dock) |
 | Canvas | Show grid, Grid size (pixels), Snap while dragging, Canvas grayscale, Slideshow speed (seconds per image), Slideshow transition (Fade or None). These belong to the open board |
 | Vector tools | Vector drawing tools: turns on the Pen, Curvature, Pencil and Direct Selection tools, path editing, Pathfinder, shapes, stroke and gradient options, and Smart Guides ([[Manual-Drawing-and-Vector]]) |
 | Window | Desktop app only: Always on top, Always on bottom (behind other windows), Fullscreen, Window decorations, Use the desktop's titlebar (Linux, from the next start), Window opacity, Click-through (Ctrl+Alt+K turns it off), Add to the applications menu (AppImage) |
@@ -21,7 +21,7 @@ In the desktop app, Ctrl+Alt+F (Cmd+Option+F on a Mac) brings FormRef to the fro
 
 ## Themes
 
-Preferences > General > Appearance: FORM-DARK (the default for new users), Studio Dark, Studio Light, Midnight, Forest, Sand, Mono, NodeMode Dark, GitHub Dark, Ember, Violet Haze, Slate, Deep Ocean, Rose Noir, Terminal Green, High Contrast, AMOLED Black, Paper, Mist, Sage, Blossom, 90s, Duck, the Pro themes, Classic, Solarized Dark, Adwaita Light and Dark, Breeze Dark, Soft Light and Soft Dark.
+Preferences > General > Appearance lists the family's 26 themes first: FORM-DARK (the default for new users), Studio Dark, NodeMode Dark, Studio Light, GitHub Dark, Midnight Blue, Forest, Ember, Violet Haze, Slate, Mono Ink, Sand (light), Deep Ocean, Rose Noir, Terminal Green, High Contrast, AMOLED Black, Paper (light), Mist (light), Sage (light), Blossom (light), Graphite, Dusk, Fjord, Aurora and Cocoa. More looks follow: 90s, Duck, the Pro themes, Classic, Solarized Dark, Adwaita Light and Dark, Breeze Dark, Soft Light and Soft Dark.
 
 ## Languages
 

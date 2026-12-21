@@ -5,6 +5,7 @@ import { showPanel } from '../ui/dock';
 import { onAndroid } from '../lib/android';
 import { OLLAMA, TERMUX, mountOllama, mountTermux } from '../ui/termux';
 import { S, consent, drawCamera, error, selection, setSelection, toast } from './editor';
+import { onTourAgain, setDockTourSeen, tourAgain } from './dock-tour';
 import { commandForKey } from './keys';
 import { registry, type CommandDef } from './registry';
 
@@ -31,6 +32,11 @@ export function mountDock(): Dock<FormrefKind> {
     openSettings: () => { showPanel('agent'); document.getElementById('agent-outside')?.focus(); },
     passes: event => ['terminal', 'claude-code'].includes(commandForKey(event)?.id ?? ''),
     android: onAndroid,
+    firstRun: () => {
+      if (S.home || onAndroid() || document.querySelector('dialog[open]')) return false;
+      setDockTourSeen(true);
+      return true;
+    },
     ownTabs: () => onAndroid() ? [
       { id: TERMUX.id, label: TERMUX.label, icon: dockIcon('terminal', 16), mount: mountTermux },
       { id: OLLAMA.id, label: OLLAMA.label, icon: dockIcon('agent', 16), mount: (host: HTMLElement) => mountOllama(host, () => showPanel('agent')) },
@@ -52,7 +58,25 @@ export function mountDock(): Dock<FormrefKind> {
   });
   made.mount(document.querySelector<HTMLElement>('.editor')!, document.querySelector('.editor > .statusbar'));
   dock = made;
+  offerTourAgain(made);
   return made;
+}
+
+function offerTourAgain(made: Dock<FormrefKind>): void {
+  const row = document.getElementById('dock-tour-row')!, note = document.getElementById('dock-tour-note')!;
+  const preferences = document.getElementById('preferences-dialog') as HTMLDialogElement;
+  if (onAndroid()) { row.hidden = true; return; }
+  onTourAgain(() => {
+    if (!made.isOpen() || S.home) return false;
+    setDockTourSeen(true);
+    preferences.close();
+    void made.guide();
+    return true;
+  });
+  document.getElementById('dock-tour-again')!.addEventListener('click', () => {
+    if (!tourAgain()) note.textContent = 'The tour starts the next time you open the agent dock.';
+  });
+  preferences.addEventListener('close', () => { if (note.textContent !== '\u00a0') note.textContent = '\u00a0'; });
 }
 
 export function dockOpen(): boolean {
