@@ -14,6 +14,7 @@ fn main() {
                 "ui_scale_set",
                 "titlebar_get",
                 "titlebar_set",
+                "window_store_set",
             ]),
         ),
     )

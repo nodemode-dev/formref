@@ -12,6 +12,7 @@ mod ui_scale;
 mod win_job;
 #[cfg(windows)]
 mod win_say;
+mod window_store;
 
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Write};
@@ -213,6 +214,10 @@ fn open_main(app: &AppHandle, port: Option<u16>, key: Option<String>) -> Result<
     }
     config.decorations = titlebar::decorated(app);
     let builder = WebviewWindowBuilder::from_config(app, &config).map_err(|error| error.to_string())?.initialization_script(titlebar::script(app));
+    let builder = match port {
+        Some(port) => builder.initialization_script(window_store::script(app, &format!("http://127.0.0.1:{port}"))),
+        None => builder,
+    };
     let builder = match (port, key) {
         (Some(port), Some(key)) => builder.initialization_script(format!(
             "if (window.location.origin === {}) {{ window.__FORMREF_WINDOW_KEY = {}; }}",
@@ -610,6 +615,7 @@ fn main() {
             ui_scale::ui_scale_set,
             titlebar::titlebar_get,
             titlebar::titlebar_set,
+            window_store::window_store_set,
             reveal::app_ready
         ])
         .on_page_load(|webview, _payload| ui_scale::apply(webview))

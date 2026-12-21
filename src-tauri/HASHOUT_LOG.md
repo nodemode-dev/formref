@@ -19,9 +19,17 @@ src-tauri/
   src/system_wayland.rs              Linux AppImage: restart once with the system's Wayland libraries
   src/desktop_entry.rs               Linux AppImage: the applications menu entry and its switch
   src/ui_scale.rs                    Interface size: kept in the config folder, applied as page zoom
+  src/window_store.rs                The window's own settings, kept in the config folder
   binaries/                          Frozen sidecars per host triple (built, not tracked)
   windows/hooks.nsh                  Windows installer: end the running sidecars before files change
 ```
+
+## v0.50.0 · The window's settings survive a new address
+
+- refers-to: `src/window_store.rs` (new); `src/main.rs` :: open_main; `build.rs`; `capabilities/main-window.json`; `permissions/window-controls.toml`
+- kind: rationale
+
+The engine picks a free port, and the web view keeps settings per address, so a new port lost the theme, the layout and the dock's tour mark. The family's `window_store.rs` keeps a copy in the app's config folder; an init script puts it back before the page's own script runs, once per window session, so a reload cannot undo a later choice. The page may call one new command, `window_store_set`.
 
 ## v0.48.1 · The shell's policy matches the engine's and keeps no hand-made hash
 
