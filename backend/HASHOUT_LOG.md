@@ -96,7 +96,7 @@ The CI's Apt mirror step deleted the fastest mirror and pinned one slow one; for
 
 The Agent panel read every provider key to say whether it was there, so a locked keychain could ask for its password when the panel opened. `key_index.py` keeps the names and the last four characters in `keys.json` in the data folder, never the key, and the panel is answered from there. The key is read only when a request goes to its provider.
 
-Keys saved before 0.50.0 have no entry. `adopt()` lists their names once, from the panel's own route; their last four characters stay unknown until the key is saved again.
+Keys saved before 0.50.0 have no entry. `adopt()` lists their names once: the first time in a run that `summary()` is asked, so a saved key is never reported missing after an update, and again from the panel's own route if the keychain refused. It reads names, never keys; their last four characters stay unknown until the key is saved again.
 
 The cloud storage page asked the same way each time Preferences opened. `cloud.py` :: public now says configured and connected from the index, and reads a sign-in only when a file is sent or fetched. A sign-in moved out of the old plain file gets its entry as it is moved (`keys.seal_plain`).
 
