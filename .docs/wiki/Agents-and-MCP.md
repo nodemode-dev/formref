@@ -19,7 +19,7 @@ How agents reach FormRef: the MCP server and its two transports, how each client
 
 | Transport | Address | Notes |
 | --- | --- | --- |
-| stdio | `./formref mcp` | Starts its own loopback service when none is running and stops it when the client goes. `FORMREF_API_URL` names the service, `FORMREF_PYTHON` the interpreter |
+| stdio | `./formref run mcp` (`mcp` is the same); in the installed app its engine, `formref-engine run mcp` | `--check` prints the name, version and tool count as one line of JSON and ends. Starts its own loopback service when none is running and stops it when the client goes. `FORMREF_API_URL` names the service, `FORMREF_PYTHON` the interpreter |
 | HTTP | http://127.0.0.1:8320/mcp | Served by the running service (or the desktop app's own); loopback only |
 
 Original files given to the tools by path must sit under `FORMREF_MCP_IMPORT_DIR` (default `~/.formref/imports`); base64 is accepted too.

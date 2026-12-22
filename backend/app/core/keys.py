@@ -7,7 +7,7 @@ here; the settings seal (core/seal.py) is a separate thing and stays where it is
 
 import os
 
-from . import form_secrets
+from . import form_secrets, key_index
 from .config import settings
 
 APP_ID = "formref"
@@ -38,27 +38,42 @@ def _ready() -> None:
 
 def get(name: str) -> str | None:
     _ready()
-    return form_secrets.get(name) or None
+    return key_index.get(name) or None
 
 
 def put(name: str, value: str) -> None:
     _ready()
-    form_secrets.set(name, value)
+    key_index.put(name, value)
 
 
 def delete(name: str) -> None:
     _ready()
-    form_secrets.delete(name)
+    key_index.delete(name)
+
+
+def summary(name: str) -> tuple[bool, str]:
+    _ready()
+    return key_index.summary(name)
+
+
+def adopt() -> None:
+    _ready()
+    try:
+        key_index.adopt()
+    except (SecretsError, OSError):
+        return
 
 
 def seal_plain(name: str, value: str) -> None:
     _ready()
     form_secrets.migrate_plain(name, value)
+    if not key_index.summary(name)[0]:
+        key_index.get(name)
 
 
 def where() -> dict:
     _ready()
-    found = form_secrets.where()
+    found = {"store": key_index.store()}
     if found["store"] == "system":
         return {**found, "message": "Keys are kept in this computer's password store."}
     if on_android():

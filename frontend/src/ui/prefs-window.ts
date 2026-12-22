@@ -61,9 +61,9 @@ export class PrefsWindow {
       tab.append(glyph, label);
       tab.addEventListener('click', () => this.showSection(name, 'smooth'));
       tab.addEventListener('keydown', event => {
-        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Home' && event.key !== 'End') return;
         event.preventDefault();
-        const next = order[(order.indexOf(name) + (event.key === 'ArrowDown' ? 1 : -1) + order.length) % order.length];
+        const next = event.key === 'Home' ? order[0] : event.key === 'End' ? order[order.length - 1] : order[(order.indexOf(name) + (event.key === 'ArrowDown' ? 1 : -1) + order.length) % order.length];
         this.tabs.get(next)!.focus();
         this.showSection(next, 'smooth');
       });
@@ -103,6 +103,7 @@ export class PrefsWindow {
     this.bindMove();
 
     scrim.addEventListener('pointerdown', event => { if (event.target === scrim) scrim.close(); });
+    scrim.addEventListener('close', () => this.markOpeners(false));
     scrim.addEventListener('keydown', event => { if (event.key === 'Tab' && !event.altKey && !event.ctrlKey && !event.metaKey) this.wrapTab(event); });
     this.pages.addEventListener('scroll', () => { if (scrim.open) this.scrollTop = this.pages.scrollTop; this.queueSpy(); }, { passive: true });
     this.nav.addEventListener('scroll', () => this.queueWire(false), { passive: true });
@@ -118,6 +119,7 @@ export class PrefsWindow {
     const opening = !this.scrim.open;
     if (opening) {
       this.scrim.showModal();
+      this.markOpeners(true);
       this.pages.scrollTop = this.scrollTop;
       this.offset = { x: 0, y: 0 };
       this.frame.style.translate = '';
@@ -131,13 +133,17 @@ export class PrefsWindow {
     }
   }
 
+  private markOpeners(on: boolean): void {
+    for (const opener of document.querySelectorAll('[data-prefs-open]')) setAttr(opener, 'aria-expanded', String(on));
+  }
+
   private draw(): void {
     this.reveal = true;
     this.drawWire();
   }
 
   private wrapTab(event: KeyboardEvent): void {
-    const items = Array.from(this.frame.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(node => node.getClientRects().length > 0);
+    const items = Array.from(this.frame.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(node => node.tabIndex >= 0 && node.getClientRects().length > 0);
     if (!items.length) return;
     const first = items[0], last = items[items.length - 1], at = document.activeElement;
     if (event.shiftKey && (at === first || at === this.scrim)) { event.preventDefault(); last.focus(); }
@@ -196,6 +202,7 @@ export class PrefsWindow {
     for (const [n, tab] of this.tabs) {
       setClass(tab, 'is-active', n === name);
       setAttr(tab, 'aria-selected', String(n === name));
+      setAttr(tab, 'tabindex', n === name ? '0' : '-1');
     }
     this.queueWire();
   }

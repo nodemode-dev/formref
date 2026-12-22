@@ -11,6 +11,8 @@ if sys.stdout is None:
 if sys.stderr is None:
     sys.stderr = open(os.devnull, "w", encoding="utf-8")
 
+import engine_start
+
 
 def resource_dir() -> str:
     return getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -148,6 +150,7 @@ def serve() -> int:
         print(f"formref cannot use its data folder: {err}", file=sys.stderr)
         return 5
     startup.keep_errors(logs)
+    starting = engine_start.watch_start("formref")
     log = logging.getLogger("formref")
     shell = startup.shell_pid() or parent_pid()
     if startup.alone() and not shell:
@@ -184,6 +187,7 @@ def serve() -> int:
     signal.signal(signal.SIGTERM, leave)
     if window_key.stdout_mode():
         print(window_key.LINE + window_key.KEY, flush=True)
+    starting.set()
     try:
         uvicorn.run(app, host="127.0.0.1", port=port, log_level="info")
     finally:
@@ -192,10 +196,11 @@ def serve() -> int:
 
 
 def main() -> int:
+    asked = engine_start.prepare()
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     if "--selfcheck" in sys.argv:
         return selfcheck()
-    if sys.argv[1:3] == ["-m", "app.mcp_server"] or sys.argv[1:2] == ["mcp"]:
+    if asked or sys.argv[1:3] == ["-m", "app.mcp_server"]:
         from app.mcp_server import mcp
 
         mcp.run(transport="stdio")

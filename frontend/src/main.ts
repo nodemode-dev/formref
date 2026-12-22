@@ -9,6 +9,7 @@ import './app/cutout';
 import './app/cloud';
 import { bindDocks, showPanel, toggleDock } from './ui/dock';
 import { AgentPanel } from './ui/panels/agent';
+import { startSelectLists } from './ui/select-list';
 import { S, drawCamera, error, onState, open, selection, toast, upload } from './app/editor';
 import { api } from './lib/api';
 import { beforeSave, mountAndroid, onAndroid } from './lib/android';
@@ -125,6 +126,7 @@ document.querySelectorAll<HTMLElement>('[data-panel-tab="agent"],[data-rail-pane
 if (document.documentElement.dataset.rightPanel === 'agent') void agent.load();
 onState(() => agent.refresh());
 
+if (!onAndroid()) startSelectLists();
 mountDock();
 drawCamera();
 revealWhenReady(restore());

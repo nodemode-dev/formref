@@ -8,6 +8,8 @@
 
 ## Contents
 
+- [v0.50.0 · The engine's first step, one command for MCP, and a folder on Windows](#v0500--the-engines-first-step-one-command-for-mcp-and-a-folder-on-windows)
+- [v0.50.0 · Whether a key is kept, without opening the keychain](#v0500--whether-a-key-is-kept-without-opening-the-keychain)
 - [v0.49.0 · Keys, providers, agents and Android](#v0490--keys-providers-agents-and-android)
 - [v0.48.1 · The window's pages carry a Content-Security-Policy](#v0481--the-windows-pages-carry-a-content-security-policy)
 - [v0.48.0 · Install tabs for the five agent programs](#v0480--install-tabs-for-the-five-agent-programs)
@@ -72,6 +74,33 @@
 - [v0.2.0 · Canvas settings and snapping through MCP](#v020--canvas-settings-and-snapping-through-mcp)
 - [v0.1.0 · Local board service and SDK MCP](#v010--local-board-service-and-sdk-mcp)
 - [boot_backend.bat](#boot_backendbat)
+
+## v0.50.0 · The engine's first step, one command for MCP, and a folder on Windows
+
+- refers-to: `engine_start.py` (new, the family's shared file, unchanged); `formref_engine.py` :: main, serve; `app/mcp_server.py` :: mcp; `app/agent_manifest.py` :: launch, mcp_section; `freeze_engine.bat`; `../formref`; `../formref.bat`; `../src-tauri/tauri.windows.conf.json`; `../src-tauri/tauri.dev.conf.json`; `../.github/workflows/ci.yml`
+- kind: rationale
+- logged: v0.50.0 · 2026-12-21
+
+**The pipe from the window (2026-12-21).** `own_stdin()`, called by `prepare()`, moves stdin to a private descriptor and gives 0 the null device before anything loads. On Windows the C runtime locks descriptor 0 while a read waits; NumPy's OpenBLAS (its Fortran runtime looks at stdin as it loads), or a program that inherits the pipe, then waits for ever. This, not WMI, is what stopped FormWav 2.48.5: no report has shown the WMI hang described below, so that part is a precaution. GFORTRAN_STDIN_UNIT=-1 is set with `os.putenv`, so programs given a copy of `os.environ` do not get it. Checked on Linux with a shim that adds Windows' lock; not run on Windows.
+
+`engine_start.prepare()` is the first call in `main()`. On Windows Python 3.12's `platform` asks WMI with no time limit, so on a PC whose WMI never answers the engine hung and the app never opened. The same call takes `run mcp`, `mcp` and `--mcp` as one and runs `--check` itself; `-m app.mcp_server`, which FormRef's own agent tabs use, stays. `watch_start` runs from the open log until just before the server, and after 30 seconds writes where the start is stuck.
+
+The server told clients version 1.30.0, which is the MCP SDK's: `FastMCP` takes no version, so its low-level server is given `config.VERSION`. `agents/manifest.json` gains `mcp.launch`, the bundled `-engine` program (never `formref-core`) with the first pair of `MCP_WORDS`, and `agents sync --check` fails when the entry file stops answering them.
+
+A one-file engine unpacks itself into %TEMP% at every start and antivirus can hold it past the window's 90 seconds. `freeze_engine.bat` now makes a folder, runs the selfcheck there, and copies the program and `formref-engine-files` into `src-tauri/binaries`; `tauri.windows.conf.json` packs that folder beside the engine. `tauri dev` starts no packaged engine, so `tauri.dev.conf.json` takes the folder out again with `null`, or a computer that never froze one could not start it. macOS and Linux keep `--onefile` (`freeze_engine`).
+
+The CI's Apt mirror step deleted the fastest mirror and pinned one slow one; formcompiler's `linux-packages` action measures them and keeps Playwright's browser between runs.
+
+## v0.50.0 · Whether a key is kept, without opening the keychain
+
+- refers-to: `app/core/key_index.py` (new); `app/core/keys.py`; `app/agent/providers.py` :: key_views; `app/routers/agent.py` :: provider_settings; `app/core/cloud.py` :: public, states
+- kind: rationale
+
+The Agent panel read every provider key to say whether it was there, so a locked keychain could ask for its password when the panel opened. `key_index.py` keeps the names and the last four characters in `keys.json` in the data folder, never the key, and the panel is answered from there. The key is read only when a request goes to its provider.
+
+Keys saved before 0.50.0 have no entry. `adopt()` lists their names once: the first time in a run that `summary()` is asked, so a saved key is never reported missing after an update, and again from the panel's own route if the keychain refused. It reads names, never keys; their last four characters stay unknown until the key is saved again.
+
+The cloud storage page asked the same way each time Preferences opened. `cloud.py` :: public now says configured and connected from the index, and reads a sign-in only when a file is sent or fetched. A sign-in moved out of the old plain file gets its entry as it is moved (`keys.seal_plain`).
 
 ## v0.49.0 · Keys, providers, agents and Android
 

@@ -165,10 +165,10 @@ def key_views(data: dict) -> list[dict]:
     out = []
     for p in data["list"]:
         try:
-            found, error = key(p["id"]), None
-        except ProviderError as exc:
-            found, error = "", str(exc)
-        out.append({"id": p["id"], "present": bool(found), "last4": found[-4:] if len(found) >= 8 else None, **({"error": error} if error else {})})
+            (present, last4), error = keys.summary(key_ref(p["id"])), None
+        except keys.SecretsError as err:
+            present, last4, error = False, "", f"The saved key cannot be opened: {err}"
+        out.append({"id": p["id"], "present": present, "last4": last4 or None, **({"error": error} if error else {})})
     return out
 
 

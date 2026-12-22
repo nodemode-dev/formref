@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.49.0" src="https://img.shields.io/badge/version-v0.49.0-eef0f4?style=flat-square">
+  <img alt="version 0.50.0" src="https://img.shields.io/badge/version-v0.50.0-eef0f4?style=flat-square">
   <img alt="Rust engine" src="https://img.shields.io/badge/Rust%20engine-b7410e?style=flat-square&logo=rust&logoColor=white">
   <img alt="TypeScript and FastAPI" src="https://img.shields.io/badge/TypeScript%20%2B%20FastAPI-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux, Android" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20Android-native-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.49.0" src="https://img.shields.io/badge/status-Live%20--%20v0.49.0-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.50.0" src="https://img.shields.io/badge/status-Live%20--%20v0.50.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -97,7 +97,8 @@
 ```sh
 ./formref import ./moodboard --title "Golden hour" --recursive   # a folder of pictures becomes a board
 ./formref open "Golden hour"                                     # show a board in the window
-./formref mcp                                                    # MCP server on stdio for Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity
+./formref run mcp                                                # MCP server on stdio for Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity (./formref mcp is the same)
+./formref run mcp --check                                        # one line of JSON: that server's name, version, tool count and transports
 ```
 
 `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo, and the server also answers on `http://127.0.0.1:8320/mcp`. Antigravity (Google's `agy` program) reads `~/.gemini/config/mcp_config.json`, or `.agents/mcp_config.json` in a workspace: give it the same `formref` entry there. Grok Build (xAI's `grok` program) reads this repo's `.mcp.json` the way Claude Code does. The terminal panel opens Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama each in a tab of its own when the program is installed, and gives each OpenCode, Antigravity and Grok Build tab a folder of its own with the board tools' entry (an `opencode.json` for OpenCode), taken out when the tab closes; an Ollama tab runs the model chosen for the Ollama provider, and an Ollama server that answers at its address is named in the panel even without the program. A program that is not on the computer gets an Install button in the panel (and an Install command in the palette) that runs its maker's install command in a terminal tab, with the command shown, and opens the program when it is there. Outside agents are refused until you allow them in the Agent panel, and the commands above count as one: with the choice at its default, `./formref import` and `./formref open` stop with `outside_agents_off`, so allow outside agents in FormRef first (the window asks the first time one is refused). Only the FormRef window can change that choice. See [`AGENTS.md`](AGENTS.md).

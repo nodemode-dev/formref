@@ -1,5 +1,31 @@
 # FormRef changelog
 
+## v0.50.0 · 2026-12-21
+
+One command for agents in every install, a safer start on Windows, and the family's look in Preferences, menus and Home.
+
+Added
+
+- `formref run mcp` starts the tools for an AI agent from the installed engine and from the source folder alike; `mcp` and `--mcp` still work, and `run mcp --check` says whether everything is in place.
+- Five new themes (Graphite, Dusk, Fjord, Aurora and Cocoa), and eight that were hidden, so all 26 of the family are in the list, with 13 more looks after them.
+- Lists open as a glass card, and long ones can be searched.
+- Show agent dock tour again, in Preferences, General.
+- Home's side panel can be resized with the keyboard, and a double-click on its edge puts it back.
+
+Changed
+
+- The settings button shows a gear, and the menus have the family's glass look.
+- On Windows the engine is installed as a folder beside the app instead of unpacking itself at every start.
+- The Agent panel and cloud storage say what is kept without opening your computer's password store.
+
+Fixed
+
+- On Windows, two ways a start could hang are closed. The engine no longer asks a system service (WMI) that may never answer, and nothing it loads or starts can wait on the pipe to its window, which stopped FormWav on one PC. Neither was reported for FormRef.
+- The MCP server told agents the version of its toolkit; it now says FormRef's.
+- The agent dock's tour shows once. It no longer comes back after you skip it, restart or update.
+- The theme, the layout and other window settings are kept when the engine starts on another port.
+- A terminal that is open when you change the theme takes the new colours at once.
+
 ## v0.49.0 · 2026-12-15
 
 FormRef comes to Android, the Agent panel works with model providers such as OpenCode, OpenCode and Ollama join the agent programs, and FormRef draws its own titlebar on Linux and Windows.

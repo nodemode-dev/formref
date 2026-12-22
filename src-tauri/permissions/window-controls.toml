@@ -37,3 +37,8 @@ commands.allow = ["window_start_drag"]
 identifier = "formref-titlebar"
 description = "Read and set Linux's Use the Desktop's Titlebar, read when the main window is built."
 commands.allow = ["titlebar_get", "titlebar_set"]
+
+[[permission]]
+identifier = "formref-window-store"
+description = "Keep a copy of the window's own settings, put back when the engine's address changes."
+commands.allow = ["window_store_set"]

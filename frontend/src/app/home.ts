@@ -15,6 +15,10 @@ type HomeTemplate = Template & { saved_at?: number };
 
 const NAV_KEY = 'formref.homeNav';
 const NAV_HIDDEN_KEY = 'formref.homeNavHidden';
+const NAV_MIN = 180;
+const NAV_MAX = 420;
+const NAV_DEFAULT = 232;
+const NAV_COLLAPSE = 120;
 const BOARD_FILE = /\.(formref|zip|istack|json|bee)$/i;
 const FORMATS = ['PNG', 'JPG', 'WEBP', 'GIF', 'SVG', 'PDF', 'FORMREF', 'BEE'];
 const STARTER: HomeTemplate = { id: 'sample', title: 'Quiet structures', description: 'Explore a sample board', built_in: true };
@@ -134,9 +138,13 @@ openGroup.hidden = true;
 const back = navItem('a', 'back', 'chevron-left', 'Back to Board');
 back.classList.add('home-back');
 back.hidden = true;
+const prefsItem = navItem('a', 'preferences', 'settings', 'Preferences');
+prefsItem.dataset.prefsOpen = '';
+prefsItem.setAttribute('aria-haspopup', 'dialog');
+prefsItem.setAttribute('aria-expanded', 'false');
 
 const nav = el('nav', 'home-nav',
-  el('div', 'home-brand', brandMark, 'formref', el('span', '', 'by nodemode.ai')),
+  own(el('div', 'home-brand', brandMark, el('span', 'home-brand-text', el('b', '', 'formref'), el('span', '', 'by nodemode.ai')))),
   ...pageItems(),
   openGroup,
   el('div', 'home-nav-sep'),
@@ -144,13 +152,18 @@ const nav = el('nav', 'home-nav',
   navItem('a', 'new-tab', 'plus', 'New board'),
   navItem('a', 'open-file-tab', 'open-folder', 'Open board file'),
   navItem('a', 'trash', 'trash', 'Trash'),
-  el('div', 'home-nav-foot', back, navItem('a', 'preferences', 'settings', 'Preferences'), navItem('a', 'help', 'keyboard', 'Keyboard shortcuts')),
+  el('div', 'home-nav-foot', back, prefsItem, navItem('a', 'help', 'keyboard', 'Keyboard shortcuts')),
 );
 
 const resizer = el('div', 'home-resizer');
 resizer.setAttribute('role', 'separator');
 resizer.setAttribute('aria-orientation', 'vertical');
 resizer.setAttribute('aria-label', 'Resize the side panel');
+resizer.setAttribute('aria-valuemin', String(NAV_MIN));
+resizer.setAttribute('aria-valuemax', String(NAV_MAX));
+resizer.setAttribute('aria-valuenow', String(NAV_DEFAULT));
+resizer.title = 'Drag to resize, double-click to reset';
+resizer.tabIndex = 0;
 const navHide = el('button', 'home-nav-hide', glyph('chevron-left', 14));
 navHide.type = 'button';
 navHide.title = 'Hide the side panel';
@@ -348,39 +361,63 @@ function pickReferences(): void {
 }
 
 function sidePanel(): void {
+  let width = NAV_DEFAULT;
+  const paint = (to: number): void => {
+    width = Math.round(Math.max(NAV_MIN, Math.min(NAV_MAX, to)));
+    const px = `${width}px`;
+    if (root.style.getPropertyValue('--home-nav-w') !== px) root.style.setProperty('--home-nav-w', px);
+    if (resizer.getAttribute('aria-valuenow') !== String(width)) resizer.setAttribute('aria-valuenow', String(width));
+  };
   const save = (): void => {
     try {
-      localStorage.setItem(NAV_KEY, root.style.getPropertyValue('--home-nav-w'));
+      localStorage.setItem(NAV_KEY, `${width}px`);
       localStorage.setItem(NAV_HIDDEN_KEY, root.classList.contains('nav-hidden') ? '1' : '0');
     } catch { return; }
   };
-  const collapse = (on: boolean): void => { root.classList.toggle('nav-hidden', on); save(); };
+  const collapse = (on: boolean): void => {
+    root.classList.toggle('nav-hidden', on);
+    save();
+    (on ? navShow : navHide).focus({ preventScroll: true });
+  };
   try {
-    const width = localStorage.getItem(NAV_KEY);
-    if (width && /^\d+px$/.test(width.trim())) root.style.setProperty('--home-nav-w', width.trim());
+    const saved = parseFloat(localStorage.getItem(NAV_KEY) ?? '');
+    if (Number.isFinite(saved)) paint(saved);
     if (localStorage.getItem(NAV_HIDDEN_KEY) === '1') root.classList.add('nav-hidden');
   } catch { /* storage unavailable: the default width */ }
   navHide.addEventListener('click', () => collapse(true));
   navShow.addEventListener('click', () => collapse(false));
+  resizer.addEventListener('dblclick', () => { paint(NAV_DEFAULT); save(); });
+  resizer.addEventListener('keydown', event => {
+    const step = event.shiftKey ? 32 : 8;
+    const to = event.key === 'ArrowRight' ? width + step : event.key === 'ArrowLeft' ? width - step : event.key === 'Home' ? NAV_MIN : event.key === 'End' ? NAV_MAX : event.key === 'Enter' ? NAV_DEFAULT : NaN;
+    if (Number.isNaN(to)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    paint(to);
+    save();
+  });
   resizer.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
     event.preventDefault();
     const from = event.clientX;
-    const start = nav.getBoundingClientRect().width || 232;
+    const start = nav.getBoundingClientRect().width || width;
     resizer.classList.add('dragging');
     const move = (next: PointerEvent): void => {
       const raw = start + next.clientX - from;
-      const hide = raw < 120;
+      const hide = raw < NAV_COLLAPSE;
       if (root.classList.contains('nav-hidden') !== hide) root.classList.toggle('nav-hidden', hide);
-      if (!hide) root.style.setProperty('--home-nav-w', `${Math.round(Math.max(180, Math.min(420, raw)))}px`);
+      paint(hide ? start : raw);
     };
     const up = (): void => {
       resizer.classList.remove('dragging');
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
       save();
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
   });
 }
 

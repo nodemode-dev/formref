@@ -1,4 +1,5 @@
 import { api } from '../lib/api';
+import { THEME_EVENT } from '../dock-adapter';
 import { keyHeaders } from '../lib/window-key';
 import { onLanguage, t } from '../lib/i18n';
 import { onPdfText } from './pdf-text';
@@ -330,6 +331,7 @@ $('theme-select').addEventListener('change', () => {
     const shared = JSON.parse(localStorage.getItem('nodemode_ui_settings') || '{}') as Record<string, unknown>;
     localStorage.setItem('nodemode_ui_settings', JSON.stringify({ appearance: 3, accentColor: '#c9a27a', intensity: 1, ...shared, theme }));
   } catch { }
+  document.dispatchEvent(new CustomEvent(THEME_EVENT));
 });
 $('accent-select').addEventListener('input', () => {
   const color = $<HTMLInputElement>('accent-select').value;

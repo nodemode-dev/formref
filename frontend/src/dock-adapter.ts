@@ -3,6 +3,7 @@ import { keyHeaders, windowKey } from './lib/window-key';
 import { ChatPane } from './ui/chat-pane';
 
 export const DOCK_KEY = 'formref.dock';
+export const THEME_EVENT = 'formref:theme';
 export const DOCK_OLD_HEIGHT = 'formref-term-dock-h';
 export const DOCK_RIGHT_MIN = 1100;
 export const DOCK_QUIET_MS = 60000;
@@ -120,6 +121,7 @@ export interface DockDeps {
   passes(event: KeyboardEvent): boolean;
   android?(): boolean;
   ownTabs?(): DockAppTab[];
+  firstRun?(): boolean;
 }
 
 export function formrefDock(deps: DockDeps): DockAdapter<FormrefKind> {
@@ -131,6 +133,7 @@ export function formrefDock(deps: DockDeps): DockAdapter<FormrefKind> {
     },
     strings: {
       grok: 'Grok Build',
+      tourClose: 'Skip',
       tourInstalledBody: 'Claude Code is installed. The robot button here opens it; the first time, it may ask you to sign in. Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama each get a button of their own here when they are on this computer, and More agents installs any that are missing.',
       tourReadyBody: 'Claude Code is installed and signed in. The robot button here opens it when you want it to take on a bigger job. Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama each get a button of their own here when they are on this computer, and More agents installs any that are missing.',
       chatAbout: `Chat with Claude about this board (Alt+${mod}+J)`,
@@ -151,7 +154,8 @@ export function formrefDock(deps: DockDeps): DockAdapter<FormrefKind> {
     tabs: () => ({ builtin: deps.android?.() ? [] : [...OFFERED], own: deps.ownTabs?.() ?? [] }),
     classes: { iconButton: 'icon-button small', button: 'button compact', primaryButton: 'primary', input: '', select: '', note: 'muted' },
     t: (_key, english) => english,
-    onTheme: () => undefined,
+    onTheme: (handler) => { document.addEventListener(THEME_EVENT, handler); },
+    ...(deps.firstRun ? { firstRun: deps.firstRun } : {}),
     keyHeaders,
     errors: {
       message: (err) => (err instanceof EngineError ? err.message : null),
