@@ -81,6 +81,8 @@
 - kind: rationale
 - logged: v0.50.0 · 2026-12-21
 
+**The pipe from the window (2026-12-21).** `own_stdin()`, called by `prepare()`, moves stdin to a private descriptor and gives 0 the null device before anything loads. On Windows the C runtime locks descriptor 0 while a read waits; NumPy's OpenBLAS (its Fortran runtime looks at stdin as it loads), or a program that inherits the pipe, then waits for ever. This, not WMI, is what stopped FormWav 2.48.5: no report has shown the WMI hang described below, so that part is a precaution. GFORTRAN_STDIN_UNIT=-1 is set with `os.putenv`, so programs given a copy of `os.environ` do not get it. Checked on Linux with a shim that adds Windows' lock; not run on Windows.
+
 `engine_start.prepare()` is the first call in `main()`. On Windows Python 3.12's `platform` asks WMI with no time limit, so on a PC whose WMI never answers the engine hung and the app never opened. The same call takes `run mcp`, `mcp` and `--mcp` as one and runs `--check` itself; `-m app.mcp_server`, which FormRef's own agent tabs use, stays. `watch_start` runs from the open log until just before the server, and after 30 seconds writes where the start is stuck.
 
 The server told clients version 1.30.0, which is the MCP SDK's: `FastMCP` takes no version, so its low-level server is given `config.VERSION`. `agents/manifest.json` gains `mcp.launch`, the bundled `-engine` program (never `formref-core`) with the first pair of `MCP_WORDS`, and `agents sync --check` fails when the entry file stops answering them.
