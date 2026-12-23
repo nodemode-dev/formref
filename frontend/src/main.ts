@@ -51,8 +51,10 @@ import { revealWhenReady } from './ui/reveal';
 import { registerNotices } from './ui/notices';
 import { registerDesktopEntry } from './app/desktop-entry';
 import { bootScale } from './lib/ui-scale';
+import { hideBrowserMenu } from './lib/browser-menu';
 import { registerInterfaceSize } from './app/interface-size';
 
+hideBrowserMenu();
 mountAndroid(files => {
   const boards = files.filter(file => /\.(formref|zip|istack|json)$/i.test(file.name));
   void (async () => {
