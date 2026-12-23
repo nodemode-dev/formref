@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.50.2 · Right-click does not open the browser's menu](#v0502--right-click-does-not-open-the-browsers-menu)
 - [v0.50.0 · The family's gear, themes, tour, lists, menus and Home's seam](#v0500--the-familys-gear-themes-tour-lists-menus-and-homes-seam)
 - [after v0.49.0 · Vite 8.3.8, no version change](#after-v0490--vite-838-no-version-change)
 - [v0.49.0 · Titlebar, providers, Android and the dock's new programs](#v0490--titlebar-providers-android-and-the-docks-new-programs)
@@ -91,6 +92,15 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.50.2 · Right-click does not open the browser's menu
+
+- refers-to: `src/lib/browser-menu.ts` (new); `src/main.ts`; `public/splash.html`
+- kind: rationale
+
+The window is a web page, so a right-click outside the board opened the browser's menu: Back, Refresh, Save as, Print. `browser-menu.ts` is the family's shared file, the same bytes in every app. It listens on `document` in the bubble phase, so the board's and the tag cloud's own menus run first and work as before, and `connection-style.ts` still notes the point in the capture phase.
+
+The browser's menu stays only where text is typed. `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches, so those types are left out by name. The terminal keeps it because xterm moves its text box under the pointer, so the menu there is Cut, Copy and Paste. Android is skipped: a long press selects text there and there is no browser menu. The splash loads none of the window's code, so its own script has one line for it. An embedded video is another site's page in a frame, which the window cannot reach, so a right-click inside the player is the player's.
 
 ## v0.50.0 · The family's gear, themes, tour, lists, menus and Home's seam
 
