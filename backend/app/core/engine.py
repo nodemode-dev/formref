@@ -25,6 +25,8 @@ class EngineBroker:
                 return
             if not settings.engine_path.is_file():
                 raise EngineError("Rust engine is not built. Run ./formref build before starting the service.", "engine_unavailable")
+            if self.process is not None:
+                log.warning("the board engine had ended (exit code %s), starting it again", self.process.returncode)
             self.process = subprocess.Popen([str(settings.engine_path)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=None, text=True, encoding="utf-8", bufsize=1)
             self.generation += 1
 

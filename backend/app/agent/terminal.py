@@ -6,6 +6,7 @@ import uuid
 from collections import deque
 from pathlib import Path
 
+from ..core import no_window
 from ..core.config import ROOT
 
 if os.name == "nt":
@@ -112,6 +113,7 @@ def _pump(session: Session, proc, gen: int) -> None:
 
 def _spawn(session: Session) -> None:
     where = session.cwd if os.path.isdir(session.cwd) else str(Path.home())
+    no_window.hold_console()
     proc = PtyProcess.spawn(session.argv, cwd=where, env=session.env, dimensions=(session.rows, session.cols))
     session.proc = proc
     session.alive = True

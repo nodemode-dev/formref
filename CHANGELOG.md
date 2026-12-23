@@ -1,5 +1,18 @@
 # FormRef changelog
 
+## v0.50.1 · 2026-12-23
+
+No more blank console windows on Windows. This release also carries 0.50.0, which was not published on its own.
+
+Fixed
+
+- On Windows, a blank console window no longer opens when you work on a board, and no longer comes back after you close it. FormRef's board engine now runs with no window at all (issue #26).
+- On Windows, looking for agent programs, sending a Chat message, running an Agent panel turn and opening the first Terminal tab no longer flash a console window.
+
+Changed
+
+- The engine's log says when the board engine had ended and is started again, with its exit code.
+
 ## v0.50.0 · 2026-12-21
 
 One command for agents in every install, a safer start on Windows, and the family's look in Preferences, menus and Home.

@@ -8,6 +8,7 @@
 
 ## Contents
 
+- [v0.50.1 · No program the engine starts opens a console window](#v0501--no-program-the-engine-starts-opens-a-console-window)
 - [v0.50.0 · The engine's first step, one command for MCP, and a folder on Windows](#v0500--the-engines-first-step-one-command-for-mcp-and-a-folder-on-windows)
 - [v0.50.0 · Whether a key is kept, without opening the keychain](#v0500--whether-a-key-is-kept-without-opening-the-keychain)
 - [v0.49.0 · Keys, providers, agents and Android](#v0490--keys-providers-agents-and-android)
@@ -74,6 +75,22 @@
 - [v0.2.0 · Canvas settings and snapping through MCP](#v020--canvas-settings-and-snapping-through-mcp)
 - [v0.1.0 · Local board service and SDK MCP](#v010--local-board-service-and-sdk-mcp)
 - [boot_backend.bat](#boot_backendbat)
+
+## v0.50.1 · No program the engine starts opens a console window
+
+- refers-to: `app/core/no_window.py` (new) :: `flags`, `installed`, `install`, `hold_console`; `formref_engine.py` :: `main`, `selfcheck`; `app/agent/terminal.py` :: `_spawn`; `app/core/engine.py` :: `EngineBroker.start`; `../native/formref-core/src/main.rs`
+- kind: fix
+- logged: v0.50.1 · 2026-12-23 · issue #26
+
+The cause. Since 0.46.0 the Windows engine is packaged with `--noconsole`. A process with no console that starts a console program makes Windows open a console window for it. The shell's CREATE_NO_WINDOW on the engine does not help: Windows ignores that flag for a window program, and the engine has nothing hidden to share with what it starts. `EngineBroker.start` ran `formref-core.exe`, a console program, with no flag, so the first board opened a blank window that stayed. Closing that window ends the core, and the next board action starts it again with another window, which is the "repeatedly" of the issue. Every agent program check (`cmd /c claude --version`) flashed one too. 0.50.0's folder build changed none of this.
+
+`install()` is FormWav's `no_window` (its `#no-window` entry), with this app's mark and `installed()` split out. It wraps `subprocess.Popen.__init__` on Windows only and adds CREATE_NO_WINDOW unless the caller asked for a console of its own or a detached process (`startup.open_app`). `subprocess.run`, `check_output` and asyncio's `create_subprocess_exec` all make a Popen, so the shared `agent_lookup.py` keeps its 1.2.0 hash and a start added later is covered. It is the first thing `main` does, before `engine_start.prepare`, whose `--check` starts a program.
+
+`hold_console()` is for the Terminal tab. FormWav's log says a ConPTY tab has no window, which is true of the tab but not of the library: winpty-rs 1.0.6 (`src/pty/conpty/pty_impl.rs`, under pywinpty 3.0.5) calls `AllocConsole` and then hides that window when the process has no console, and frees it again with the tab. The window shows for a moment each time. The engine now borrows a console that never had a window: it starts `cmd.exe` with CREATE_NO_WINDOW, waits for its first line so the console exists, attaches to it and ends `cmd.exe`. The console lives as long as the engine is attached, and `AllocConsole` then fails, which the library expects. An engine that has a console (from source) is left alone. If it cannot attach, the tab opens as before.
+
+The core is a window program too (its own log), so either half alone stops the board's window. `selfcheck` reports `no_window` on Windows and fails without it, which stops `freeze_engine.bat`. `EngineBroker.start` writes a warning with the exit code when it starts the board engine again; before, nothing said that it had ended.
+
+Seen with Windows builds under Wine 11 (Python 3.12.10, the pinned packages, PyInstaller with `freeze_engine.bat`'s options, a harness that starts the engine as the shell does and lists visible windows): 0.49.0 gave the issue's process chain and window; 0.50.0 opened 6 console windows over a board, two notes, two restarts of the core, an agent status, terminal tabs and a Chat message; this build opened none over the same steps and an Agent panel turn, and a command typed in the tab was answered. Under Wine closing the window does not end the core, so the harness ended it. Not run: a real Windows PC, Windows Terminal as the default terminal, a real agent program.
 
 ## v0.50.0 · The engine's first step, one command for MCP, and a folder on Windows
 

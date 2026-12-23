@@ -1,3 +1,5 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 use formref_core::session::Engine;
 use serde_json::{json, Value};
 use std::io::{self, BufRead, Write};

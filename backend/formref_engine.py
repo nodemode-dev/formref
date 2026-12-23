@@ -125,9 +125,12 @@ def selfcheck() -> int:
             info[name.lower()] = getattr(module, "__version__", "ok")
         except Exception as exc:
             info[name.lower()] = f"missing: {exc}"
+    from app.core import no_window
     from app.core.config import NOTICES_NAME, ROOT, VERSION
     from app.main import app
 
+    if sys.platform == "win32":
+        info["no_window"] = "ok" if no_window.installed() else "missing: programs the engine starts would open console windows"
     info["formref"] = VERSION
     info["routes"] = len(app.routes)
     info["dist_bundled"] = (ROOT / "frontend" / "dist" / "index.html").is_file()
@@ -196,6 +199,9 @@ def serve() -> int:
 
 
 def main() -> int:
+    from app.core import no_window
+
+    no_window.install()
     asked = engine_start.prepare()
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     if "--selfcheck" in sys.argv:

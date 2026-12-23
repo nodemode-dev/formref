@@ -33,6 +33,17 @@ Focused v0.2.0 and v0.3.0 log. The complete baseline engine map, protocol limits
 - [Tables](#tables)
 - [Synced notes](#synced-notes)
 - [Window layout](#window-layout)
+- [A window program on Windows](#a-window-program-on-windows)
+
+## A window program on Windows
+
+- refers-to: `src/main.rs` :: the crate attribute
+- kind: rationale
+- logged: v0.50.1 · 2026-12-23 · issue #26
+
+The release build is a window program (`windows_subsystem = "windows"`), as the desktop shell's `main.rs` already is. The core speaks JSON lines over pipes and never uses a console, but as a console program it was given one: a visible blank window whenever its parent had none, as the packaged Windows engine has had none since 0.46.0. Now Windows makes no console for it at all, whatever starts it. Pipes and redirected files work as before. A debug build stays a console program, so `cargo run` can be typed into; a release `formref-core.exe` started by hand from a Windows prompt needs its input piped. The attribute means nothing on other systems.
+
+Seen: the built file's subsystem went from console to GUI, and under Wine 11 the unchanged 0.50.0 engine opened no window for the board with this core. `cargo test`: 11 passed.
 
 ## Window layout
 
