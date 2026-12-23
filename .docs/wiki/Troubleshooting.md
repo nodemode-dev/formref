@@ -21,6 +21,7 @@ Real failure modes, taken from `CHANGELOG.md`, the HASHOUT logs, the [[MCP]] and
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | The Linux AppImage crashed at start on Wayland | It loaded its own bundled Wayland libraries | Fixed in v0.48.0: it uses the system's; `FORMREF_BUNDLED_WAYLAND=1` keeps the bundled copies |
+| Windows: blank console windows opened while working on a board, and came back after being closed | The packaged engine has no console, so Windows opened one for each program it started, the board engine first | Fixed in v0.50.1: nothing FormRef starts in the background opens a window |
 | Windows: agent programs and Chat failed with spaces in a path or quotes, line breaks, & or % in a message | The command interpreter changed the words | Fixed in v0.48.0 |
 | Windows: the Terminal tab did not open a shell | COMSPEC was quoted or named a missing file | Fixed in v0.48.0 |
 | Windows: installing over a running FormRef stopped with an error | The engine held its files | Fixed in v0.48.0: the installer closes the engine first |
