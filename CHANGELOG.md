@@ -1,5 +1,13 @@
 # FormRef changelog
 
+## v0.50.2 · 2026-12-23
+
+A small fix release: right-click behaves like a desktop app's.
+
+Fixed
+
+- Right-clicking the window no longer opens the browser's menu (Back, Refresh, Save as, Print). Text fields and the terminal keep Cut, Copy and Paste, and FormRef's own right-click menus work as before.
+
 ## v0.50.1 · 2026-12-23
 
 No more blank console windows on Windows. This release also carries 0.50.0, which was not published on its own.
