@@ -669,22 +669,26 @@ export async function add(kind: Kind) {
 
 export async function upload(files: File[], at = placement()) {
   if (!S.state || !files.length) return;
+  const failed: string[] = [];
+  const leftOut = (file: File, reason: unknown) => failed.push(`${file.name}: ${translateText(reason instanceof Error ? reason.message : String(reason))}`);
   const boards = files.filter(file => /\.bee$/i.test(file.name));
   for (const file of boards) {
-    const result = await api.import(file);
-    await open(result.board.id, result);
-    toast(`Opened the BeeRef board ${file.name} as a new board.`);
+    try {
+      const result = await api.import(file);
+      await open(result.board.id, result);
+      toast(`Opened the BeeRef board ${file.name} as a new board.`);
+    } catch (reason) {
+      leftOut(file, reason);
+    }
   }
   files = files.filter(file => !boards.includes(file));
-  if (!files.length) return;
-  setText('save-status', 'Importing…');
+  if (files.length) setText('save-status', 'Importing…');
   const assets: { asset: Asset; name: string }[] = [];
-  const failed: string[] = [];
   for (const file of files) {
     try {
       assets.push({ asset: await api.upload(file), name: file.name });
     } catch (reason) {
-      failed.push(`${file.name}: ${translateText(reason instanceof Error ? reason.message : String(reason))}`);
+      leftOut(file, reason);
     }
   }
   await placeAssets(assets, at);
