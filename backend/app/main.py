@@ -66,7 +66,7 @@ async def lifespan(app):
             startup.let_go(settings.data_dir)
 
 app = FastAPI(title="FormRef", version=VERSION, lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origin_regex=r"^(https?://(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?|(chrome|moz)-extension://[a-z0-9-]+)$", allow_credentials=False, allow_methods=["GET", "POST", "DELETE", "OPTIONS"], allow_headers=["Content-Type", "X-FormRef-Clip-Token"], expose_headers=["Content-Disposition", "X-FormRef-Scale", "X-FormRef-Width", "X-FormRef-Height"])
+app.add_middleware(CORSMiddleware, allow_origin_regex=r"^(https?://(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?|(chrome|moz)-extension://[a-z0-9-]+)$", allow_credentials=False, allow_methods=["GET", "POST", "DELETE", "OPTIONS"], allow_headers=["Content-Type", "X-FormRef-Clip-Token"], expose_headers=["Content-Disposition", "X-FormRef-Scale", "X-FormRef-Width", "X-FormRef-Height", "X-FormRef-Skipped", "X-FormRef-Skipped-Names"])
 
 SIGN_IN_RETURNS = {("GET", "/api/cloud/google/callback")}
 MODEL_IMPORT = re.compile(r"/api/models/[^/]+/import")

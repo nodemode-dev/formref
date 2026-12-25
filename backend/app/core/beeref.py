@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from .exports import apply_mask
+from .exports import apply_mask, note_skipped
 from .media import original_image
 from .store import store
 
@@ -30,7 +30,7 @@ def _rotate(x, y, degrees):
     return x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
 
 
-def export_bee(board) -> tuple[bytes, int]:
+def export_bee(board, skipped=None) -> tuple[bytes, int]:
     fd, path = tempfile.mkstemp(suffix=".bee")
     os.close(fd)
     count = 0
@@ -50,15 +50,16 @@ def export_bee(board) -> tuple[bytes, int]:
             if item["kind"] == "image" and item.get("asset_id"):
                 try:
                     info, blob = store.asset_bytes(item["asset_id"])
-                except ValueError:
+                    width, height = int(info.get("width") or 0), int(info.get("height") or 0)
+                    mime = info.get("mime", "")
+                    if not width or not height or mime == "image/svg+xml" or data.get("mask"):
+                        image = apply_mask(original_image(item["asset_id"]), data.get("mask"))
+                        out = io.BytesIO()
+                        image.save(out, "PNG")
+                        blob, mime, (width, height) = out.getvalue(), "image/png", image.size
+                except (KeyError, ValueError, OSError):
+                    note_skipped(skipped, item)
                     continue
-                width, height = int(info.get("width") or 0), int(info.get("height") or 0)
-                mime = info.get("mime", "")
-                if not width or not height or mime == "image/svg+xml" or data.get("mask"):
-                    image = apply_mask(original_image(item["asset_id"]), data.get("mask"))
-                    out = io.BytesIO()
-                    image.save(out, "PNG")
-                    blob, mime, (width, height) = out.getvalue(), "image/png", image.size
                 crop = {"x": 0, "y": 0, "width": 1, "height": 1, **(data.get("crop") or {})}
                 cw, ch = crop["width"] * width, crop["height"] * height
                 scale = (item["width"] / cw + item["height"] / ch) / 2

@@ -168,12 +168,12 @@ nav svg{width:20px;height:20px}
 """
 
 
-def viewer_export(board):
+def viewer_export(board, skipped=None):
     """Returns (html bytes, picture count)."""
-    svg = svg_export(board, picture=_webp).decode("utf-8")
+    svg = svg_export(board, picture=_webp, skipped=skipped).decode("utf-8")
     svg = svg[svg.index("<svg"):]
-    pictures = sum(1 for item in board["items"] if item["kind"] == "image" and item.get("asset_id") and not item.get("hidden"))
-    count = f"{pictures} picture" + ("" if pictures == 1 else "s") + " · read-only"
+    pictures = sum(1 for item in board["items"] if item["kind"] == "image" and item.get("asset_id") and not item.get("hidden")) - len(skipped or ())
+    count =f"{pictures} picture" + ("" if pictures == 1 else "s") + " · read-only"
     page = PAGE.replace("__TITLE__", html.escape(board.get("title") or "Board")).replace("__COUNT__", html.escape(count)).replace("__SVG__", svg)
     data = page.encode("utf-8")
     if len(data) > MAX_BYTES:

@@ -7,7 +7,7 @@ import { isColor } from '../lib/color';
 import { nativeInvoke } from '../lib/host';
 import type { NativeWindow } from '../lib/host';
 import { desktopTitlebar, linuxDesktop, ownTitlebar, toggleDesktopTitlebar } from '../ui/titlebar';
-import { download } from '../lib/android';
+import { recentlyMissing, saveExport } from './commands/file';
 import { accentInk } from '../lib/accent';
 import { icon } from '../ui/icons';
 import { NOTE_FONTS } from '../ui/scene';
@@ -43,12 +43,10 @@ document.addEventListener('click', event => {
   } else if (target.dataset.export && S.state) {
     const format = target.dataset.export;
     if (format === 'images' && !S.state.board.items.some(item => item.kind === 'image' && item.asset_id)) { toast('This board has no pictures to export.'); return; }
-    download(api.exportUrl(S.state.board.id, format) + (format.startsWith('pdf') ? `&paper=${encodeURIComponent($<HTMLSelectElement>('export-paper').value)}` : '') + ($<HTMLInputElement>('export-stacks').checked ? '&stacks=true' : ''));
+    const url = api.exportUrl(S.state.board.id, format) + (format.startsWith('pdf') ? `&paper=${encodeURIComponent($<HTMLSelectElement>('export-paper').value)}` : '') + ($<HTMLInputElement>('export-stacks').checked ? '&stacks=true' : '');
+    const left = format === 'bee' ? S.state.board.items.filter(item => !['image', 'note', 'document', 'todo', 'link'].includes(item.kind)).length : 0;
+    void saveExport(url, left ? t('Pictures and text went to the BeeRef file; {0} drawn or other items were left out because BeeRef has no place for them.', { 0: left }) : '').catch(error);
     closeOverlays();
-    if (format === 'bee') {
-      const left = S.state.board.items.filter(item => !['image', 'note', 'document', 'todo', 'link'].includes(item.kind)).length;
-      if (left) toast(`Pictures and text went to the BeeRef file; ${left} drawn or other items were left out because BeeRef has no place for them.`);
-    }
   } else if (target.dataset.action) {
     run(target.dataset.action);
   }
@@ -408,7 +406,7 @@ if (native) {
   });
   // The tray menu changes window modes from outside the page too.
   void events?.listen('formref://window-state', event => showNative(event.payload as unknown as NativeWindow));
-  void events?.listen('formref://download', event => toast(event.payload ? 'Saved to the Downloads folder.' : 'The file could not be saved to the Downloads folder.'));
+  void events?.listen('formref://download', event => toast([t(event.payload ? 'Saved to the Downloads folder.' : 'The file could not be saved to the Downloads folder.'), recentlyMissing()].filter(Boolean).join(' ')));
 }
 
 setInput('accent-select', getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim());

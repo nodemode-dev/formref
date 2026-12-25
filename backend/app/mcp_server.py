@@ -463,7 +463,7 @@ async def export_board(board_id: str, format: str = "portable", include_content:
         raise ValueError("Unsupported export format.")
     path = f"/api/boards/{board_id}/export?format={format}" + (f"&paper={paper}" if format.startswith("pdf") else "") + ("&stacks=true" if stacks else "")
     response = await api("GET", path)
-    result = {"board_id": board_id, "format": format, "download_url": API_URL + path, "bytes": len(response.content), "sha256": hashlib.sha256(response.content).hexdigest(), "mime": response.headers.get("content-type"), "disposition": response.headers.get("content-disposition"), "png_scale": response.headers.get("x-formref-scale"), "items_written": response.headers.get("x-formref-items")}
+    result = {"board_id": board_id, "format": format, "download_url": API_URL + path, "bytes": len(response.content), "sha256": hashlib.sha256(response.content).hexdigest(), "mime": response.headers.get("content-type"), "disposition": response.headers.get("content-disposition"), "png_scale": response.headers.get("x-formref-scale"), "items_written": response.headers.get("x-formref-items"), "pictures_skipped": response.headers.get("x-formref-skipped")}
     if include_content:
         if len(response.content) > 16 * 1024 * 1024:
             raise ValueError("Generated export exceeds the 16 MiB MCP inline limit; use its download URL.")

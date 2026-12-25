@@ -64,6 +64,24 @@ export function download(href: string, name = ''): void {
   link.click();
 }
 
+/** Fetches an export before saving it, so the engine's refusal is thrown in its own words instead of being lost in a link; answers what had to be left out. */
+export async function downloadExport(href: string): Promise<{ count: number; names: string }> {
+  if (onAndroid()) await pendingWork().catch(() => undefined);
+  const response = await fetch(href, { headers: keyHeaders() });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(typeof body.detail === 'string' ? body.detail : `Request failed (${response.status})`);
+  }
+  const skipped = { count: Number(response.headers.get('X-FormRef-Skipped') || 0), names: decodeURIComponent(response.headers.get('X-FormRef-Skipped-Names') || '') };
+  if (onAndroid()) { void response.body?.cancel(); void saveToDevice(href); return skipped; }
+  const disposition = response.headers.get('Content-Disposition') || '';
+  const encoded = /filename\*=UTF-8''([^;]+)/.exec(disposition)?.[1];
+  const url = URL.createObjectURL(await response.blob());
+  download(url, encoded ? decodeURIComponent(encoded) : /filename="([^"]+)"/.exec(disposition)?.[1] || '');
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return skipped;
+}
+
 export function gpu(): 'webgpu' | 'webgl2' | 'cpu' {
   if ('gpu' in navigator) return 'webgpu';
   try { return document.createElement('canvas').getContext('webgl2') ? 'webgl2' : 'cpu'; } catch { return 'cpu'; }
