@@ -121,11 +121,20 @@ impl Engine {
                 commands::apply(&mut candidate, command, &mut self.source)?;
                 let doc = self.get_document(&id)?;
                 if candidate == doc.board { return self.state(&id); }
+                let view = std::mem::replace(&mut candidate.viewport, doc.board.viewport.clone());
+                let view_only = candidate == doc.board;
+                candidate.viewport = view;
                 candidate.revision = doc.board.revision.checked_add(1)
                     .ok_or_else(|| EngineError::new("resource_limit", "board revision exhausted"))?;
                 let size = candidate.validate()?;
                 if self.live_size() - old_size + size > MAX_LIVE_BYTES {
                     return Err(EngineError::new("resource_limit", "64 MiB live document budget exceeded"));
+                }
+                if view_only {
+                    let doc = self.documents.get_mut(&id).unwrap();
+                    doc.board = candidate;
+                    doc.size = size;
+                    return self.state(&id);
                 }
                 let age = self.next_age();
                 let doc = self.documents.get_mut(&id).unwrap();
@@ -147,6 +156,7 @@ impl Engine {
                     .ok_or_else(|| EngineError::new("resource_limit", "board revision exhausted"))?;
                 let mut restored = snapshot.board.clone();
                 restored.revision = revision;
+                restored.viewport = doc.board.viewport.clone();
                 let restored_size = restored.validate()?;
                 if self.live_size() - doc.size + restored_size > MAX_LIVE_BYTES {
                     return Err(EngineError::new("resource_limit", "restored board exceeds live document budget"));
