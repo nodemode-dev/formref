@@ -17,7 +17,9 @@ object Files {
     private const val NAME_MAX = 120
     private const val SIZE_MAX = 256L shl 20
     private const val SAVE_MAX = 2L shl 30
+    private const val STEM_BYTES = 200
     private val unsafe = Regex("[^A-Za-z0-9 ._()-]")
+    private val reserved = Regex("[\\p{Cntrl}/\\\\:*?\"<>|]")
     private val boards = listOf(".formref", ".zip", ".istack", ".json", ".bee")
     private val pictures = listOf(".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".svg")
     private val byType = mapOf(
@@ -93,6 +95,14 @@ object Files {
         return Regex("filename=\"?([^\";]+)\"?", RegexOption.IGNORE_CASE).find(header)?.groupValues?.get(1)
     }
 
+    /** Cuts a name before its extension; the file system counts bytes, and most scripts take several per letter. */
+    private fun fit(name: String): String {
+        val ext = name.substringAfterLast('.', "").takeIf { it.length in 1..9 }?.let { ".$it" }.orEmpty()
+        var stem = name.removeSuffix(ext).take(NAME_MAX - ext.length)
+        while (stem.toByteArray().size > STEM_BYTES || stem.lastOrNull()?.isHighSurrogate() == true) stem = stem.dropLast(1)
+        return stem + ext
+    }
+
     /** A file the engine serves at `origin + path` (an export, a board, an attachment), fetched into the cache folder
      *  with the name the engine gives it, ready for Android's save sheet. */
     fun fetch(context: Context, origin: String, path: String, suggested: String): Fetched? = runCatching {
@@ -104,7 +114,7 @@ object Files {
         try {
             if (connection.responseCode != 200) return null
             val name = (dispositionName(connection.getHeaderField("Content-Disposition")) ?: suggested.ifBlank { "FormRef file" })
-                .let { unsafe.replace(it, "_").trim('.', ' ') }.ifEmpty { "FormRef file" }.take(NAME_MAX)
+                .let { reserved.replace(it, "_").trim('.', ' ') }.ifEmpty { "FormRef file" }.let(::fit)
             val mime = connection.contentType?.substringBefore(';')?.trim().orEmpty().ifEmpty { "application/octet-stream" }
             val outbox = File(context.cacheDir, "Outbox").apply { mkdirs() }
             outbox.listFiles()?.forEach { it.delete() }
