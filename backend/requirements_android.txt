@@ -1,10 +1,9 @@
-fastapi==0.143.0   # the engine's HTTP framework; MIT
+fastapi==0.141.1   # the engine's HTTP framework; MIT
 starlette==1.10.0   # BSD-3-Clause
 pydantic==2.14.4   # MIT
 pydantic-core==2.50.5   # MIT; built for Android by setup/android_wheels.py
 annotated-types==0.8.0   # MIT
 annotated-doc==0.0.7   # MIT
-opentelemetry-api==1.46.1   # Apache-2.0; required by fastapi
 typing-extensions==4.16.0   # PSF-2.0
 typing-inspection==0.4.5   # MIT
 anyio==4.16.0   # MIT

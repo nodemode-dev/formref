@@ -5,6 +5,7 @@ engine (formref-core, Rust) is carried in the APK as lib/arm64-v8a/libformref_co
 native library folder, the only place Android lets an app run a program from. The window, the notices and the licence
 files are staged in the formref_res package. What has no Android build answers through app/core/android.py."""
 
+import importlib
 import logging
 import os
 import socket
@@ -26,15 +27,16 @@ def _free_port() -> int:
 def _environment(home: str, native_dir: str, port: int) -> Path:
     data = Path(home) / "FormRef"
     data.mkdir(parents=True, exist_ok=True)
-    resources = Path(__file__).resolve().parent / "formref_res"
+    resources = Path(importlib.import_module("formref_res").__file__).resolve().parent
     os.environ["HOME"] = home
     os.environ["FORMREF_PLATFORM"] = "android"
     os.environ["FORMREF_DATA_DIR"] = str(data)
     os.environ["FORMREF_PORT"] = str(port)
     os.environ["FORMREF_API_URL"] = f"http://127.0.0.1:{port}"
     os.environ["FORMREF_ENGINE_PATH"] = str(Path(native_dir) / CORE)
-    if (resources / "frontend" / "dist" / "index.html").is_file():
-        os.environ["FORMREF_ROOT"] = str(resources)
+    if not (resources / "frontend" / "dist" / "index.html").is_file():
+        raise RuntimeError("the window's files are not in this build")
+    os.environ["FORMREF_ROOT"] = str(resources)
     return data
 
 
