@@ -689,7 +689,7 @@ def images_export(board, skipped=None):
             except (KeyError, ValueError, OSError):
                 note_skipped(skipped, item)
                 continue
-            stem =re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "_", Path(item.get("title") or info.get("name") or "image").stem).strip(" ._")[:80] or "image"
+            stem = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "_", Path(item.get("title") or info.get("name") or "image").stem).strip(" ._")[:80] or "image"
             extension = IMAGE_EXTENSIONS.get(info.get("mime"), Path(info.get("name") or "").suffix.lstrip(".").lower() or "bin")
             name = f"{len(seen):03d} {stem}.{extension}"
             while name in used:
