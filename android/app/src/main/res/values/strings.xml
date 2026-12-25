@@ -5,4 +5,6 @@
     <string name="webview_old">FormRef needs a newer Android System WebView. Update it from the Play Store, then open FormRef again.</string>
     <string name="open_failed">FormRef could not read that file.</string>
     <string name="save_failed">FormRef could not save that file.</string>
+    <string name="download_unhandled">This download cannot be saved on Android yet.</string>
+    <string name="try_again">Try again</string>
 </resources>
