@@ -45,7 +45,7 @@ The terminal dock (Ctrl+J, Cmd+J on a Mac) opens at the bottom or on the right. 
 
 1. Outside agents are refused with 403 `outside_agents_off` until the person allows them, in the prompt the window shows or with the "Allow outside agents" box in the Agent panel. FormRef's own `./formref open` and `./formref import` count as outside agents.
 2. Only the FormRef window can change that choice; the saved choice is sealed, and a file edited outside FormRef goes back to Ask.
-3. The Agent panel asks before an agent removes items, deletes the board, or moves 10 or more items in one step.
+3. The Agent panel asks before an agent working in it removes items, deletes the board, or moves 10 or more items in one step. Agents in the terminal dock or started outside FormRef are not asked about.
 4. After changing a tool, the skill or the dock, run `./formref agents sync`; `--check` fails while anything is out of date.
 
 ## Related

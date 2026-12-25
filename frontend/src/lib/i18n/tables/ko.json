@@ -396,7 +396,7 @@
  "Ask Claude about this board (Enter to send)": "이 보드에 대해 Claude에게 질문(Enter로 전송)",
  "Ask Claude about this board in the line below: sort references, write notes, build a layout. It works through FormRef's tools, every change shows on the canvas, and each one can be undone.": "아래 입력란에서 Claude에게 이 보드에 대해 물어보세요. 레퍼런스 정렬, 메모 작성, 레이아웃 구성 등을 할 수 있습니다. FormRef의 도구로 작업하며 모든 변경은 캔버스에 표시되고 실행 취소할 수 있습니다.",
  "Ask for a change, e.g. sort these by colour and pack them": "변경 요청(예: 색상별로 정렬하고 촘촘히 배치)",
- "Ask me before an agent removes items or moves 10 or more at once": "에이전트가 항목을 삭제하거나 한 번에 10개 이상 이동하기 전에 먼저 묻기",
+ "Ask me before an agent in this panel removes items or moves 10 or more at once": "이 패널의 에이전트가 항목을 삭제하거나 한 번에 10개 이상 이동하기 전에 먼저 묻기",
  "Asset base64 is invalid.": "에셋 base64가 유효하지 않습니다.",
  "Asset exceeds 64 MiB.": "에셋이 64 MiB를 초과합니다.",
  "Asset path must reference a file within FORMREF_MCP_IMPORT_DIR.": "에셋 경로는 FORMREF_MCP_IMPORT_DIR 안의 파일을 가리켜야 합니다.",

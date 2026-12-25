@@ -396,7 +396,7 @@
  "Ask Claude about this board (Enter to send)": "Zapytaj Claude o tę tablicę (Enter, aby wysłać)",
  "Ask Claude about this board in the line below: sort references, write notes, build a layout. It works through FormRef's tools, every change shows on the canvas, and each one can be undone.": "Zapytaj Claude o tę tablicę w poniższym wierszu: posortuj odniesienia, napisz notatki, zbuduj układ. Claude działa przez narzędzia FormRef, każda zmiana jest widoczna na kanwie i można ją cofnąć.",
  "Ask for a change, e.g. sort these by colour and pack them": "Poproś o zmianę, np. posortuj według koloru i upakuj",
- "Ask me before an agent removes items or moves 10 or more at once": "Pytaj mnie, zanim agent usunie elementy lub przeniesie 10 albo więcej naraz",
+ "Ask me before an agent in this panel removes items or moves 10 or more at once": "Pytaj mnie, zanim agent w tym panelu usunie elementy lub przeniesie 10 albo więcej naraz",
  "Asset base64 is invalid.": "Dane base64 zasobu są nieprawidłowe.",
  "Asset exceeds 64 MiB.": "Zasób przekracza 64 MiB.",
  "Asset path must reference a file within FORMREF_MCP_IMPORT_DIR.": "Ścieżka zasobu musi wskazywać plik w FORMREF_MCP_IMPORT_DIR.",

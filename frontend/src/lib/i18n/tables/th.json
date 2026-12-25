@@ -396,7 +396,7 @@
  "Ask Claude about this board (Enter to send)": "ถาม Claude เกี่ยวกับบอร์ดนี้ (กด Enter เพื่อส่ง)",
  "Ask Claude about this board in the line below: sort references, write notes, build a layout. It works through FormRef's tools, every change shows on the canvas, and each one can be undone.": "ถาม Claude เกี่ยวกับบอร์ดนี้ในช่องด้านล่าง: จัดเรียงรายการอ้างอิง เขียนโน้ต สร้างเลย์เอาต์ Claude ทำงานผ่านเครื่องมือของ FormRef ทุกการเปลี่ยนแปลงจะแสดงบนแคนวาสและเลิกทำได้ทุกครั้ง",
  "Ask for a change, e.g. sort these by colour and pack them": "ขอให้เปลี่ยนแปลง เช่น เรียงตามสีแล้วจัดให้แน่น",
- "Ask me before an agent removes items or moves 10 or more at once": "ถามฉันก่อนที่เอเจนต์จะลบรายการหรือย้ายตั้งแต่ 10 รายการขึ้นไปพร้อมกัน",
+ "Ask me before an agent in this panel removes items or moves 10 or more at once": "ถามฉันก่อนที่เอเจนต์ในแผงนี้จะลบรายการหรือย้ายตั้งแต่ 10 รายการขึ้นไปพร้อมกัน",
  "Asset base64 is invalid.": "base64 ของแอสเซ็ตไม่ถูกต้อง",
  "Asset exceeds 64 MiB.": "แอสเซ็ตเกิน 64 MiB",
  "Asset path must reference a file within FORMREF_MCP_IMPORT_DIR.": "พาธแอสเซ็ตต้องชี้ไปยังไฟล์ภายใน FORMREF_MCP_IMPORT_DIR",

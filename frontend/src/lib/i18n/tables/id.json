@@ -396,7 +396,7 @@
  "Ask Claude about this board (Enter to send)": "Tanya Claude tentang papan ini (Enter untuk mengirim)",
  "Ask Claude about this board in the line below: sort references, write notes, build a layout. It works through FormRef's tools, every change shows on the canvas, and each one can be undone.": "Tanya Claude tentang papan ini di baris di bawah: urutkan referensi, tulis catatan, bangun tata letak. Claude bekerja lewat alat FormRef, setiap perubahan tampil di kanvas, dan masing-masing dapat diurungkan.",
  "Ask for a change, e.g. sort these by colour and pack them": "Minta perubahan, mis. urutkan ini berdasarkan warna dan susun rapat",
- "Ask me before an agent removes items or moves 10 or more at once": "Tanya saya sebelum agen menghapus item atau memindahkan 10 item atau lebih sekaligus",
+ "Ask me before an agent in this panel removes items or moves 10 or more at once": "Tanya saya sebelum agen di panel ini menghapus item atau memindahkan 10 item atau lebih sekaligus",
  "Asset base64 is invalid.": "Base64 aset tidak valid.",
  "Asset exceeds 64 MiB.": "Aset melebihi 64 MiB.",
  "Asset path must reference a file within FORMREF_MCP_IMPORT_DIR.": "Jalur aset harus merujuk ke file di dalam FORMREF_MCP_IMPORT_DIR.",

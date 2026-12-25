@@ -396,7 +396,7 @@
  "Ask Claude about this board (Enter to send)": "Hỏi Claude về bảng này (Enter để gửi)",
  "Ask Claude about this board in the line below: sort references, write notes, build a layout. It works through FormRef's tools, every change shows on the canvas, and each one can be undone.": "Hỏi Claude về bảng này ở dòng bên dưới: sắp xếp tham chiếu, viết ghi chú, dựng bố cục. Claude làm việc qua các công cụ của FormRef, mọi thay đổi hiện trên canvas và đều có thể hoàn tác.",
  "Ask for a change, e.g. sort these by colour and pack them": "Yêu cầu một thay đổi, vd. sắp xếp các mục này theo màu và xếp gọn",
- "Ask me before an agent removes items or moves 10 or more at once": "Hỏi tôi trước khi tác tử xóa mục hoặc di chuyển từ 10 mục trở lên cùng lúc",
+ "Ask me before an agent in this panel removes items or moves 10 or more at once": "Hỏi tôi trước khi tác tử trong bảng điều khiển này xóa mục hoặc di chuyển từ 10 mục trở lên cùng lúc",
  "Asset base64 is invalid.": "Base64 của tài nguyên không hợp lệ.",
  "Asset exceeds 64 MiB.": "Tài nguyên vượt quá 64 MiB.",
  "Asset path must reference a file within FORMREF_MCP_IMPORT_DIR.": "Đường dẫn tài nguyên phải trỏ tới một tệp trong FORMREF_MCP_IMPORT_DIR.",

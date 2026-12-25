@@ -396,7 +396,7 @@
  "Ask Claude about this board (Enter to send)": "Fråga Claude om den här tavlan (Enter för att skicka)",
  "Ask Claude about this board in the line below: sort references, write notes, build a layout. It works through FormRef's tools, every change shows on the canvas, and each one can be undone.": "Fråga Claude om den här tavlan på raden nedan: sortera referenser, skriv anteckningar, bygg en layout. Claude arbetar via FormRefs verktyg, varje ändring syns på ritytan och varje ändring kan ångras.",
  "Ask for a change, e.g. sort these by colour and pack them": "Be om en ändring, t.ex. sortera dessa efter färg och packa dem",
- "Ask me before an agent removes items or moves 10 or more at once": "Fråga mig innan en agent tar bort objekt eller flyttar 10 eller fler på en gång",
+ "Ask me before an agent in this panel removes items or moves 10 or more at once": "Fråga mig innan en agent i den här panelen tar bort objekt eller flyttar 10 eller fler på en gång",
  "Asset base64 is invalid.": "Resursens base64 är ogiltig.",
  "Asset exceeds 64 MiB.": "Resursen överskrider 64 MiB.",
  "Asset path must reference a file within FORMREF_MCP_IMPORT_DIR.": "Resursens sökväg måste peka på en fil i FORMREF_MCP_IMPORT_DIR.",

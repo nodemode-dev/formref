@@ -396,7 +396,7 @@
  "Ask Claude about this board (Enter to send)": "Запитайте Claude про цю дошку (Enter для надсилання)",
  "Ask Claude about this board in the line below: sort references, write notes, build a layout. It works through FormRef's tools, every change shows on the canvas, and each one can be undone.": "Запитайте Claude про цю дошку в рядку нижче: відсортувати референси, написати нотатки, скласти макет. Він працює через інструменти FormRef, кожна зміна видна на полотні, і будь-яку можна скасувати.",
  "Ask for a change, e.g. sort these by colour and pack them": "Попросіть про зміну, наприклад: відсортувати за кольором і щільно розташувати",
- "Ask me before an agent removes items or moves 10 or more at once": "Питати мене, перш ніж агент видалить елементи або перемістить 10 чи більше одразу",
+ "Ask me before an agent in this panel removes items or moves 10 or more at once": "Питати мене, перш ніж агент у цій панелі видалить елементи або перемістить 10 чи більше одразу",
  "Asset base64 is invalid.": "Недійсні дані base64 для ресурсу.",
  "Asset exceeds 64 MiB.": "Ресурс перевищує 64 МіБ.",
  "Asset path must reference a file within FORMREF_MCP_IMPORT_DIR.": "Шлях до ресурсу має вказувати на файл усередині FORMREF_MCP_IMPORT_DIR.",
