@@ -1,5 +1,4 @@
 import { api } from '../lib/api';
-import { download } from '../lib/android';
 import { newItem, uid } from '../lib/types';
 import { itemBounds } from '../lib/geometry';
 import { ContextMenu } from '../ui/context-menu';
@@ -13,6 +12,7 @@ import type { Gesture } from './editor';
 import { isEnabled, needsBoard } from './commands';
 import { commandForKey } from './keys';
 import { boardMenu } from './menu';
+import { exportFile } from './save-file';
 import { chooseConnection, connectionMenu, labelConnection } from './connection-style';
 import { captureUrl, droppedUrl, webUrl } from './capture';
 import { smartAdjust } from './smart-guides';
@@ -334,7 +334,7 @@ stage.addEventListener('dblclick', event => {
   if (item.kind === 'document' || (item.kind === 'note' && item.data.text_format === 'markdown')) openEditor(item.id);
   else if (item.kind === 'board' && typeof item.data.board_id === 'string') void open(item.data.board_id).catch(error);
   else if (item.kind === 'link' && /^https?:\/\//i.test(item.url)) window.open(item.url, '_blank', 'noopener,noreferrer');
-  else if (item.kind === 'file' && item.asset_id) download(api.assetUrl(item.asset_id), item.title || 'attachment');
+  else if (item.kind === 'file' && item.asset_id) void exportFile(api.assetUrl(item.asset_id), item.title || 'attachment');
   else if (item.kind === 'image') fit([item]);
 });
 

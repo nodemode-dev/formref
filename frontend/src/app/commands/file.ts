@@ -1,5 +1,4 @@
 import { api } from '../../lib/api';
-import { download } from '../../lib/android';
 import type { Command, Item } from '../../lib/types';
 import { sampleCommand } from '../../ui/sample';
 import { close as closeTab, forget, replaceActiveWithNext } from '../tabs';
@@ -8,12 +7,13 @@ import { openTemplates, saveAsTemplate } from '../templates';
 import { openCloud } from '../cloud';
 import { $, S, closeOverlays, execute, fit, inputDialog, open, refreshBoards, selected, setInput, setText, start, toast, upload } from '../editor';
 import type { CommandDef } from '../registry';
+import { exportFile, exportFiles } from '../save-file';
 import { hasBoard, hasImages } from './when';
 
 export function downloadImages(items: Item[]) {
   const images = items.filter(i => i.kind === 'image' && i.asset_id);
   if (!images.length) throw new Error('There are no images to export.');
-  images.forEach((item, index) => download(api.assetUrl(item.asset_id!), item.title || `image_${index + 1}.png`));
+  return exportFiles(images.map((item, index) => ({ href: api.assetUrl(item.asset_id!), name: item.title || `image_${index + 1}.png` })));
 }
 
 async function pasteFromClipboard() {
@@ -98,11 +98,11 @@ export const FILE_COMMANDS: CommandDef[] = [
   { group: 'File', id: 'images', label: 'Add Images', icon: 'image-add', keys: ['mod+i'], run: () => chooseFiles('image/*'), enabled: hasBoard },
   { group: 'File', id: 'file', label: 'Attach File', icon: 'paperclip', run: () => chooseFiles(''), enabled: hasBoard },
   { group: 'File', id: 'paste', label: 'Paste', icon: 'paste', keys: ['mod+v'], run: pasteFromClipboard, enabled: hasBoard, palette: true },
-  { group: 'File', id: 'save', label: 'Save Board (.formref)', icon: 'save', keys: ['mod+s'], run: () => S.state && download(api.exportUrl(S.state.board.id, 'portable'), ''), enabled: hasBoard },
+  { group: 'File', id: 'save', label: 'Save Board (.formref)', icon: 'save', keys: ['mod+s'], run: () => S.state && exportFile(api.exportUrl(S.state.board.id, 'portable')), enabled: hasBoard },
   { group: 'File', id: 'export', label: 'Export…', icon: 'export', keys: ['mod+e'], run: () => $<HTMLDialogElement>('export-dialog').showModal(), enabled: hasBoard },
   { group: 'File', id: 'save-to-cloud', label: 'Save Board to Cloud…', icon: 'export', run: () => openCloud('save'), enabled: hasBoard },
   { group: 'File', id: 'open-from-cloud', label: 'Open from Cloud…', icon: 'import', run: () => openCloud('browse') },
-  { group: 'File', id: 'export-png', label: 'Export Canvas as PNG', icon: 'image', run: () => S.state && download(api.exportUrl(S.state.board.id, 'png'), ''), enabled: hasBoard },
+  { group: 'File', id: 'export-png', label: 'Export Canvas as PNG', icon: 'image', run: () => S.state && exportFile(api.exportUrl(S.state.board.id, 'png')), enabled: hasBoard },
   { group: 'File', id: 'export-all-images', label: 'Export All Images', icon: 'export', run: () => downloadImages(S.state?.board.items || []), enabled: hasBoard },
   { group: 'File', id: 'export-selected', label: 'Export Selected', icon: 'export', run: () => downloadImages(selected()), enabled: hasImages },
   { group: 'File', id: 'rename', label: 'Rename Board', icon: 'pen', run: renameBoard, enabled: hasBoard },

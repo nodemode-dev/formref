@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, FileResponse, PlainTextResponse
 from starlette.middleware.cors import CORSMiddleware
-from .core import android, engine_log, keys, origins, page_policy, startup
+from .core import android, engine_log, keys, origins, outbox, page_policy, startup
 from .core.window_key import WindowKeyGuard
 from .core.config import ROOT, VERSION, notices_path, settings
 from .core.engine import broker, EngineError
@@ -51,6 +51,8 @@ async def lifespan(app):
         log.error("%s", err)
         raise
     log.info("FormRef %s using %s", VERSION, settings.data_dir)
+    if android.on_android():
+        outbox.clear()
     if not keys.started() and not keys.on_android():
         try:
             keys.start()
@@ -91,7 +93,7 @@ async def local_access(request: Request, call_next):
         return JSONResponse(status_code=403, content={"detail": "Origin is not an allowed local application."})
     length = request.headers.get("content-length")
     if length:
-        limit = settings.max_model_bytes if request.method == "POST" and MODEL_IMPORT.fullmatch(request.url.path) else settings.max_upload_bytes
+        limit = settings.max_model_bytes if request.method == "POST" and MODEL_IMPORT.fullmatch(request.url.path) else outbox.LIMIT if android.on_android() and request.url.path == "/api/android/outbox" else settings.max_upload_bytes
         try:
             if int(length) > limit + 1024 * 1024:
                 return JSONResponse(status_code=413, content={"detail": f"Request exceeds the {limit // (1024 * 1024)} MiB upload limit."})

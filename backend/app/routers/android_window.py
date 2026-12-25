@@ -6,7 +6,7 @@ import asyncio
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 
-from ..core import android
+from ..core import android, outbox
 from ..core.cutout import window_cutouts
 from ..core.media import keep_raster, raster_state
 from ..core.models import MODELS, PINNED, model_file
@@ -68,3 +68,12 @@ async def raster_keep(asset_id: str, request: Request):
     if len(body) > settings.max_upload_bytes:
         raise HTTPException(status_code=413, detail="Assets are limited to 64 MiB each.")
     return await asyncio.to_thread(keep_raster, asset_id, body)
+
+
+@router.post("/outbox")
+async def outbox_put(request: Request, name: str = "", batch: str = "", folder: str = ""):
+    _android()
+    try:
+        return {"path": str(await outbox.put(name, request.stream(), batch, folder))}
+    except outbox.TooBig as exc:
+        raise HTTPException(status_code=413, detail=str(exc)) from exc
