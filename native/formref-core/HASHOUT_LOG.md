@@ -34,6 +34,19 @@ Focused v0.2.0 and v0.3.0 log. The complete baseline engine map, protocol limits
 - [Synced notes](#synced-notes)
 - [Window layout](#window-layout)
 - [A window program on Windows](#a-window-program-on-windows)
+- [The view is not history](#the-view-is-not-history)
+
+## The view is not history
+
+- refers-to: `src/session.rs` :: `board.apply`, `board.undo`, `board.redo`
+- kind: fix
+- logged: v0.51.1 · 2026-12-25
+
+The window saves the camera as a `viewport` command after every pan, zoom and Fit View. Each one pushed a copy of the whole board onto the undo stack, so Ctrl+Z undid moves nobody could see, and after 100 of them the real edits were gone. `board.apply` now puts the old viewport into the candidate and compares again: when nothing else differs, the board, its size and its revision are replaced and both stacks are left alone.
+
+The view stays in the document and still raises the revision, because the board file remembers it and other clients follow the revision. The test is on the result, not on the command's name, so a batch that holds only view changes counts too, and a batch that also edits is one ordinary undo step. Undo and redo carry the current viewport into the restored board; a snapshot's own viewport is from before the edit and would throw the view somewhere else at the next opening.
+
+Giving the camera a route of its own was the other way. It would have taken the viewport out of the document and changed the contract.
 
 ## A window program on Windows
 
