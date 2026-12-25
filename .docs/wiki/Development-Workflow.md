@@ -10,7 +10,7 @@ How changes to FormRef are made, checked and merged. The branch model, tags and 
 - **One command table.** Every user action is a command in `frontend/src/app/commands.ts` and `frontend/src/app/commands/`; the menubar (`frontend/src/app/menus.ts`), the right-click menu, the palette, keys and the shortcut sheet all read it ([[Shell]]).
 - **The engine contract.** Read [[Engine-Contract]] before changing a public schema, and update it in the same change.
 - **Versions with dots.** `v0.49.0`, everywhere. The version sites are on [[Releases]].
-- **Commits.** Conventional Commits with the version in the summary, by `nodemode-ai <mackin@nodemode.ai>`, no attribution trailer. The last commit of a release series is `chore(release): X.Y.Z`.
+- **Commits.** Conventional Commits with the version in the summary, no attribution trailer. nodemode-ai's own work is committed as `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased. The last commit of a release series is `chore(release): X.Y.Z`.
 - **Text.** No emoji anywhere and no em dash in markdown; CI checks tracked markdown.
 - **Languages.** A new user-visible string goes into every language table in the same change; `./formref i18n check` reports coverage ([[Languages]]).
 - **Agents.** After changing an MCP tool, the skill or the dock, run `./formref agents sync` ([[Agents-and-MCP]]).

@@ -22,7 +22,7 @@ main ──●──────────●──────────●
 ## Workflow
 
 1. `git switch main && git pull`, then `git switch -c fix/[topic]`.
-2. Commit in small steps with Conventional Commits and the version in the summary, for example `fix(board): keep the tab row in view (0.49.1)`. Every commit has one author and committer, `nodemode-ai <mackin@nodemode.ai>`, with no attribution trailer. No emoji in commit messages.
+2. Commit in small steps with Conventional Commits and the version in the summary, for example `fix(board): keep the tab row in view (0.49.1)`. Every commit of nodemode-ai's own work has one author and committer, `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased. No attribution trailer. No emoji in commit messages.
 3. Push and open a pull request into `main`.
 4. The owner merges with a **merge commit** through `fpush` or `formpr`. Never squash and never rebase-merge.
 
