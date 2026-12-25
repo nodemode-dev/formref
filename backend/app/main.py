@@ -20,6 +20,7 @@ from .routers.clip import router as clip_router
 from .routers.cloud import router as cloud_router
 from .routers.terminal import router as terminal_router
 from .routers.window import router as window_router
+from .routers.window_store import router as window_store_router
 from .routers.android_window import router as android_window_router
 from .routers.commands import PollWatch, router as commands_router
 from .routers.searches import router as searches_router
@@ -195,6 +196,7 @@ app.include_router(clip_router)
 app.include_router(cloud_router)
 app.include_router(terminal_router)
 app.include_router(window_router)
+app.include_router(window_store_router)
 app.include_router(android_window_router)
 app.include_router(commands_router)
 app.include_router(searches_router)

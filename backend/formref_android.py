@@ -18,10 +18,30 @@ CORE = "libformref_core.so"
 _HELD: dict = {}
 
 
-def _free_port() -> int:
+def _free_port(port: int = 0) -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-        probe.bind(("127.0.0.1", 0))
+        if port:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        probe.bind(("127.0.0.1", port))
         return probe.getsockname()[1]
+
+
+def _steady_port(folder: Path) -> int:
+    """The port of the last start when it is free, else a new one, kept for the next start: a WebView keeps settings by address."""
+    folder.mkdir(parents=True, exist_ok=True)
+    kept = folder / "window-port.txt"
+    try:
+        port = int(kept.read_text(encoding="utf-8"))
+        if 1024 <= port <= 65535:
+            return _free_port(port)
+    except (OSError, ValueError):
+        pass
+    port = _free_port()
+    try:
+        kept.write_text(str(port), encoding="utf-8")
+    except OSError:
+        pass
+    return port
 
 
 def _environment(home: str, native_dir: str, port: int) -> Path:
@@ -48,7 +68,7 @@ def start(home: str, native_dir: str, secret_key=None) -> str:
         return _HELD["address"]
     if secret_key is None:
         raise RuntimeError("the app gave the engine no data key from the Android Keystore, so saved keys cannot be opened")
-    port = _free_port()
+    port = _steady_port(Path(home) / "FormRef")
     data = _environment(home, native_dir, port)
     if not Path(os.environ["FORMREF_ENGINE_PATH"]).is_file():
         raise RuntimeError(f"the board engine {CORE} is not in this build")
@@ -83,8 +103,17 @@ def start(home: str, native_dir: str, secret_key=None) -> str:
             raise RuntimeError(f"the engine did not start within {int(START_LIMIT)} seconds")
         time.sleep(0.05)
     log.info("android engine serving on 127.0.0.1:%s with data in %s", port, data)
-    _HELD.update(server=server, thread=thread, address=f"http://127.0.0.1:{port}\n{window_key.KEY}")
+    _HELD.update(server=server, thread=thread, data=data, address=f"http://127.0.0.1:{port}\n{window_key.KEY}")
     return _HELD["address"]
+
+
+def window_script() -> str:
+    """The script that keeps the window's settings, made fresh for each new WebView and added before loadUrl."""
+    if not _HELD.get("address"):
+        return ""
+    from app.core import window_store
+
+    return window_store.script(_HELD["data"], _HELD["address"].split("\n", 1)[0])
 
 
 def alive() -> bool:
