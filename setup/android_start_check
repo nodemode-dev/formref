@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Starts the Android engine twice, the way the app does, and fails when it does not start or answers with an error.
+
+  python3.13 setup/android_start_check [--core FORMREF_CORE] [FOLDER]
+
+FOLDER is the engine as setup/build_android stages it (app, formref_android.py, formref_res); without it, backend and
+the built window are used, or a stand-in page when the window is not built. FORMREF_CORE is the board engine built for
+this computer, native/formref-core/target/release/formref-core by default.
+
+The Python that runs this has the packages of backend/requirements_android.txt and no others: a package that only came
+along with another one is a fault. Python files and data are put where Chaquopy puts them: a top-level package is on disk
+only once it has been imported (issue 29). The first engine is killed without a goodbye, as Android does it, and the lock
+it leaves then names a process that is alive. Each engine is also closed and opened twice in its own process, as the app
+does when it is left and opened again.
+"""
+
+import importlib.abc
+import importlib.metadata
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LISTED = ROOT / "backend" / "requirements_android.txt"
+CORE_NAME = "libformref_core.so"
+TOOLS = {"pip", "setuptools", "wheel"}
+LIMIT = 240
+MARK = "start-check-0000"
+STAND_IN = "<!doctype html><title>FormRef</title><p>The window is not built.</p>"
+
+
+def packages() -> list[str]:
+    sys.path.insert(0, str(ROOT / "setup"))
+    import no_telemetry
+
+    want = {}
+    for line in LISTED.read_text(encoding="utf-8").splitlines():
+        name, _, version = line.split("#", 1)[0].strip().partition("==")
+        if name:
+            want[no_telemetry.plain(name)] = version
+    have = {no_telemetry.plain(d.metadata["Name"]): d.version for d in importlib.metadata.distributions()}
+    wrong = [f"{name} is a package that reports about people or their use" for name in no_telemetry.reporting([*want, *have])]
+    for name, version in sorted(have.items()):
+        if name not in want and name not in TOOLS:
+            wrong.append(f"{name} {version} is installed but {LISTED.name} does not list it")
+    for name, version in sorted(want.items()):
+        if have.get(name) != version:
+            wrong.append(f"{LISTED.name} lists {name} {version}, but this Python has {have.get(name) or 'none'}")
+    return wrong
+
+
+class Carried(importlib.abc.MetaPathFinder):
+    """Chaquopy's rule: what the APK carries stays inside it, and a top-level package is unpacked when it is first imported."""
+
+    def __init__(self, carried: Path, disk: Path) -> None:
+        self.carried, self.disk = carried, disk
+        for folder in carried.iterdir():
+            if folder.is_dir() and not (folder / "__init__.py").is_file():
+                shutil.copytree(folder, disk / folder.name)
+
+    def find_spec(self, name, path=None, target=None):
+        if path is None:
+            if (self.carried / name / "__init__.py").is_file():
+                shutil.copytree(self.carried / name, self.disk / name, dirs_exist_ok=True)
+            elif (self.carried / f"{name}.py").is_file():
+                shutil.copy2(self.carried / f"{name}.py", self.disk)
+            importlib.invalidate_caches()
+        return None
+
+
+def engine(carried: str, home: str, native: str, disk: str, turn: str) -> None:
+    import platform
+    import sysconfig
+
+    sysconfig.get_config_vars()
+    platform.uname()
+    started = subprocess.Popen
+
+    def refused(*_args, **_named):
+        raise PermissionError(13, "Permission denied")
+
+    class OnlyCarried(started):
+        def __init__(self, args, *more, **named):
+            program = args if isinstance(args, (str, bytes)) else args[0]
+            if str(program) != str(Path(native) / CORE_NAME):
+                raise FileNotFoundError(2, "No such file or directory", str(program))
+            super().__init__(args, *more, **named)
+
+    sys.platform = "android"
+    sys.executable = ""
+    os.link = refused
+    shutil.which = lambda *_args, **_named: None
+    subprocess.Popen = OnlyCarried
+    sys.path.insert(0, disk)
+    sys.meta_path.insert(0, Carried(Path(carried), Path(disk)))
+    import formref_android
+
+    address, key = formref_android.start(home, native, b"k" * 32).split("\n")
+    wrong: list[str] = []
+
+    def ask(method: str, path: str, body: dict | None = None, want: int | None = 200):
+        request = urllib.request.Request(address + path, method=method, data=None if body is None else json.dumps(body).encode(),
+                                         headers={"x-formref-window-key": key, "origin": address, "content-type": "application/json"})
+        try:
+            with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=60) as reply:
+                status, raw, kind = reply.status, reply.read(), reply.headers.get("content-type", "")
+        except urllib.error.HTTPError as error:
+            status, raw, kind = error.code, error.read(), error.headers.get("content-type", "")
+        if (status >= 500 and status != 501) or (want is not None and status != want):
+            wrong.append(f"{method} {path} answered {status}: {raw[:300].decode('utf-8', 'replace')}")
+        return json.loads(raw) if "json" in kind else {} if want is None else (raw, kind)
+
+    window = ask("GET", "/")
+    page, kind = window if isinstance(window, tuple) else (b"", "json")
+    if not kind.startswith("text/html"):
+        wrong.append("the window's page is not there")
+    else:
+        for file in sorted(set(re.findall(r'(?:src|href)="(/[^"/][^"]*\.(?:js|css|png|svg))"', page.decode("utf-8")))):
+            answer = ask("GET", file)
+            if isinstance(answer, tuple) and answer[1].startswith("text/html"):
+                wrong.append(f"the window's file {file} is not there")
+    from app.main import app
+
+    plain = [path for path, ways in app.openapi()["paths"].items() if "get" in ways and "{" not in path]
+    for path in plain:
+        ask("GET", path, want=None)
+    for path in ("/api/health", "/api/capabilities", "/api/boards", "/api/session", "/api/preferences", "/api/models", "/api/agent/runners",
+                 "/api/agent/settings", "/api/agent/providers", "/api/claudecode", "/api/chat"):
+        ask("GET", path)
+    if turn == "1":
+        board = ask("POST", "/api/boards", {"title": MARK}, 201)["board"]["id"]
+        note = {"id": "n1", "kind": "note", "x": 0, "y": 0, "width": 200, "height": 120, "data": {"text": "Start check"}}
+        ask("POST", f"/api/boards/{board}/commands", {"command": {"type": "add", "items": [note]}})
+        ask("POST", "/api/agent/providers/openai/key", {"key": MARK})
+    else:
+        board = next((row["id"] for row in ask("GET", "/api/boards") if row["title"] == MARK and row["item_count"] == 1), "")
+        if not board:
+            wrong.append("the board saved in the first start is gone")
+        if MARK[-4:] not in json.dumps(ask("GET", "/api/agent/providers").get("keys")):
+            wrong.append("the key saved in the first start is gone")
+    for kind in ask("GET", "/api/capabilities").get("exports", []) if board else []:
+        ask("GET", f"/api/boards/{board}/export?format={urllib.parse.quote(kind)}", want=None if kind == "images" or kind.startswith("pdf") else 200)
+    for demo in sorted((Path(disk) / "formref_res" / "frontend" / "dist" / "demos").glob("*/board.formref")):
+        opened = ask("POST", f"/api/demos/{demo.parent.name}/open", want=201)
+        if isinstance(opened, dict) and "board" in opened:
+            ask("GET", f"/api/boards/{opened['board']['id']}/export?format=png")
+    for _ in range(2):
+        formref_android.stop()
+        address, key = formref_android.start(home, native, b"k" * 32).split("\n")
+        ask("GET", "/")
+        ask("GET", f"/api/boards/{board}")
+    print("RESULT " + json.dumps({"plain": len(plain), "wrong": wrong}), flush=True)
+    time.sleep(LIMIT)
+
+
+def once(turn: str, carried: Path, home: Path, native: Path, scratch: Path) -> list[str]:
+    disk = scratch / f"disk-{turn}"
+    disk.mkdir()
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("FORMREF_", "FORM_", "XDG_"))}
+    env.update(PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(scratch))
+    env.pop("PYTHONPATH", None)
+    said = scratch / f"start-{turn}.log"
+    with open(said, "wb") as log:
+        child = subprocess.Popen([sys.executable, __file__, "--engine", str(carried), str(home), str(native), str(disk), turn], stdout=subprocess.PIPE,
+                                 stderr=log, stdin=subprocess.DEVNULL, env=env, cwd=home)
+        stop = threading.Timer(LIMIT, child.kill)
+        stop.start()
+        try:
+            found = next((line for line in child.stdout if line.startswith(b"RESULT ")), None)
+        finally:
+            stop.cancel()
+            child.kill()
+            child.wait()
+            child.stdout.close()
+    lines = said.read_text(encoding="utf-8", errors="replace").strip().splitlines()
+    if found is None:
+        return ["the engine did not start or did not finish", *lines[-25:]]
+    result = json.loads(found[7:])
+    if result["wrong"] or any(line.startswith("Traceback ") for line in lines):
+        return [*(result["wrong"] or ["the engine logged an error"]), *lines[-25:]]
+    print(f"start {turn}: the window, {result['plain']} plain routes, a board and its exports, no fault", flush=True)
+    return []
+
+
+def staged(scratch: Path) -> Path:
+    carried = scratch / "carried"
+    dist = carried / "formref_res" / "frontend" / "dist"
+    shutil.copytree(ROOT / "backend" / "app", carried / "app", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy2(ROOT / "backend" / "formref_android.py", carried)
+    if (ROOT / "frontend" / "dist" / "index.html").is_file():
+        shutil.copytree(ROOT / "frontend" / "dist", dist)
+    else:
+        shutil.copytree(ROOT / "frontend" / "public", dist)
+        (dist / "index.html").write_text(STAND_IN, encoding="utf-8")
+        print("The window is not built, so a stand-in page is used.", flush=True)
+    (carried / "formref_res" / "__init__.py").touch()
+    shutil.copy2(ROOT / "THIRD-PARTY-NOTICES.txt", carried / "formref_res")
+    return carried
+
+
+def main() -> int:
+    words = sys.argv[1:]
+    core = ROOT / "native" / "formref-core" / "target" / "release" / "formref-core"
+    if words[:1] == ["--core"]:
+        core, words = Path(words[1]).resolve(), words[2:]
+    if not core.is_file():
+        print(f"{core} is not there. Build it with: cargo build --release --locked --manifest-path native/formref-core/Cargo.toml", file=sys.stderr)
+        return 1
+    wrong = packages()
+    with tempfile.TemporaryDirectory(prefix="formref-start-") as folder:
+        scratch = Path(folder)
+        home, native = scratch / "files", scratch / "native"
+        home.mkdir()
+        native.mkdir()
+        shutil.copy2(core, native / CORE_NAME)
+        carried = Path(words[0]).resolve() if words else staged(scratch)
+        for turn in ("1", "2"):
+            if wrong:
+                break
+            wrong = [f"start {turn}: {line}" for line in once(turn, carried, home, native, scratch)]
+            if turn == "1" and not wrong:
+                lock = home / "FormRef" / "engine.lock"
+                if not lock.is_file():
+                    wrong = ["the killed engine left no lock, so the second start would prove nothing"]
+                else:
+                    lock.write_text(json.dumps({"pid": os.getpid()}), encoding="utf-8")
+    if wrong:
+        print("\n".join(["The Android engine does not start as it should.", *wrong]), file=sys.stderr)
+        return 1
+    print("The Android engine starts, also after a kill.")
+    return 0
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--engine"]:
+        engine(*sys.argv[2:7])
+    else:
+        sys.exit(main())

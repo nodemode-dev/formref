@@ -16,6 +16,9 @@
 # cmdline-tools/latest/bin), Node 22 with npm, Python 3.13 as python3.13 (Chaquopy's build Python must match the app's),
 # and Rust with the aarch64-linux-android target. The NDK is installed here unless NDK_HOME already names one.
 #
+# Before the APK, setup/android_start_check starts the staged engine on this computer with only the packages the APK carries.
+# FORMREF_ANDROID_CHECK_PYTHON names a Python 3.13 that has exactly backend/requirements_android.txt, to skip installing them.
+#
 # The APK is signed with the family's release key when FORMAI_ANDROID_KEYSTORE (a path), FORMAI_ANDROID_KEYSTORE_PASSWORD,
 # FORMAI_ANDROID_KEY_ALIAS and FORMAI_ANDROID_KEY_PASSWORD are set (FORMREF_ANDROID_* and FORMPDF_ANDROID_* are read as
 # fallbacks), and with Android's debug key otherwise. It installs on Android 14 (API 34) and newer.
@@ -98,6 +101,17 @@ say "5 of 6: the notices for what the APK carries"
   --find-links "$STAGE/wheels" --extra-index-url https://chaquo.com/pypi-13.1 \
   -r backend/requirements_android.txt
 "$STAGE/venv/bin/python" setup/notices_android.py --site "$STAGE/site" --python "$CHAQUOPY_PYTHON" --window "$WIN" --desktop THIRD-PARTY-NOTICES.txt --out "$RES/THIRD-PARTY-NOTICES.txt"
+
+say "the staged engine starts with only the packages the APK carries (NumPy 1.26 compiles here the first time)"
+check="${FORMREF_ANDROID_CHECK_PYTHON:-}"
+if [ -z "$check" ]; then
+  rm -rf "$STAGE/check"
+  python3.13 -m venv "$STAGE/check"
+  check="$STAGE/check/bin/python"
+  "$check" -m pip install -q --disable-pip-version-check -r backend/requirements_android.txt
+fi
+CARGO_TARGET_DIR="$STAGE/core-target" cargo build --locked --release --manifest-path native/formref-core/Cargo.toml
+"$check" setup/android_start_check --core "$STAGE/core-target/release/formref-core" "$STAGE/python" || fail "the engine does not start as it would on Android; the lines above say why"
 
 say "6 of 6: the APK"
 export ANDROID_SDK_ROOT="$SDK" ANDROID_HOME="$SDK"
