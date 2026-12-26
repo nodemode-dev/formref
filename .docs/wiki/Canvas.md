@@ -31,7 +31,7 @@ Remove Background (Images menu or the inspector) makes the background transparen
 | Subject (Auto) | Person, else Object | | FormCut's rule: the person matte when it covers at least one percent of the image, otherwise the object one |
 | Click to select | SAM 2.1 Hiera Tiny | about 150 MB | the one thing you point at: Pick points on the image, click what to keep, Alt-click what to leave out (up to 16), then Remove |
 
-A model other than Object downloads when you press Download; each file is checked against its published SHA-256 and discarded if it differs. On a machine that cannot reach GitHub or Hugging Face, Import file takes the same files from elsewhere, checked the same way. Models live in `models/` in the data folder and run through ONNX Runtime on the best processor present (Core ML, DirectML or CUDA when available, else the CPU).
+A model other than Object downloads when you press Download; each file is checked against its published SHA-256 and discarded if it differs. On a machine that cannot reach GitHub or Hugging Face, Import file takes the same files from elsewhere, checked the same way. Models live in `models/` in the data folder and run through ONNX Runtime on the best processor present (Core ML, DirectML or CUDA when available, else the CPU). ONNX Runtime 1.31 is Microsoft's library and reports usage to Microsoft by default on Linux and macOS; since v0.51.0 FormRef switches that off before it loads the library.
 
 Align, distribute, pack and normalize operate on engine-selected IDs. Locked content is protected from mutating layout commands; unlock intentionally before rearranging it. A group transform operates about shared bounds, and a completed user operation should produce one undo step.
 

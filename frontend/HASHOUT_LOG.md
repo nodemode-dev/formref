@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.51.0 · Android's sheets, the live link, fingers and the keyboard](#v0510--androids-sheets-the-live-link-fingers-and-the-keyboard)
 - [v0.50.2 · Right-click does not open the browser's menu](#v0502--right-click-does-not-open-the-browsers-menu)
 - [v0.50.0 · The family's gear, themes, tour, lists, menus and Home's seam](#v0500--the-familys-gear-themes-tour-lists-menus-and-homes-seam)
 - [after v0.49.0 · Vite 8.3.8, no version change](#after-v0490--vite-838-no-version-change)
@@ -92,6 +93,26 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.51.0 · Android's sheets, the live link, fingers and the keyboard
+
+- refers-to: `src/lib/android.ts`; `src/app/save-file.ts`, `src/lib/live.ts`, `src/lib/turn-stream.ts`, `src/app/touch.ts`, `src/ui/finger.ts`, `src/ui/typing.ts` (new); `src/app/commands/file.ts`, `bindings.ts`, `catalogue.ts`, `editor.ts`, `gestures.ts`, `direct-select.ts`, `crop-mode.ts`, `lasso.ts`, `measure.ts`, `tag-suggest.ts`, `window-work.ts`; `src/ui/menu.ts`, `context-menu.ts`, `prefs-window.ts`, `source-editor.ts`, `dock.ts`, `panels/agent.ts`; `src/styles/android.css`, `prefs.css`; `src/lib/i18n/tables`
+- kind: fix
+- logged: v0.51.0 · 2026-12-25 · issue #29
+
+Saving. `download()` fetches the file, puts it in the engine's Outbox and hands the path to the shell, so a refusal is told in the engine's own words. The notice "Saved NAME." comes after the shell's answer; a cancel says nothing. Several pictures make one folder with one sheet, because a second sheet closes the first and only the last picture could be saved. A board is sent as plain bytes, not zip, which is meant to stop Android adding `.zip` to `.formref`.
+
+The live link. `BoardLink` asks its stream for an answer on return, after 17 s of silence while visible, and 1.5 s after an own command the stream did not echo. No answer in 3 s replaces the stream without flashing the connection text. If the page itself was asleep it asks again first, since its own timers then lie. A turn that is quiet for 8 s is read on from its last event; the message is never sent twice.
+
+The keyboard. It makes the page shorter, and everything that closed on resize closed under the person's hands. On Android menus, tag suggestions and Preferences close on a change of width and are fitted again on a change of height. A field on the board is kept in view by moving the board, never by scrolling it, or the pointer would be out of step.
+
+Fingers. `reach()` gives a finger 22 px and the nearest handle; the mouse keeps its own reach. A finger 16 px outside the crop frame used to apply the crop. The second finger cancels what the first began, without a change to the board, and the two move and zoom.
+
+Layout. Up to 980 px wide the inspector and the agent panel could not be reached, and up to 650 px the boards panel. On Android they lie over the board there and start closed; that state is not saved. In `prefs.css` a missing space in `calc()` made the height invalid, so Preferences ran off the page below 760 px, on computers too.
+
+pdf.js does not run in WebView 113 without its legacy build and `Promise.withResolvers`. An older WebView gets that function here and reads the PDF without a worker, since a worker would lack it too.
+
+Left open: requests have no time limit, so a board command on a dying connection holds up the ones after it. Boards made elsewhere do not appear live in the list; it is read again when a link was replaced. Several texts still say Esc, right-click or Scroll to zoom on a tablet. Without a keyboard, crop on the board has no Cancel and an open pen path cannot be ended with Enter.
 
 ## v0.50.2 · Right-click does not open the browser's menu
 

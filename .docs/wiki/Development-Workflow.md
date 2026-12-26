@@ -27,11 +27,12 @@ Branch from `main` (`feat/[topic]`, `fix/[topic]`, `docs/[topic]`, `chore/[topic
 | --- | --- |
 | `frontend` | `npm ci`, `npm audit`, `npm run build` |
 | `backend` | Installs the service, byte-compiles it, boots it and probes it |
-| `test` | `cargo test --locked` and `cargo build --release --locked` for the board engine, the service's pytest suites (family layers, MCP, the terminal socket, boards, iStack and the clipper), and `setup/notices.py --check` |
+| `test` | `cargo test --locked` and `cargo build --release --locked` for the board engine, the service's pytest suites (family layers, MCP, the terminal socket, boards, iStack and the clipper), `setup/notices.py --check`, and `setup/no_telemetry.py`, which fails when a telemetry package would ship or ONNX Runtime is loaded with its reports on |
+| `android-start` | `setup/android_start_check` on Python 3.13 with only Android's packages: the engine starts as it would inside the app, then again after a kill |
 | `window` | Builds the board engine and the window, then the window smoke test in `frontend/tests/window` with Playwright |
 | `scripts` | Shell syntax of every script, and no em dash or emoji in tracked markdown |
 
-`.github/workflows/wiki.yml` publishes `.docs/wiki/` to the GitHub wiki after a push to `main` that touches it. There is no Android workflow here: formcompiler builds the APK.
+`.github/workflows/wiki.yml` publishes `.docs/wiki/` to the GitHub wiki after a push to `main` that touches it. No APK is built here: formcompiler does that.
 
 ## Related
 
