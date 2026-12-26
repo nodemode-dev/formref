@@ -765,6 +765,7 @@
  "Generated export exceeds the 16 MiB MCP inline limit; use its download URL.": "A exportação gerada excede o limite inline de 16 MiB do MCP; use o URL de download.",
  "Georgia, serif": "Georgia, serif",
  "Gill Sans": "Gill Sans",
+ "FormRef could not reach that address ({0}). Check the connection and try again.": "O FormRef não conseguiu acessar esse endereço ({0}). Verifique a conexão e tente novamente.",
  "Give one http or https address.": "Informe um endereço http ou https.",
  "Give your ideas room to grow.": "Dê espaço para suas ideias crescerem.",
  "Google Drive": "Google Drive",

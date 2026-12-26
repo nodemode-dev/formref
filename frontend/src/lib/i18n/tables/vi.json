@@ -765,6 +765,7 @@
  "Generated export exceeds the 16 MiB MCP inline limit; use its download URL.": "Bản xuất được tạo vượt quá giới hạn nội tuyến MCP 16 MiB; hãy dùng URL tải xuống của nó.",
  "Georgia, serif": "Georgia, serif",
  "Gill Sans": "Gill Sans",
+ "FormRef could not reach that address ({0}). Check the connection and try again.": "FormRef không thể kết nối tới địa chỉ đó ({0}). Hãy kiểm tra kết nối rồi thử lại.",
  "Give one http or https address.": "Hãy cung cấp một địa chỉ http hoặc https.",
  "Give your ideas room to grow.": "Hãy cho ý tưởng của bạn chỗ để lớn lên.",
  "Google Drive": "Google Drive",

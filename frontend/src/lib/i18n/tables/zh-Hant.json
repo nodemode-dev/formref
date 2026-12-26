@@ -765,6 +765,7 @@
  "Generated export exceeds the 16 MiB MCP inline limit; use its download URL.": "產生的匯出內容超過 16 MiB 的 MCP 內嵌限制；請使用其下載網址。",
  "Georgia, serif": "Georgia, serif",
  "Gill Sans": "Gill Sans",
+ "FormRef could not reach that address ({0}). Check the connection and try again.": "FormRef 無法連線到該網址（{0}）。請檢查網路連線後再試一次。",
  "Give one http or https address.": "請提供一個 http 或 https 網址。",
  "Give your ideas room to grow.": "給你的想法留出成長的空間。",
  "Google Drive": "Google Drive",

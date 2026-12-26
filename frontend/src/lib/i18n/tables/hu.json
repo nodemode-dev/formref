@@ -765,6 +765,7 @@
  "Generated export exceeds the 16 MiB MCP inline limit; use its download URL.": "A generált export meghaladja a 16 MiB-os MCP inline korlátot; használd a letöltési URL-jét.",
  "Georgia, serif": "Georgia, serif",
  "Gill Sans": "Gill Sans",
+ "FormRef could not reach that address ({0}). Check the connection and try again.": "A FormRef nem érte el ezt a címet ({0}). Ellenőrizd a kapcsolatot, és próbáld újra.",
  "Give one http or https address.": "Adj meg egy http vagy https címet.",
  "Give your ideas room to grow.": "Adj teret az ötleteidnek a növekedéshez.",
  "Google Drive": "Google Drive",
