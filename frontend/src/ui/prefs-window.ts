@@ -1,4 +1,6 @@
 import { icon } from './icons';
+import { onAndroid } from '../lib/android';
+import { typingIn } from './typing';
 
 const RAIL_KEY = 'formref.prefsRailCollapsed';
 const SPOT_KEY = 'formref.prefsSpot';
@@ -108,7 +110,13 @@ export class PrefsWindow {
     this.pages.addEventListener('scroll', () => { if (scrim.open) this.scrollTop = this.pages.scrollTop; this.queueSpy(); }, { passive: true });
     this.nav.addEventListener('scroll', () => this.queueWire(false), { passive: true });
     new ResizeObserver(() => this.draw()).observe(this.frame);
-    window.addEventListener('resize', () => this.queueWire());
+    window.addEventListener('resize', () => {
+      this.queueWire();
+      if (!onAndroid() || !scrim.open) return;
+      const spot = this.spot;
+      this.moveFrame(typingIn(this.frame) ? 0 : spot.x, typingIn(this.frame) ? 0 : spot.y);
+      this.spot = spot;
+    });
     if (order.length) this.markSection(order[0]);
   }
 

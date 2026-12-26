@@ -103,13 +103,15 @@ stage.addEventListener('pointermove', event => {
   paint(current);
 }, true);
 
-stage.addEventListener('pointerup', event => {
+function finish(event: PointerEvent): void {
   if (!active || !current) return;
   event.stopImmediatePropagation();
   const done = current; current = null;
-  if (length(done) * S.camera.zoom < 3) { segments.splice(segments.indexOf(done), 1); done.line.remove(); done.ends.forEach(c => c.remove()); done.label.remove(); }
+  if (event.type === 'pointercancel' || length(done) * S.camera.zoom < 3) { segments.splice(segments.indexOf(done), 1); done.line.remove(); done.ends.forEach(c => c.remove()); done.label.remove(); }
   segments.forEach(paint);
-}, true);
+}
+stage.addEventListener('pointerup', finish, true);
+stage.addEventListener('pointercancel', finish, true);
 
 window.addEventListener('keydown', event => {
   if (active && event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); stop(); }

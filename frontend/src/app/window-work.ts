@@ -41,8 +41,24 @@ function canvas(width: number, height: number): [HTMLCanvasElement, CanvasRender
 type PdfLib = typeof import('pdfjs-dist');
 let pdfLib: Promise<PdfLib> | null = null;
 
+/** pdf.js needs Promise.withResolvers, which came with Chrome 119. An older WebView gets it here and reads the PDF without a worker, since a worker would lack it too. */
+async function loadPdfLib(): Promise<PdfLib> {
+  const promises = Promise as unknown as { withResolvers?: () => object };
+  if (!promises.withResolvers) {
+    promises.withResolvers = () => {
+      let resolve, reject;
+      const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
+      return { promise, resolve, reject };
+    };
+    (globalThis as { pdfjsWorker?: unknown }).pdfjsWorker = await library('pdfjs/pdf.worker.min.mjs');
+  }
+  const loaded = await library<PdfLib>('pdfjs/pdf.min.mjs');
+  loaded.GlobalWorkerOptions.workerSrc = `${WINDOW}pdfjs/pdf.worker.min.mjs`;
+  return loaded;
+}
+
 async function openPdf(asset: string) {
-  const lib = await (pdfLib ??= library<PdfLib>('pdfjs/pdf.min.mjs').then(loaded => { loaded.GlobalWorkerOptions.workerSrc = `${WINDOW}pdfjs/pdf.worker.min.mjs`; return loaded; }));
+  const lib = await (pdfLib ??= loadPdfLib());
   try {
     return await lib.getDocument({
       data: new Uint8Array(await bytes(asset)), enableXfa: false,

@@ -83,7 +83,8 @@ tar -C frontend/dist --exclude='*.map' -cf - . | tar -C "$RES/frontend/dist" -xf
 WIN="$RES/frontend/dist/window"
 NM="frontend/node_modules"
 mkdir -p "$WIN/pdfjs/wasm" "$WIN/ort" "$WIN/resvg"
-cp "$NM/pdfjs-dist/build/pdf.min.mjs" "$NM/pdfjs-dist/build/pdf.worker.min.mjs" "$NM/pdfjs-dist/LICENSE" "$WIN/pdfjs/"
+# The legacy build: the other one calls functions that came with Chrome 145, and a device can still have WebView 113.
+cp "$NM/pdfjs-dist/legacy/build/pdf.min.mjs" "$NM/pdfjs-dist/legacy/build/pdf.worker.min.mjs" "$NM/pdfjs-dist/LICENSE" "$WIN/pdfjs/"
 cp -R "$NM/pdfjs-dist/cmaps" "$WIN/pdfjs/"
 # The Foxit faces only: pdf.js's Liberation Sans is GPL-2.0 with a font exception, so it stays out and pdf.js draws
 # those standard fonts with the device's own sans-serif instead.

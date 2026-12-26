@@ -2,6 +2,7 @@ import { api } from '../lib/api';
 import { newItem, uid } from '../lib/types';
 import { itemBounds } from '../lib/geometry';
 import { ContextMenu } from '../ui/context-menu';
+import { byFinger, nearestHandle, reach } from '../ui/finger';
 import { STACK_W, STACK_H } from '../ui/scene';
 import {
   $, S, applyState, colorPicker, descendants, execute, expanded, fit, matches, open, openEditor,
@@ -21,6 +22,8 @@ import { clearDropHighlight, highlightDrop, moveCommands } from './drop-into';
 
 export const menu = new ContextMenu($('overlay-root'));
 
+const still = () => (byFinger() ? 8 : 3);
+
 function gestureDelta(g: Gesture) {
   let dx = g.current.x - g.start.x;
   let dy = g.current.y - g.start.y;
@@ -38,7 +41,7 @@ const erased = new Set<string>();
 
 function eraseAt(point: { x: number; y: number }) {
   if (!S.state) return;
-  const radius = 8 / S.camera.zoom;
+  const radius = reach(8) / S.camera.zoom;
   for (const item of S.state.board.items) {
     if (item.kind !== 'stroke' || item.locked || item.hidden || erased.has(item.id)) continue;
     const cx = item.x + item.width / 2;
@@ -80,9 +83,11 @@ stage.addEventListener('pointerdown', event => {
   if (editing?.isContentEditable && stage.contains(editing)) editing.blur();
   const p = worldPoint(event);
   const screen = { x: event.clientX, y: event.clientY };
-  const element = target.closest<HTMLElement>('.board-item');
+  const under = target.closest<HTMLElement>('.board-item');
+  const near = S.tool === 'select' ? nearestHandle(stage.querySelectorAll<HTMLElement>('.board-item.selected:not(.locked) > [data-handle]'), event, under) : null;
+  const element = near?.closest<HTMLElement>('.board-item') ?? under;
   const item = S.state.board.items.find(i => i.id === element?.dataset.id);
-  const connection = target.closest<SVGPathElement>('[data-connection]');
+  const connection = near ? null : target.closest<SVGPathElement>('[data-connection]');
   if (S.tool === 'sample') { event.preventDefault(); colorPicker.pick(item, p, element); return; }
   if (connection) {
     setSelection([]);
@@ -128,7 +133,7 @@ stage.addEventListener('pointerdown', event => {
     if (!selection.has(item.id)) setSelection(group);
     const involved = descendants(selected());
     if (involved.some(i => i.locked)) return;
-    const handle = target.closest<HTMLElement>('[data-handle]')?.dataset.handle;
+    const handle = (near ?? target.closest<HTMLElement>('[data-handle]'))?.dataset.handle;
     const type = handle === 'resize' ? 'resize' : handle === 'rotate' ? 'rotate' : 'move';
     S.gesture = {
       type, ...base,
@@ -160,7 +165,7 @@ stage.addEventListener('pointermove', event => {
   g.current = S.pointer;
   const { dx, dy } = gestureDelta(g);
   if (g.type === 'move' && !stage.hasPointerCapture(event.pointerId)) {
-    if (Math.hypot(event.clientX - g.screen.x, event.clientY - g.screen.y) < 3) return;
+    if (Math.hypot(event.clientX - g.screen.x, event.clientY - g.screen.y) < still()) return;
     stage.setPointerCapture(event.pointerId);
     stage.classList.add('dragging');
   }
@@ -238,7 +243,7 @@ function endGesture(event: PointerEvent, cancel = false) {
   }
   const { dx, dy } = gestureDelta(g);
   if (g.type === 'pan') rememberCamera();
-  else if (g.type === 'move' && Math.hypot((g.current.x - g.start.x) * S.camera.zoom, (g.current.y - g.start.y) * S.camera.zoom) >= 3) {
+  else if (g.type === 'move' && Math.hypot((g.current.x - g.start.x) * S.camera.zoom, (g.current.y - g.start.y) * S.camera.zoom) >= still()) {
     void execute(moveCommands(g.items, dx, dy, g.current));
   } else if (g.type === 'move') scene.render(S.state.board, selection, matches);
   else if (g.type === 'resize' || g.type === 'rotate') {

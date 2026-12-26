@@ -1,6 +1,7 @@
 import { icon } from './icons';
 import { onLanguage, t } from '../lib/i18n';
 import { rootZoom } from '../lib/ui-scale';
+import { onWindowResize } from './typing';
 
 /** A command id, a separator, or a submenu of further items. */
 export type MenuItem = string | '-' | SubMenu;
@@ -238,6 +239,14 @@ export class PopupMenu {
     for (const s of this.subs) { setText(q(s.node, '.menu-label'), t(s.sub.label)); s.menu.relabel(); }
   }
 
+  refit(): void {
+    const floor = this.root().floor ?? MENU_PAD;
+    this.panel.style.maxHeight = `${menuCap(floor)}px`;
+    this.panel.style.top = `${Math.round(Math.max(floor, Math.min(parseFloat(this.panel.style.top), viewH() - this.panel.offsetHeight - MENU_PAD)))}px`;
+    this.showMore();
+    this.openSub?.refit();
+  }
+
   close(): void {
     this.closeSub();
     if (this.panel.hidden) return;
@@ -272,11 +281,15 @@ export class MenuBar {
         }
       };
       btn.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || e.pointerType === 'touch') return;
         e.preventDefault();
         if (this.openIndex === idx) this.close(); else this.open(idx);
       });
-      btn.addEventListener('pointerenter', () => { if (this.openIndex >= 0 && this.openIndex !== idx) this.open(idx); });
+      btn.addEventListener('click', (e) => {
+        if ((e as PointerEvent).pointerType !== 'touch') return;
+        if (this.openIndex === idx) this.close(); else this.open(idx);
+      });
+      btn.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch' && this.openIndex >= 0 && this.openIndex !== idx) this.open(idx); });
       this.bars.push({ btn, menu, def });
     }
     document.addEventListener('pointerdown', (e) => {
@@ -286,7 +299,7 @@ export class MenuBar {
       if (!m.menu.contains(target) && !m.btn.contains(target)) this.close();
     }, true);
     window.addEventListener('blur', () => this.close());
-    window.addEventListener('resize', () => this.close());
+    onWindowResize(() => this.close(), () => { if (this.openIndex >= 0) this.bars[this.openIndex].menu.refit(); });
     document.addEventListener('keydown', (e) => this.key(e), true);
     document.addEventListener('keyup', (e) => this.altUp(e), true);
     document.addEventListener('pointerdown', () => { this.altLone = false; }, true);

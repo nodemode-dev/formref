@@ -72,7 +72,7 @@
 .prefs-group .inline-field > .button { flex: none; width: calc(var(--space-7) * 4); }
 .prefs-group .inline-field input, .prefs-group .cloud-service input[type="text"], .prefs-group .cloud-service input[type="password"] { height: 30px; font-size: 12px; }
 @container page (max-width: 760px) {
-  .prefs-dlg { --prefs-rail-h: 56px; width: calc(100cqw - var(--space-4)); height: min(780px, calc(100cqh -var(--prefs-rail-h) - var(--space-4) - var(--space-4))); margin: calc(var(--prefs-rail-h) + var(--space-4)) 0 0; }
+  .prefs-dlg { --prefs-rail-h: 56px; width: calc(100cqw - var(--space-4)); height: min(780px, calc(100cqh - var(--prefs-rail-h) - var(--space-4) - var(--space-4))); margin: calc(var(--prefs-rail-h) + var(--space-4)) 0 0; }
   .prefs-rail, .prefs-dlg.is-rail-collapsed .prefs-rail { top: auto; right: 0; bottom: calc(100% + var(--space-4)); left: 0; flex-direction: row; width: auto; height: var(--prefs-rail-h); max-height: none; padding: var(--space-1); }
   .prefs-nav, .prefs-dlg.is-rail-collapsed .prefs-nav { flex-direction: row; align-items: center; padding: var(--space-1); overflow-x: auto; overflow-y: hidden; }
   .prefs-railtab, .prefs-dlg.is-rail-collapsed .prefs-railtab { justify-content: center; width: 36px; height: 36px; padding: 0; }

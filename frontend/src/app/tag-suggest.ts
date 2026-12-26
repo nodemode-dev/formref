@@ -1,5 +1,7 @@
 import { $ } from './editor';
 import { boardTagNames } from './tag-cloud';
+import { onAndroid } from '../lib/android';
+import { onWindowResize } from '../ui/typing';
 
 /** Tag suggestions in the inspector: while typing in the tags field, the board's tags that start with (or contain) the word being typed are offered below it, most used first. Arrow keys move, Enter takes the highlighted one, Tab the highlighted or first one, Esc closes. The list floats in the overlay root, so nothing in the inspector moves. */
 
@@ -70,6 +72,7 @@ function show(field: HTMLInputElement): void {
   box.style.top = `${rect.bottom + 4}px`;
   box.style.width = `${rect.width}px`;
   if (box.hidden) box.hidden = false;
+  if (onAndroid() && rect.bottom + 4 + box.offsetHeight > window.innerHeight) box.style.top = `${Math.max(4, rect.top - 4 - box.offsetHeight)}px`;
   if (at >= 0) field.setAttribute('aria-activedescendant', `tag-suggest-${at}`);
   else field.removeAttribute('aria-activedescendant');
 }
@@ -127,6 +130,10 @@ export function registerTagSuggest(): void {
   field.addEventListener('blur', hide);
   field.addEventListener('change', hide);
   // The list is placed under the field once; if a panel scrolls or the window resizes, it closes rather than drift.
-  document.addEventListener('scroll', () => { if (list && !list.hidden) hide(); }, { capture: true, passive: true });
-  window.addEventListener('resize', hide);
+  const follow = (): void => {
+    if (list && !list.hidden && document.activeElement === field) show(field);
+    else hide();
+  };
+  document.addEventListener('scroll', () => { if (list && !list.hidden) { if (onAndroid()) follow(); else hide(); } }, { capture: true, passive: true });
+  onWindowResize(hide, follow);
 }
