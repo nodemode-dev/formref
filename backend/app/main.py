@@ -38,6 +38,15 @@ mimetypes.add_type("application/wasm", ".wasm")
 mcp_server.settings.stateless_http = True
 mcp_server.settings.json_response = True
 MCP_HTTP = mcp_server.streamable_http_app()
+_mcp_runs: list = []
+
+def _mcp_run():
+    """A session manager runs once, so a second start in the same process (Android, after a stop or a failed start) gets a new one."""
+    if _mcp_runs:
+        mcp_server._session_manager = None
+        MCP_HTTP.routes[0].endpoint.session_manager = mcp_server.streamable_http_app().routes[0].endpoint.session_manager
+    _mcp_runs.append(True)
+    return mcp_server.session_manager.run()
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 log = logging.getLogger("formref")
@@ -60,7 +69,7 @@ async def lifespan(app):
             log.error("keys: %s", err)
     try:
         terminal.start(asyncio.get_running_loop())
-        async with mcp_server.session_manager.run():
+        async with _mcp_run():
             yield
         terminal.close_all()
         broker.close()

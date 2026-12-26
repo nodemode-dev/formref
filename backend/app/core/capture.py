@@ -125,7 +125,10 @@ def _name(url: str, mime: str) -> str:
 
 async def capture(url: str) -> dict:
     """Return {"asset": {...}} for an image, or {"page": url, "images": [...]} for a web page."""
-    final, mime, data = await _fetch(checked_url(url), settings.max_upload_bytes)
+    try:
+        final, mime, data = await _fetch(checked_url(url), settings.max_upload_bytes)
+    except httpx.HTTPError as exc:
+        raise ValueError(f"FormRef could not reach that address ({exc.__class__.__name__}). Check the connection and try again.") from exc
     if mime.startswith("image/"):
         asset = await asyncio.to_thread(store.import_asset, _name(final, mime), data)
         return {"asset": asset, "url": final}

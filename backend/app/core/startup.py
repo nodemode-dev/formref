@@ -41,6 +41,11 @@ class Busy(RuntimeError):
     pass
 
 
+def android() -> bool:
+    """There the data folder belongs to one process, so a lock from another process id was left by a kill."""
+    return os.environ.get("FORMREF_PLATFORM") == "android"
+
+
 def keep_errors(folder: Path) -> Path | None:
     if getattr(sys.stderr, "name", None) != os.devnull:
         return None
@@ -177,7 +182,7 @@ def alive(pid: int) -> bool:
 
 
 def created(pid: int) -> float:
-    if pid <= 0:
+    if pid <= 0 or android():
         return 0.0
     try:
         return _created_windows(pid) if WINDOWS else _created_posix(pid)
@@ -249,7 +254,7 @@ def read_lock(path: Path) -> dict:
 
 def holder(lock: dict, shelled: bool) -> str:
     pid = number(lock.get("pid"))
-    if not pid or pid == os.getpid() or not alive(pid):
+    if not pid or pid == os.getpid() or android() or not alive(pid):
         return FREE
     born, started, seen = moment(lock.get("born")), moment(lock.get("started")), created(pid)
     if born:
