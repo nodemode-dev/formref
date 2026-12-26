@@ -14,7 +14,7 @@ from collections import OrderedDict
 import numpy as np
 from PIL import Image
 
-from .models import MODELS, model_file, providers, ready
+from .models import MODELS, model_file, providers, ready, runtime
 
 METHODS = ("auto", "object-cutout", "person-cutout", "sharp-cutout", "click-select")
 MEAN = np.array([0.485, 0.456, 0.406], np.float32)
@@ -25,7 +25,7 @@ _lock = threading.RLock()
 
 
 def _session(file: str):
-    import onnxruntime as ort
+    ort = runtime()
     with _lock:
         if file not in _sessions:
             config = ort.SessionOptions()

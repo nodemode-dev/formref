@@ -8,6 +8,7 @@ present (Core ML, DirectML, CUDA), the CPU always the floor.
 """
 import hashlib
 import json
+import os
 import threading
 from pathlib import Path
 
@@ -73,16 +74,24 @@ def ready(model: str) -> bool:
     return True
 
 
+def runtime():
+    """ONNX Runtime with its reports to Microsoft off, which its builds switch on by themselves. The variable stops them
+    on Linux and macOS and must be there before the import; the call stops them on Windows."""
+    os.environ["ORT_DISABLE_TELEMETRY"] = "1"
+    import onnxruntime
+    onnxruntime.disable_telemetry_events()
+    return onnxruntime
+
+
 def providers() -> list[str]:
-    import onnxruntime as ort
-    available = ort.get_available_providers()
+    available = runtime().get_available_providers()
     return [name for name in PROVIDERS if name in available] or ["CPUExecutionProvider"]
 
 
 def runtime_available() -> bool:
     try:
         import numpy  # noqa: F401
-        import onnxruntime  # noqa: F401
+        runtime()
     except ImportError:
         return False
     return True
