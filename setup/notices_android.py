@@ -29,6 +29,9 @@ WINDOW = (
     ("pdf.js (pdfjs-dist)", "6.5.438", "Apache-2.0", "https://github.com/mozilla/pdf.js",
      "with its CMaps (Adobe, BSD-3-Clause), Foxit standard fonts (PDFium, BSD-3-Clause) and the OpenJPEG (BSD-2-Clause), "
      "JBIG2 (PDFium, BSD-3-Clause) and qcms (MIT) WebAssembly decoders; their licence files follow"),
+    ("core-js (inside pdf.js's legacy build)", "3.51.0", "MIT", "https://github.com/zloirock/core-js",
+     "Copyright (c) 2013-2025 Denis Pushkarev (zloirock.ru), Copyright (c) 2025-2026 CoreJS Company (core-js.io); "
+     "the MIT text is the one under ONNX Runtime Web below"),
     ("ONNX Runtime Web (onnxruntime-web)", "1.31.1", "MIT", "https://github.com/microsoft/onnxruntime",
      "its WebGPU kernels carry parts derived from TensorFlow.js (Apache-2.0, Google LLC), as the project's "
      "ThirdPartyNotices.txt says; the MIT licence follows"),

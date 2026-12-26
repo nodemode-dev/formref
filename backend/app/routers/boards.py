@@ -2,7 +2,7 @@ import asyncio
 import json
 import time
 import uuid
-from fastapi import APIRouter, Request, UploadFile, File, Form, HTTPException
+from fastapi import APIRouter, Query, Request, UploadFile, File, Form, HTTPException
 from fastapi.responses import Response, StreamingResponse
 from ..core.config import settings
 from ..core.builtins import registry
@@ -323,32 +323,62 @@ def export(board_id: str, format: str = "portable", paper: str = "a4", stacks: b
     data, mime, headers = handler(state, **options)
     return Response(content=data, media_type=mime, headers=headers)
 
+class Link:
+    def __init__(self):
+        self.pongs: list[int] = []
+        self.woke = asyncio.Event()
+
+LINKS: dict[str, Link] = {}
+
+@router.get("/boards/{board_id}/events/ping")
+async def ping(board_id: str, link: str = Query(max_length=64), n: int = Query(ge=0)):
+    found = LINKS.get(link)
+    if found is not None:
+        found.pongs.append(n)
+        found.woke.set()
+    return {"live": found is not None}
+
 @router.get("/boards/{board_id}/events")
-async def events(board_id: str, request: Request):
-    await asyncio.to_thread(store.get, board_id)
+async def events(board_id: str, request: Request, link: str = Query("", max_length=64), refusals: int = -1):
+    if not link:
+        await asyncio.to_thread(store.get, board_id)
     async def stream():
         last_revision = None
         heartbeat = 0
-        refusals = agents.refusals
-        while not await request.is_disconnected():
-            if agents.refusals != refusals:
-                refusals = agents.refusals
-                yield "event: consent\ndata: " + json.dumps({"refusals": refusals, **agents.refusal}) + "\n\n"
-            try:
-                record = await asyncio.to_thread(store.stored_record, board_id)
-            except MissingBoard:
-                yield "event: deleted\ndata: " + json.dumps({"board_id": board_id}) + "\n\n"
-                return
-            board = record["board"]
-            revision = board["revision"]
-            if revision != last_revision:
-                event = {"board_id": board_id, "revision": revision, "title": board["title"]}
-                yield "id: " + str(revision) + "\nevent: revision\ndata: " + json.dumps(event) + "\n\n"
-                last_revision = revision
-                heartbeat = 0
-            elif heartbeat >= 30:
-                yield ": keepalive\n\n"
-                heartbeat = 0
-            heartbeat += 1
-            await asyncio.sleep(0.5)
+        told = min(refusals, agents.refusals) if refusals >= 0 else agents.refusals
+        mine = Link()
+        if link:
+            LINKS[link] = mine
+        try:
+            if link:
+                yield "event: hello\ndata: " + json.dumps({"refusals": told}) + "\n\n"
+            while not await request.is_disconnected():
+                mine.woke.clear()
+                while mine.pongs:
+                    yield "event: pong\ndata: " + json.dumps({"n": mine.pongs.pop(0)}) + "\n\n"
+                if agents.refusals != told:
+                    told = agents.refusals
+                    yield "event: consent\ndata: " + json.dumps({"refusals": told, **agents.refusal}) + "\n\n"
+                try:
+                    record = await asyncio.to_thread(store.stored_record, board_id)
+                except MissingBoard:
+                    yield "event: deleted\ndata: " + json.dumps({"board_id": board_id}) + "\n\n"
+                    return
+                board = record["board"]
+                revision = board["revision"]
+                if revision != last_revision:
+                    event = {"board_id": board_id, "revision": revision, "title": board["title"]}
+                    yield "id: " + str(revision) + "\nevent: revision\ndata: " + json.dumps(event) + "\n\n"
+                    last_revision = revision
+                    heartbeat = 0
+                elif heartbeat >= 30:
+                    yield "event: ping\ndata: {}\n\n"
+                    heartbeat = 0
+                heartbeat += 1
+                try:
+                    await asyncio.wait_for(mine.woke.wait(), 0.5)
+                except asyncio.TimeoutError:
+                    pass
+        finally:
+            LINKS.pop(link, None)
     return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

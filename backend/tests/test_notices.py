@@ -22,7 +22,7 @@ def notices():
 def test_the_service_serves_the_full_third_party_notices(client):
     response = client.get("/api/notices")
     assert response.status_code == 200 and response.headers["content-type"].startswith("text/plain")
-    for line in ("runtime: python ", "python: fastapi 0.143.0", "python: pyinstaller 6.22.3", "python: pywinpty 3.0.5",
+    for line in ("runtime: python ", "python: fastapi 0.141.1", "python: pyinstaller 6.22.3", "python: pywinpty 3.0.5",
                  "npm: @xterm/xterm 6.0.0", "crate: tauri ", "crate: serde_json ", "model: object-cutout pinned"):
         assert line in response.text
     assert "Permission is hereby granted" in response.text and "THE SOFTWARE IS PROVIDED" in response.text

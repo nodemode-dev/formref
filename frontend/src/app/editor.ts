@@ -4,6 +4,7 @@ import { emptyTable } from '../lib/table';
 import { embedUrl } from '../lib/media';
 import { newItem } from '../lib/types';
 import { HostLink } from '../lib/host';
+import { BoardLink, onRegained } from '../lib/live';
 import { itemBounds } from '../lib/geometry';
 import { pdfSearchText } from './pdf-text';
 import { icon } from '../ui/icons';
@@ -43,7 +44,7 @@ export const S = {
   deferred: null as State | null,
   chosenConnection: null as string | null,
   connectionStart: null as string | null,
-  events: null as EventSource | null,
+  events: null as BoardLink | null,
   queue: Promise.resolve() as Promise<void>,
   pending: 0,
   viewportTimer: 0,
@@ -458,27 +459,27 @@ export async function open(id: string, next?: State) {
   applyState(loaded, true);
   try { localStorage.setItem('formref-last-board', id); } catch { }
   S.events?.close();
-  S.events = api.events(id);
-  S.events.addEventListener('revision', event => {
-    const data = JSON.parse((event as MessageEvent).data) as { revision: number };
-    if (S.state?.board.id === id && data.revision > S.state.board.revision) {
-      void api.get(id).then(result => { if (S.state?.board.id === id) applyState(result); }).catch(error);
-    }
+  S.events = new BoardLink(id, {
+    revision: revision => {
+      if (S.state?.board.id === id && revision > S.state.board.revision) {
+        void api.get(id).then(result => { if (S.state?.board.id === id) applyState(result); }).catch(error);
+      }
+    },
+    deleted: () => {
+      referenceView.stop(true);
+      if (S.tool === 'sample') setTool('select');
+      if ($<HTMLDialogElement>('document-dialog').open) $<HTMLDialogElement>('document-dialog').close();
+      toast('This board was deleted by another client.');
+      void start();
+    },
+    consent: data => consent.ask(data),
+    up: () => setText('connection-state', 'Rust engine connected'),
+    down: () => setText('connection-state', 'Live updates reconnecting'),
   });
-  S.events.addEventListener('deleted', () => {
-    referenceView.stop(true);
-    if (S.tool === 'sample') setTool('select');
-    if ($<HTMLDialogElement>('document-dialog').open) $<HTMLDialogElement>('document-dialog').close();
-    toast('This board was deleted by another client.');
-    void start();
-  });
-  S.events.addEventListener('consent', event => {
-    try { consent.ask(JSON.parse((event as MessageEvent<string>).data) as Record<string, unknown>); } catch { return; }
-  });
-  S.events.onopen = () => setText('connection-state', 'Rust engine connected');
-  S.events.onerror = () => setText('connection-state', 'Live updates reconnecting');
   await refreshBoards();
 }
+
+onRegained(() => void refreshBoards().catch(() => undefined));
 
 export function execute(command: Command, id = S.state?.board.id): Promise<void> {
   if (!id) {
@@ -490,7 +491,10 @@ export function execute(command: Command, id = S.state?.board.id): Promise<void>
   const task = S.queue.then(async () => {
     try {
       const result = await api.command(id, command);
-      if (S.state?.board.id === id) applyState(result);
+      if (S.state?.board.id === id) {
+        applyState(result);
+        S.events?.expect(result.board.revision);
+      }
     } catch (reason) {
       error(reason);
       if (S.state?.board.id === id) scene.render(S.state.board, selection, matches);

@@ -1,3 +1,4 @@
+import { request } from './api';
 import { keyHeaders } from './window-key';
 
 export type FormFactor = 'desktop' | 'tablet' | 'phone';
@@ -5,7 +6,8 @@ export type FormFactor = 'desktop' | 'tablet' | 'phone';
 interface Platform { os?: string; form?: string; keyboard?: boolean }
 
 interface Bridge {
-  save(token: string, path: string, name: string): void;
+  save(token: string, path: string, name: string, mime: string): void;
+  saveFolder(token: string, path: string): void;
   termuxProbe(token: string): void;
   termuxAllow(token: string): void;
   termuxStart(token: string, id: string): void;
@@ -42,26 +44,87 @@ export function ask(send: (token: string) => void, wait = WAIT_MS): Promise<stri
   });
 }
 
-/** Saves what the engine serves at `href` (same origin) through Android's save sheet; answers the saved file's name, or '' when the person cancelled or it failed. */
-export function saveToDevice(href: string, name = ''): Promise<string> {
-  const b = bridge();
-  const url = new URL(href, location.href);
-  if (!b || url.origin !== location.origin) return Promise.resolve('');
-  return ask(token => b.save(token, url.pathname + url.search, name), 600000);
+export interface Outgoing { href: string; name: string }
+export interface SavedFolder { files: number; of: number; name: string }
+
+const SHEET_WAIT_MS = 3600000;
+const PICTURE = /\.(png|jpe?g|webp|gif|svg|avif|bmp)$/i;
+const ENDINGS: Record<string, string> = {
+  'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'image/avif': 'avif', 'image/bmp': 'bmp',
+};
+const MIMES: Record<string, string> = {
+  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', avif: 'image/avif', bmp: 'image/bmp',
+  pdf: 'application/pdf', zip: 'application/zip', json: 'application/json', html: 'text/html', txt: 'text/plain',
+};
+
+function servedName(response: Response, name: string): string {
+  const header = response.headers.get('Content-Disposition') ?? '';
+  const long = /filename\*=UTF-8''([^;]+)/i.exec(header)?.[1];
+  const given = long ? decodeURIComponent(long) : /filename="([^"]+)"/i.exec(header)?.[1] ?? (name || 'FormRef file');
+  const ending = ENDINGS[(response.headers.get('Content-Type') ?? '').split(';')[0]];
+  return ending && !PICTURE.test(given) ? `${given}.${ending}` : given;
+}
+
+async function toOutbox(file: Outgoing, into: Record<string, string> = {}): Promise<{ path: string; name: string }> {
+  const response = await fetch(file.href);
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({})) as { detail?: unknown };
+    throw new Error(typeof body.detail === 'string' ? body.detail : `Request failed (${response.status})`);
+  }
+  const name = servedName(response, file.name);
+  const { path } = await request<{ path: string }>(`/android/outbox?${new URLSearchParams({ name, ...into })}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: await response.blob(),
+  });
+  return { path, name: path.slice(path.lastIndexOf('/') + 1) };
 }
 
 let pendingWork: () => Promise<unknown> = () => Promise.resolve();
+let preparing = false;
+
+async function prepared<T>(work: () => Promise<T>): Promise<T | null> {
+  if (preparing) return null;
+  preparing = true;
+  try {
+    await pendingWork().catch(() => undefined);
+    return await work();
+  } finally {
+    preparing = false;
+  }
+}
+
+async function saveToDevice(file: Outgoing): Promise<string> {
+  const b = bridge();
+  const out = b ? await prepared(() => toOutbox(file)) : null;
+  if (!b || !out) return '';
+  return ask(token => b.save(token, out.path, out.name, MIMES[out.name.split('.').pop()!.toLowerCase()] ?? 'application/octet-stream'), SHEET_WAIT_MS);
+}
+
+/** Saves several files as one new folder through Android's folder sheet; `of` counts every file asked for, null is a cancel. */
+export async function saveFolderToDevice(files: Outgoing[], folder: string): Promise<SavedFolder | null> {
+  const b = bridge();
+  const batch = Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => byte.toString(16).padStart(2, '0')).join('');
+  const home = b ? await prepared(async () => {
+    let last = '';
+    let failed: unknown;
+    for (const file of files) last = await toOutbox(file, { batch, folder }).then(out => out.path, reason => { failed ??= reason; return last; });
+    if (!last) throw failed;
+    return last.slice(0, last.lastIndexOf('/'));
+  }) : null;
+  const said = b && home ? await ask(token => b.saveFolder(token, home), SHEET_WAIT_MS) : '';
+  return said ? { ...JSON.parse(said) as SavedFolder, of: files.length } : null;
+}
 
 /** Work the window still owes the engine before it exports (SVG pictures being drawn, app/window-work.ts). */
 export function beforeSave(work: () => Promise<unknown>): void { pendingWork = work; }
 
-/** A link click that would download: on Android it goes through the save sheet instead, never the WebView's download. */
-export function download(href: string, name = ''): void {
-  if (onAndroid()) { void pendingWork().catch(() => undefined).then(() => saveToDevice(href, name)); return; }
+/** A link click that would download: on Android it goes through the save sheet instead and answers the name the file got, '' when it was not saved. Null: the browser downloads it. */
+export async function download(href: string, name = ''): Promise<string | null> {
+  if (onAndroid()) return saveToDevice({ href, name });
   const link = document.createElement('a');
   link.href = href;
   link.download = name;
   link.click();
+  return null;
 }
 
 export function gpu(): 'webgpu' | 'webgl2' | 'cpu' {

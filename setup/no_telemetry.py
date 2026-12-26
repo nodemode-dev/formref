@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Fails when a package that reports about people or their use would ship with FormRef or build it.
+
+  python3 setup/no_telemetry.py              every requirements file with all it pulls in (asks pip, needs the network),
+                                             the lock files of the window, the desktop shell and the board engine, and
+                                             whether ONNX Runtime is only ever loaded with its reports switched off
+  python3 setup/no_telemetry.py --installed  the packages of the Python that runs this
+"""
+
+import importlib.metadata
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+NAMED = re.compile(r"telemetry|(^|[-/@])(sentry|posthog|amplitude|mixpanel|datadog|ddtrace|newrelic|new-relic|bugsnag|rollbar|honeybadger|raygun4py|raygun|"
+                   r"matomo|piwik|plausible|logrocket|fullstory|hotjar|scarf|applicationinsights|google-analytics|react-ga|statsig|"
+                   r"launchdarkly|crashlytics|firebase-analytics|segment-analytics|analytics-python)([-/]|$)|^@segment/|azure-monitor")
+LISTED = re.compile(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
+UNRESOLVED = ("requirements_android.txt",)
+CRATES = ("src-tauri", "native/formref-core")
+RUNTIME = re.compile(r"^\s*(import|from)\s+onnxruntime\b", re.M)
+RUNTIME_HOME = "backend/app/core/models.py"
+RUNTIME_OFF = ('os.environ["ORT_DISABLE_TELEMETRY"] = "1"', "import onnxruntime", "onnxruntime.disable_telemetry_events()")
+
+
+def plain(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def reporting(names) -> list[str]:
+    return sorted({name for name in names if NAMED.search(plain(name))})
+
+
+def installed() -> list[str]:
+    return [dist.metadata["Name"] for dist in importlib.metadata.distributions()]
+
+
+def listed(path: Path) -> list[str]:
+    lines = (line.split("#", 1)[0] for line in path.read_text(encoding="utf-8").splitlines())
+    return [found.group(1) for line in lines if (found := LISTED.match(line))]
+
+
+def resolved(path: Path) -> list[str]:
+    with tempfile.TemporaryDirectory() as scratch:
+        report = Path(scratch) / "report.json"
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--disable-pip-version-check", "--dry-run", "--ignore-installed",
+                        "--report", str(report), "-r", str(path)], check=True)
+        return [item["metadata"]["name"] for item in json.loads(report.read_text(encoding="utf-8"))["install"]]
+
+
+def loud_runtime() -> list[str]:
+    bad = []
+    for path in sorted((ROOT / "backend").rglob("*.py")):
+        where, text = path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8")
+        found = len(RUNTIME.findall(text))
+        if where == RUNTIME_HOME:
+            at = [text.find(line) for line in RUNTIME_OFF]
+            if found != 1 or -1 in at or at != sorted(at):
+                bad.append(f"{where} must switch ONNX Runtime's reports off around its one import (ORT_DISABLE_TELEMETRY, disable_telemetry_events)")
+        elif found:
+            bad.append(f"{where} loads ONNX Runtime itself; use runtime() of app/core/models.py, which switches its reports off")
+    return bad
+
+
+def main() -> int:
+    if sys.argv[1:] == ["--installed"]:
+        sources, bad = {"this Python": installed()}, []
+    else:
+        sources, bad = {}, loud_runtime()
+        for path in sorted((ROOT / "backend").glob("requirements*.txt")):
+            sources[f"backend/{path.name}"] = listed(path) + ([] if path.name in UNRESOLVED else resolved(path))
+        packages = json.loads((ROOT / "frontend" / "package-lock.json").read_text(encoding="utf-8"))["packages"]
+        sources["frontend/package-lock.json"] = [name.rsplit("node_modules/", 1)[-1] for name in packages if name]
+        for folder in CRATES:
+            crates = tomllib.loads((ROOT / folder / "Cargo.lock").read_text(encoding="utf-8"))["package"]
+            sources[f"{folder}/Cargo.lock"] = [crate["name"] for crate in crates]
+    bad += [f"{where} brings {name}" for where, names in sources.items() for name in reporting(names)]
+    if bad:
+        print("A Form app carries nothing that reports about people or their use.", *bad, sep="\n", file=sys.stderr)
+        return 1
+    print(f"no telemetry package among {sum(len(set(names)) for names in sources.values())} packages in {', '.join(sources)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

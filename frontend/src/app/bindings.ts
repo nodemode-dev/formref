@@ -7,7 +7,7 @@ import { isColor } from '../lib/color';
 import { nativeInvoke } from '../lib/host';
 import type { NativeWindow } from '../lib/host';
 import { desktopTitlebar, linuxDesktop, ownTitlebar, toggleDesktopTitlebar } from '../ui/titlebar';
-import { download } from '../lib/android';
+import { exportFile } from './save-file';
 import { accentInk } from '../lib/accent';
 import { icon } from '../ui/icons';
 import { NOTE_FONTS } from '../ui/scene';
@@ -43,11 +43,11 @@ document.addEventListener('click', event => {
   } else if (target.dataset.export && S.state) {
     const format = target.dataset.export;
     if (format === 'images' && !S.state.board.items.some(item => item.kind === 'image' && item.asset_id)) { toast('This board has no pictures to export.'); return; }
-    download(api.exportUrl(S.state.board.id, format) + (format.startsWith('pdf') ? `&paper=${encodeURIComponent($<HTMLSelectElement>('export-paper').value)}` : '') + ($<HTMLInputElement>('export-stacks').checked ? '&stacks=true' : ''));
+    const sent = exportFile(api.exportUrl(S.state.board.id, format) + (format.startsWith('pdf') ? `&paper=${encodeURIComponent($<HTMLSelectElement>('export-paper').value)}` : '') + ($<HTMLInputElement>('export-stacks').checked ? '&stacks=true' : ''));
     closeOverlays();
     if (format === 'bee') {
       const left = S.state.board.items.filter(item => !['image', 'note', 'document', 'todo', 'link'].includes(item.kind)).length;
-      if (left) toast(`Pictures and text went to the BeeRef file; ${left} drawn or other items were left out because BeeRef has no place for them.`);
+      if (left) void sent.then(out => { if (out) toast(`Pictures and text went to the BeeRef file; ${left} drawn or other items were left out because BeeRef has no place for them.`); });
     }
   } else if (target.dataset.action) {
     run(target.dataset.action);

@@ -77,6 +77,8 @@ stage.addEventListener('pointerup', event => {
   void execute({ type: 'update', ids: [item.id], patch: { data: { ...item.data, mask } } }).catch(error);
 }, true);
 
+stage.addEventListener('pointercancel', () => { drawing = false; points = []; line.setAttribute('points', ''); }, true);
+
 window.addEventListener('keydown', event => {
   if (target && event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); stop(); }
 }, true);

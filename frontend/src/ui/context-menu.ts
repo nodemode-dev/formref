@@ -2,6 +2,7 @@ import { icon } from './icons';
 import type { IconName } from './icons';
 import { barFloor, local, menuCap, viewH, viewW } from './menu';
 import { rootZoom } from '../lib/ui-scale';
+import { onWindowResize } from './typing';
 
 export type MenuEntry =
   | { separator: true }
@@ -23,7 +24,15 @@ export class ContextMenu {
       if (this.layers.length && !this.layers.some(layer => layer.contains(event.target as Node))) this.close();
     }, true);
     window.addEventListener('blur', () => this.close());
-    window.addEventListener('resize', () => this.close());
+    onWindowResize(() => this.close(), () => this.refit());
+  }
+
+  private refit() {
+    for (const layer of this.layers) {
+      layer.style.maxHeight = `${menuCap(this.floor)}px`;
+      layer.style.top = `${Math.max(this.floor, Math.min(parseFloat(layer.style.top), viewH() - layer.offsetHeight - MARGIN))}px`;
+      this.showMore(layer);
+    }
   }
 
   get open(): boolean {

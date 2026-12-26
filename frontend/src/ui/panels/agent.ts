@@ -1,4 +1,5 @@
 import { icon } from '../icons';
+import { readTurn } from '../../lib/turn-stream';
 import { keyHeaders } from '../../lib/window-key';
 
 interface Runner { id: string; label: string; available: boolean; path: string; note: string; models?: string[] }
@@ -275,23 +276,12 @@ export class AgentPanel {
     this.busy = true;
     this.updateButtons();
     try {
-      const response = await fetch('/api/agent/turns', { method: 'POST', headers: { 'Content-Type': 'application/json', ...keyHeaders() }, body: JSON.stringify({ board_id: boardId, message: text, runner: this.runnerSelect.value }) });
-      if (!response.ok || !response.body) throw new Error(`The agent service answered ${response.status}.`);
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        let cut: number;
-        while ((cut = buffer.indexOf('\n\n')) >= 0) {
-          const block = buffer.slice(0, cut);
-          buffer = buffer.slice(cut + 2);
-          const data = block.split('\n').find(line => line.startsWith('data: '));
-          if (data) this.handle(JSON.parse(data.slice(6)) as AgentEvent);
-        }
-      }
+      const ended = await readTurn<AgentEvent>(
+        () => fetch('/api/agent/turns', { method: 'POST', headers: { 'Content-Type': 'application/json', ...keyHeaders() }, body: JSON.stringify({ board_id: boardId, message: text, runner: this.runnerSelect.value }) }),
+        (after, signal) => fetch(`/api/agent/turns/${this.turnId}/events?after=${after}`, { cache: 'no-store', headers: keyHeaders(), signal }),
+        event => this.handle(event),
+      );
+      if (!ended) this.setStatus('The turn did not finish.');
     } catch (reason) {
       this.entry('error', reason instanceof Error ? reason.message : String(reason));
       this.setStatus('The turn did not finish.');

@@ -27,5 +27,5 @@ export const api = {
   clipToken: (reset = false) => request<{ token: string }>(reset ? '/clip/token/reset' : '/clip/token', reset ? { method: 'POST' } : {}),
   exportUrl: (id: string, format: string) => `${base}/api/boards/${id}/export?format=${format}`,
   assetUrl: (id: string) => `${base}/api/assets/${id}`,
-  events: (id: string) => new EventSource(`${base}/api/boards/${id}/events`)
+  events: (id: string, link: string, refusals: number) => new EventSource(`${base}/api/boards/${id}/events?link=${link}&refusals=${refusals}`)
 };
