@@ -3,6 +3,7 @@ import { addAnchor, convertAnchor, cornerPlan, cutAt, deleteAnchor, isCorner, pa
 import { newItem } from '../lib/types';
 import { S, error, execute, onState, selection, setSelection, stage, topZ, world, worldPoint } from './editor';
 import { registry } from './registry';
+import { VIEW_MOVED, byFinger, nearestHandle, reach } from '../ui/finger';
 import { asVector, withVector } from './vector';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -166,7 +167,8 @@ function applyDrag(event: PointerEvent) {
   const m = mapper(drag.item, drag.origin);
   const now = m.toLocal(worldPoint(event)), start = m.toLocal(drag.start);
   const dx = now.x - start.x, dy = now.y - start.y;
-  drag.moved ||= Math.hypot(dx, dy) * S.camera.zoom > 1;
+  drag.moved ||= Math.hypot(dx, dy) * S.camera.zoom > (byFinger() ? 6 : 1);
+  if (!drag.moved && byFinger()) return;
   const vector = clone(drag.origin);
   const { hit } = drag;
   const path = vector.paths[hit.path], a = path.anchors[hit.index];
@@ -201,8 +203,10 @@ function applyDrag(event: PointerEvent) {
 }
 
 stage.addEventListener('pointerdown', event => {
-  const hit = parse((event.target as Element).closest('[data-hit]'));
   const item = target();
+  const touchable = item && !pen && !(event.target as Element).closest('.floating-controls,.navigator');
+  const near = touchable ? nearestHandle(overlay.querySelectorAll('.anchor-mark:not(.unused)'), event) : null;
+  const hit = parse(near ?? (event.target as Element).closest('[data-hit]'));
   if (!hit && item && event.button === 0 && !pen && !(event.target as Element).closest('.board-item,button,input,.floating-controls,.navigator')) {
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -287,7 +291,7 @@ stage.addEventListener('dblclick', event => {
   const vector = asVector(item);
   const m = mapper(item, vector);
   const p = m.toLocal(worldPoint(event));
-  const tolerance = 8 / S.camera.zoom * (vector.w / Math.max(1, item.width));
+  const tolerance = reach(8) / S.camera.zoom * (vector.w / Math.max(1, item.width));
   let best: { path: number; seg: number; t: number; d: number } | null = null;
   vector.paths.forEach((path, pi) => {
     const count = path.closed ? path.anchors.length : path.anchors.length - 1;
@@ -398,7 +402,16 @@ stage.addEventListener('pointerup', event => {
   else refreshAnchors();
 }, true);
 
-stage.addEventListener('wheel', refreshAnchors, { passive: true });
+stage.addEventListener('pointercancel', () => {
+  box = null;
+  drag = null;
+  drawBox();
+  if (pen?.down) { pen.anchors.pop(); pen.down = null; pen.hover = null; }
+  if (pen && !pen.anchors.length) { pen = null; drawPen(); }
+  refreshAnchors();
+}, true);
+
+for (const type of ['wheel', VIEW_MOVED]) stage.addEventListener(type, refreshAnchors, { passive: true });
 document.addEventListener('pointerup', refreshAnchors);
 window.addEventListener('keyup', refreshAnchors);
 onState(() => refreshAnchors());
@@ -427,7 +440,7 @@ function pickUpEnd(p: Point): PenState | null {
     const path = vector.paths[pi];
     if (path.closed || path.anchors.length < 2) continue;
     const mapped = path.anchors.map(a => ({ ...a, ...world(a), in: a.in ? world(a.in) : null, out: a.out ? world(a.out) : null, radius: a.radius ? a.radius * (sx + sy) / 2 : a.radius }));
-    const near = (a: Point) => Math.hypot(a.x - p.x, a.y - p.y) * S.camera.zoom < 8;
+    const near = (a: Point) => Math.hypot(a.x - p.x, a.y - p.y) * S.camera.zoom < reach(8);
     if (near(mapped[mapped.length - 1])) return { anchors: mapped, down: null, hover: null, continuing: { item, path: pi } };
     if (near(mapped[0])) return { anchors: [...mapped].reverse().map(a => ({ ...a, in: a.out ?? null, out: a.in ?? null })), down: null, hover: null, continuing: { item, path: pi } };
   }
@@ -505,7 +518,7 @@ stage.addEventListener('pointerdown', event => {
     if (picked) { pen = picked; if (curve) { pen.curve = true; pen.corners = new Set(pen.anchors); } drawPen(); return; }
   }
   pen ??= { anchors: [], down: null, hover: null, curve, corners: new Set() };
-  const near = (a: Anchor) => Math.hypot(p.x - a.x, p.y - a.y) * S.camera.zoom < 8;
+  const near = (a: Anchor) => Math.hypot(p.x - a.x, p.y - a.y) * S.camera.zoom < reach(8);
   const first = pen.anchors[0];
   if (first && pen.anchors.length > 2 && near(first)) { void finishPen(true).catch(error); return; }
   const hit = pen.curve ? pen.anchors.find(near) : undefined;
@@ -528,7 +541,7 @@ stage.addEventListener('pointermove', event => {
   if (pen.down && pen.curve) { const a = pen.anchors[pen.anchors.length - 1]; a.x = p.x; a.y = p.y; }
   else if (pen.down) {
     const a = pen.anchors[pen.anchors.length - 1];
-    if (Math.hypot(p.x - a.x, p.y - a.y) * S.camera.zoom > 3) { a.out = { x: p.x, y: p.y }; a.in = { x: 2 * a.x - p.x, y: 2 * a.y - p.y }; }
+    if (Math.hypot(p.x - a.x, p.y - a.y) * S.camera.zoom > (byFinger() ? 8 : 3)) { a.out = { x: p.x, y: p.y }; a.in = { x: 2 * a.x - p.x, y: 2 * a.y - p.y }; }
   }
   drawPen();
 }, true);

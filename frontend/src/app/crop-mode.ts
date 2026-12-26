@@ -2,6 +2,7 @@ import { api } from '../lib/api';
 import type { Command, Item, Point } from '../lib/types';
 import { S, error, execute, selected, stage, toast, world, worldPoint } from './editor';
 import { registry } from './registry';
+import { VIEW_MOVED, byFinger, nearestHandle } from '../ui/finger';
 
 /** On-canvas crop, as in PureRef: the whole picture shows faintly around a crop box with eight handles; drag edges, corners or the box (Shift keeps the aspect), Enter or double-click applies, Esc cancels. The item shrinks or grows with the crop so the picture keeps its scale. */
 interface Crop { x: number; y: number; width: number; height: number }
@@ -105,14 +106,17 @@ async function apply() {
   await execute({ type: 'batch', commands });
 }
 
-frame.addEventListener('pointerdown', event => {
+const nearHandle = (event: PointerEvent) => nearestHandle(frame.querySelectorAll<HTMLElement>('.crop-handle'), event, frame);
+
+function grab(event: PointerEvent, handle: string) {
   if (!session || event.button !== 0) return;
   event.preventDefault();
   event.stopPropagation();
   frame.setPointerCapture(event.pointerId);
-  const handle = (event.target as HTMLElement).dataset.handle || 'move';
   session.drag = { handle, start: local(session.item, worldPoint(event)), box: { ...session.box } };
-});
+}
+
+frame.addEventListener('pointerdown', event => grab(event, (nearHandle(event) ?? (event.target as HTMLElement)).dataset.handle || 'move'));
 
 frame.addEventListener('pointermove', event => {
   const s = session;
@@ -142,8 +146,16 @@ frame.addEventListener('pointermove', event => {
 
 frame.addEventListener('pointerup', () => { if (session) session.drag = null; });
 frame.addEventListener('dblclick', event => { event.stopPropagation(); void apply().catch(error); });
-stage.addEventListener('pointerdown', event => { if (session && !(event.target as Element).closest('.crop-mode')) void apply().catch(error); }, true);
-stage.addEventListener('wheel', () => { if (session) requestAnimationFrame(draw); }, { passive: true });
+frame.addEventListener('pointercancel', () => { if (session?.drag) { session.box = session.drag.box; session.drag = null; draw(); } });
+stage.addEventListener('pointerdown', event => {
+  if (!session || (event.target as Element).closest('.crop-mode')) return;
+  const near = nearHandle(event);
+  if (near) { event.stopImmediatePropagation(); grab(event, near.dataset.handle!); return; }
+  if (byFinger()) event.stopImmediatePropagation();
+  else void apply().catch(error);
+}, true);
+stage.addEventListener('click', event => { if (session && byFinger() && !(event.target as Element).closest('.crop-mode,.floating-controls,.navigator')) void apply().catch(error); }, true);
+for (const type of ['wheel', VIEW_MOVED]) stage.addEventListener(type, () => { if (session) requestAnimationFrame(draw); }, { passive: true });
 
 window.addEventListener('keydown', event => {
   if (!session) return;

@@ -8,6 +8,9 @@
 
 ## Contents
 
+- [v0.51.0 · ONNX Runtime does not report to Microsoft](#v0510--onnx-runtime-does-not-report-to-microsoft)
+- [v0.51.0 · Android: the start, the kept settings and the Outbox](#v0510--android-the-start-the-kept-settings-and-the-outbox)
+- [v0.51.0 · Streams that can be asked](#v0510--streams-that-can-be-asked)
 - [v0.50.1 · No program the engine starts opens a console window](#v0501--no-program-the-engine-starts-opens-a-console-window)
 - [v0.50.0 · The engine's first step, one command for MCP, and a folder on Windows](#v0500--the-engines-first-step-one-command-for-mcp-and-a-folder-on-windows)
 - [v0.50.0 · Whether a key is kept, without opening the keychain](#v0500--whether-a-key-is-kept-without-opening-the-keychain)
@@ -75,6 +78,46 @@
 - [v0.2.0 · Canvas settings and snapping through MCP](#v020--canvas-settings-and-snapping-through-mcp)
 - [v0.1.0 · Local board service and SDK MCP](#v010--local-board-service-and-sdk-mcp)
 - [boot_backend.bat](#boot_backendbat)
+
+## v0.51.0 · ONNX Runtime does not report to Microsoft
+
+- refers-to: `app/core/models.py` :: runtime; `app/core/segment.py`; `requirements.txt`, `requirements_macos.txt`, `requirements_android.txt`; `../setup/no_telemetry.py` (new); `../.github/workflows/ci.yml` :: test
+- kind: fix
+- logged: v0.51.0 · 2026-12-25
+
+ONNX Runtime 1.31.0, which makes the cutouts on a computer, reports usage to Microsoft by itself on Linux and macOS. Seen on Linux with the network cut off, a clean home folder and one cutout: it made `~/.cache/Microsoft/DeveloperTools/.onnxruntime/` with a lasting device id and a queue of events (hashed device id, system version, path of the running program, processor) and tried to look up a host; the library holds the address mobile.events.data.microsoft.com. `runtime()` is now the only place that loads it. It sets `ORT_DISABLE_TELEMETRY=1` before the import, which is too late afterwards, and calls `disable_telemetry_events()` after it for Windows, whose build uses Windows' own event tracing. After the change the same run made no file and no connection attempt. macOS and Windows were not tested.
+
+The trap: the library stays quiet when it sees CI variables, so an ordinary CI run shows nothing. `setup/no_telemetry.py` therefore reads the source, and fails when ONNX Runtime is loaded anywhere but in `runtime()` or when a telemetry package is in a requirements file (with all it pulls in), the npm lock or a Cargo lock. FastAPI is held at 0.141.1, since 0.142 and later require opentelemetry-api, which no FormRef code uses.
+
+The Android app never carried this library, and ONNX Runtime Web has no telemetry by Microsoft's own Privacy.md. Left alone: the folder earlier versions made in `~/.cache`, because other programs may share it.
+
+## v0.51.0 · Android: the start, the kept settings and the Outbox
+
+- refers-to: `formref_android.py`; `app/main.py` :: _mcp_run; `app/core/startup.py` :: android; `app/core/window_store.py`, `app/routers/window_store.py`, `app/core/outbox.py` (new); `app/routers/android_window.py`; `app/core/engine.py`; `app/core/capture.py`; `app/core/pdf_draw.py`; `app/agent/claude_code.py`; `../setup/android_start_check` (new)
+- kind: fix
+- logged: v0.51.0 · 2026-12-25 · issue #29
+
+Issue #29 itself is in the Android log: the window's package was never unpacked. Closing and reopening FormRef in one process failed as well. The MCP session manager may run once only, so `_mcp_run` makes a new one for each later start. `start` waits for the closing engine to end and gives the MCP, agent and terminal modules the new address, which they had read at import. A closing engine waits at most 3 seconds for open streams, or an event stream would hold it for ever. A failed start carries the lifespan's own error (`_noting`) instead of exit code 3.
+
+On Android the data folder belongs to one process, so a lock from another process id is always stale and no `ps` is run.
+
+A WebView keeps localStorage by address, and the port was new at each start. The engine takes the last port when it is free (`window-port.txt`). For the other case `window_store` keeps the entries in `window-store.json` (0600, 8 MB at most, an older message from the same page is refused) and builds the script that puts them back before the page's first script. Entries with a secret-looking name, or holding the window key, the clipper's token or an agent token, are left out.
+
+The Outbox takes bytes made in the window for Android's sheets. Each file gets a folder of its own so its name stays; files of one batch share one. It is emptied at each start, and files older than a day are swept.
+
+Also: a board engine that cannot start answers 503 with the reason; a web capture without a connection answers 422 in words instead of 500, on every system; picture exports on Android can fall back to Android's own fonts for scripts the built-in face lacks (file names read from the Android 14 system image, not drawn there).
+
+Left open: if the kept port is taken between the check and the bind, the start fails and Try again picks another. `safe_name` in `core/exports.py` turns a title with no Latin letters into `board`, on every system. "PDF export need a package" in `core/android.py` is a grammar slip in a translated string.
+
+## v0.51.0 · Streams that can be asked
+
+- refers-to: `app/routers/boards.py` :: events, ping, Link; `app/agent/relay.py` (new); `app/routers/agent.py` :: follow_turn
+- kind: rationale
+- logged: v0.51.0 · 2026-12-25
+
+Android can leave a connection open and dead, and an EventSource then reports nothing. The heartbeat was an SSE comment, which a page cannot see; it is the event `ping` now. A stream with a name (`?link=`) can be asked for a sign of life: `GET .../events/ping` puts `pong` on that one stream. It is a GET because it changes no board and a window without the key needs it too. A named stream answers a missing board with `deleted`, not 404, because an EventSource cannot read a status, and `?refusals=` brings a permission question the window missed.
+
+An agent turn is kept while it runs, numbered, and can be read on (`relay.py`), so a broken link never sends the message twice. A turn without a reader stops at once on a computer, as before, and after 20 s on Android. The last 8 ended turns stay in memory.
 
 ## v0.50.1 · No program the engine starts opens a console window
 

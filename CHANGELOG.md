@@ -1,5 +1,39 @@
 # FormRef changelog
 
+## v0.51.0 · 2026-12-25
+
+FormRef opens on Android, and what you make there can leave the app. On Linux and macOS, a library inside FormRef no longer reports to Microsoft. The Android changes were checked on a computer that imitates Android, not on a phone or tablet.
+
+Privacy
+
+- ONNX Runtime 1.31, the Microsoft library that makes the cutouts in the desktop app, reported usage to Microsoft by default on Linux and macOS: among other things a lasting id for the computer, the system version, the processor and the path of the running program. FormRef had not switched that off. It is off now. This was tested on Linux only. For Windows FormRef makes the library's own call that stops its events, not tested there. The Android app never carried this library.
+- On Android, the usage statistics that Google's WebView can send are turned off.
+- FastAPI goes back to 0.141.1, so the opentelemetry package that newer versions require is no longer installed. FormRef never used it.
+- A check on every change now fails if a package that reports usage would ship with FormRef.
+
+Added
+
+- Android: two fingers move and zoom the board.
+- Android: when FormRef cannot start, the screen gives the reason and a Try again button.
+
+Changed
+
+- Android: Export All Images, and Save Image As or Export Selected with several pictures, ask for one folder and put all the pictures there.
+- Android: a finger takes the nearest handle, and a tap that wobbles a little moves nothing. A mouse works as before.
+- Android: on narrow screens the side panels open over the board, and buttons and fields are larger.
+
+Fixed
+
+- Android: FormRef showed only `{"detail": "Frontend is not built..."}` instead of its window (issue #29).
+- Android: FormRef could not be opened again after it was closed, as long as Android kept the app in memory.
+- Android: the notice after a save or export comes once the file is saved, with the name it got. Closing the sheet says nothing.
+- Android: the theme, the language, panel sizes and the last open board come back at the next start.
+- Android: the board catches up after the app was in the background, and an agent's turn is no longer lost when its connection breaks.
+- Android: menus and dialogs stay open when the on-screen keyboard appears, and the field you type in stays in view.
+- Android: PDF Pages to Images works with an older Android System WebView.
+- Preferences no longer runs off the bottom of a low, narrow window, on computers too.
+- Capturing a web page without a connection says that the address could not be reached, instead of failing with an error.
+
 ## v0.50.2 · 2026-12-23
 
 A small fix release: right-click behaves like a desktop app's.

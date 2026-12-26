@@ -1,3 +1,4 @@
+import { onRegained } from '../lib/live';
 import { keyHeaders } from '../lib/window-key';
 import { isEnabled } from './commands';
 import { error } from './editor';
@@ -108,17 +109,26 @@ function mirror() {
   }, 600);
 }
 
+const POLL_MS = 32000;
+
 async function bridge() {
+  let cut = new AbortController();
+  let again = false;
+  const restart = () => { again = true; cut.abort(); };
+  onRegained(restart);
   for (;;) {
+    cut = new AbortController();
+    again = false;
+    const limit = window.setTimeout(restart, POLL_MS);
     try {
-      const response = await fetch('/api/commands/next', { cache: 'no-store', headers: keyHeaders() });
+      const response = await fetch('/api/commands/next', { cache: 'no-store', headers: keyHeaders(), signal: cut.signal }).finally(() => window.clearTimeout(limit));
       if (response.status === 204) continue;
       if (!response.ok) { await new Promise(r => setTimeout(r, 3000)); continue; }
       const job = await response.json() as { rid: string; id: string; params: Record<string, unknown> };
       const result = await runCommand(job.id, job.params || {});
       await fetch(`/api/commands/result/${encodeURIComponent(job.rid)}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...keyHeaders() }, body: JSON.stringify(result) });
     } catch {
-      await new Promise(r => setTimeout(r, 3000));
+      if (!again) await new Promise(r => setTimeout(r, 3000));
     }
   }
 }

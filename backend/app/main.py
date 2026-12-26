@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, FileResponse, PlainTextResponse
 from starlette.middleware.cors import CORSMiddleware
-from .core import android, engine_log, keys, origins, page_policy, startup
+from .core import android, engine_log, keys, origins, outbox, page_policy, startup
 from .core.window_key import WindowKeyGuard
 from .core.config import ROOT, VERSION, notices_path, settings
 from .core.engine import broker, EngineError
@@ -20,6 +20,7 @@ from .routers.clip import router as clip_router
 from .routers.cloud import router as cloud_router
 from .routers.terminal import router as terminal_router
 from .routers.window import router as window_router
+from .routers.window_store import router as window_store_router
 from .routers.android_window import router as android_window_router
 from .routers.commands import PollWatch, router as commands_router
 from .routers.searches import router as searches_router
@@ -37,6 +38,15 @@ mimetypes.add_type("application/wasm", ".wasm")
 mcp_server.settings.stateless_http = True
 mcp_server.settings.json_response = True
 MCP_HTTP = mcp_server.streamable_http_app()
+_mcp_runs: list = []
+
+def _mcp_run():
+    """A session manager runs once, so a second start in the same process (Android, after a stop or a failed start) gets a new one."""
+    if _mcp_runs:
+        mcp_server._session_manager = None
+        MCP_HTTP.routes[0].endpoint.session_manager = mcp_server.streamable_http_app().routes[0].endpoint.session_manager
+    _mcp_runs.append(True)
+    return mcp_server.session_manager.run()
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 log = logging.getLogger("formref")
@@ -50,6 +60,8 @@ async def lifespan(app):
         log.error("%s", err)
         raise
     log.info("FormRef %s using %s", VERSION, settings.data_dir)
+    if android.on_android():
+        outbox.clear()
     if not keys.started() and not keys.on_android():
         try:
             keys.start()
@@ -57,7 +69,7 @@ async def lifespan(app):
             log.error("keys: %s", err)
     try:
         terminal.start(asyncio.get_running_loop())
-        async with mcp_server.session_manager.run():
+        async with _mcp_run():
             yield
         terminal.close_all()
         broker.close()
@@ -90,7 +102,7 @@ async def local_access(request: Request, call_next):
         return JSONResponse(status_code=403, content={"detail": "Origin is not an allowed local application."})
     length = request.headers.get("content-length")
     if length:
-        limit = settings.max_model_bytes if request.method == "POST" and MODEL_IMPORT.fullmatch(request.url.path) else settings.max_upload_bytes
+        limit = settings.max_model_bytes if request.method == "POST" and MODEL_IMPORT.fullmatch(request.url.path) else outbox.LIMIT if android.on_android() and request.url.path == "/api/android/outbox" else settings.max_upload_bytes
         try:
             if int(length) > limit + 1024 * 1024:
                 return JSONResponse(status_code=413, content={"detail": f"Request exceeds the {limit // (1024 * 1024)} MiB upload limit."})
@@ -195,6 +207,7 @@ app.include_router(clip_router)
 app.include_router(cloud_router)
 app.include_router(terminal_router)
 app.include_router(window_router)
+app.include_router(window_store_router)
 app.include_router(android_window_router)
 app.include_router(commands_router)
 app.include_router(searches_router)

@@ -6,7 +6,7 @@ ONNX Runtime, PDFium (pypdfium2) and resvg have no Android build for Python 3.13
 
 | Feature | In the window | Licence |
 |---|---|---|
-| PDF Pages to Images, PDF text for board search | pdf.js (`pdfjs-dist` 6.5.438), its worker, CMaps, Foxit standard fonts and WebAssembly decoders (its GPL-licensed Liberation Sans is left out; the device's sans-serif stands in) | Apache-2.0 (fonts and decoders BSD-2-Clause, BSD-3-Clause, MIT) |
+| PDF Pages to Images, PDF text for board search | pdf.js (`pdfjs-dist` 6.5.438, the legacy build with core-js 3.51.0 inside, so an older WebView can run it), its worker, CMaps, Foxit standard fonts and WebAssembly decoders (its GPL-licensed Liberation Sans is left out; the device's sans-serif stands in) | Apache-2.0 (fonts and decoders BSD-2-Clause, BSD-3-Clause, MIT) |
 | Remove Background: Subject (Auto), Object cutout, Person cutout, Sharp edges | ONNX Runtime Web (`onnxruntime-web` 1.31.1), WebGPU when the device offers an adapter, WebAssembly otherwise, running the same ONNX files with FormCut's sizes, normalisation and shaping | MIT |
 | SVG pictures in PNG exports, palettes and colour sampling | resvg (`@resvg/resvg-wasm` 2.6.2), unmodified | MPL-2.0 |
 
@@ -26,18 +26,28 @@ It needs Java 17, the Android SDK (`ANDROID_SDK_ROOT`), Node 22, Python 3.13 as 
 
 The APK is signed with the family's release key when `FORMAI_ANDROID_KEYSTORE`, `FORMAI_ANDROID_KEYSTORE_PASSWORD`, `FORMAI_ANDROID_KEY_ALIAS` and `FORMAI_ANDROID_KEY_PASSWORD` are set (`FORMREF_ANDROID_*` and `FORMPDF_ANDROID_*` work as fallbacks), with Android's debug key otherwise.
 
+Before the APK, `setup/android_start_check` starts the staged engine on the building computer with only the packages the APK carries (`FORMREF_ANDROID_CHECK_PYTHON` names a ready Python 3.13 for it). CI runs it too.
+
 ## What is here
 
 | File | Role |
 | --- | --- |
-| `app/src/main/java/ai/nodemode/formref/MainActivity.kt` | the WebView, the window key and `window.__FORM_PLATFORM__` before the page's scripts, files in and out, the Termux bridge for the page |
-| `Engine.kt` | unwraps the secrets key, starts `formref_android.start` once with the native library folder, publishes the engine to `EngineProvider`, clears it when the engine stops |
-| `Files.kt` | `content:` files copied into the data folder's `Inbox` with a 256 MiB cap; a file the engine serves fetched and saved out through Android's save sheet |
+| `app/src/main/java/ai/nodemode/formref/MainActivity.kt` | the WebView, the window key and `window.__FORM_PLATFORM__` before the page's scripts, the kept settings script, files in and out, `form-resume` when the person comes back, the reason of a failed start with Try again, the Termux bridge for the page |
+| `Engine.kt` | unwraps the secrets key, starts `formref_android.start` with the native library folder, keeps only a good start so Try again starts anew, publishes the engine to `EngineProvider`, clears it when the engine stops |
+| `Files.kt` | `content:` files copied into the data folder's `Inbox` with a 256 MiB cap; files and folders in the data folder's `Outbox` copied to the place picked in Android's save or folder sheet |
 | `Termux.kt`, `EngineProvider.kt`, `SecretKey.kt` | the family's shared files, unchanged except the package line |
+
+The page calls `window.FormrefAndroid`; each answer comes back through `window.__formrefAndroidDone(token, text)`:
+
+| Call | Answer |
+| --- | --- |
+| `save(token, path, name, mime)` | the name the file got, empty when it was not saved. `path` is in the `Outbox`; an `/api/` address and the older call without `mime` still work |
+| `saveFolder(token, path)` | `{"files", "of", "name"}` as JSON, empty when the sheet was closed |
+| `termuxProbe(token)`, `termuxAllow(token)`, `termuxStart(token, id)` | the state of Termux, the permission, the start |
 
 ## Form factors
 
-The window reads `window.__FORM_PLATFORM__ = {os: "android", form}`: `desktop` on a window at least 1024 dp wide with a mouse or touchpad (DeX, Chromebook-class and large-screen Android), `tablet` at least 600 dp wide, `phone` otherwise. Desktop mode is the desktop layout; tablet is the same layout touch-sized; phone is one column, with both side panels folded to their rails. The full menu row shows on every form factor and scrolls sideways when narrow.
+The window reads `window.__FORM_PLATFORM__ = {os: "android", form}`: `desktop` on a window at least 1024 dp wide with a mouse or touchpad (DeX, Chromebook-class and large-screen Android), `tablet` at least 600 dp wide, `phone` otherwise. Desktop mode is the desktop layout; tablet is the same layout touch-sized; phone is one column, with the side panels closed until they are opened over the board. A touch or pen screen does not count as a mouse. The full menu row shows on every form factor and scrolls sideways when narrow.
 
 ## Not on Android
 

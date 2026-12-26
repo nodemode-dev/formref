@@ -7,7 +7,8 @@ The Android app is **in testing**: it is built from the same code as the desktop
 ## Touch
 
 - Tap to select, drag to move, and drag a handle to resize, as with a mouse.
-- **There is no pinch zoom or two-finger pan on the board in this version.** Pan with the Pan Tool (H, or Edit > Tools > Pan Tool) and one finger; zoom with View > Zoom In and Zoom Out, Fit View (F) and Reset Zoom. The navigator (View > Toggle Navigator) shows where you are. A mouse or trackpad (wheel zoom, Space-drag or middle-button pan) is easier.
+- A finger takes the nearest handle, so you need not hit it exactly, and a tap that wobbles a little moves nothing. A mouse works as before.
+- Two fingers move and zoom the board. What the first finger had begun is dropped without a change to the board. The Pan Tool (H, or Edit > Tools > Pan Tool), View > Zoom In and Zoom Out, Fit View (F), Reset Zoom and the navigator (View > Toggle Navigator) work too.
 - Draw Mode follows a finger or a pen.
 
 ## The Android app
@@ -16,7 +17,11 @@ The Android app is **in testing**: it is built from the same code as the desktop
 
 **Install:** download `formref-<version>-android-arm64.apk` from formai.tools or the formcompiler release, open it on the device, and allow installs from that source.
 
-**Layouts:** a wide window with a mouse or touchpad (DeX, Chromebooks, large Android screens) gets the desktop layout, a tablet the same layout with larger controls, and a phone one column with the side panels folded to their rails. Every menu stays in its row, which scrolls sideways when narrow.
+**Layouts:** a wide window with a mouse or touchpad (DeX, Chromebooks, large Android screens) gets the desktop layout, a tablet the same layout with larger controls, and a phone one column with the side panels closed. On a narrow screen the side panels open over the board. Every menu stays in its row, which scrolls sideways when narrow. When the on-screen keyboard opens, menus and dialogs stay open and the field you type in stays in view.
+
+**Between starts:** the theme, the language, panel sizes and the last open board come back. When you return to the app after a while, the board catches up with what changed.
+
+**If it does not start:** the screen says why and has a Try again button.
 
 ### Opening pictures and boards
 
@@ -29,7 +34,9 @@ Every save and export on Android goes through Android's create-document sheet (A
 1. Choose File > Save Board (.formref), an Export choice, or Images > Save Image As....
 2. Android's sheet opens with the file's name filled in.
 3. Pick the place: the device, an SD card, or a cloud provider on the device.
-4. Tap Save.
+4. Tap Save. FormRef then says "Saved" with the name the file got. If you close the sheet, nothing is saved and nothing is said.
+
+Export All Images, and Save Image As... or Export Selected with several pictures, ask for a folder once and put all the pictures in one new folder there.
 
 Your boards themselves stay in the app and come back when you open it.
 
