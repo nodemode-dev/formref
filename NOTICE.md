@@ -60,7 +60,7 @@ FormRef's original source and vector artwork are Apache-2.0. The repository's fu
 | polygon-clipping | 0.15.7 | MIT | Pathfinder shape modes |
 | splaytree | 3.2.3 | MIT | polygon-clipping dependency |
 | robust-predicates | 3.0.3 | Unlicense | polygon-clipping dependency |
-| pdfjs-dist (pdf.js) | 6.5.438 | Apache-2.0; its CMaps BSD-3-Clause (Adobe), Foxit standard fonts BSD-3-Clause (PDFium), OpenJPEG BSD-2-Clause, JBIG2 BSD-3-Clause (PDFium), qcms MIT; its GPL-licensed Liberation Sans is left out | Android only: PDF pages and PDF text in the window; copied unmodified into the APK, not into the desktop app |
+| pdfjs-dist (pdf.js) | 6.5.438 | Apache-2.0; its CMaps BSD-3-Clause (Adobe), Foxit standard fonts BSD-3-Clause (PDFium), OpenJPEG BSD-2-Clause, JBIG2 BSD-3-Clause (PDFium), qcms MIT; the legacy build carries core-js 3.51.0, MIT; its GPL-licensed Liberation Sans is left out | Android only: PDF pages and PDF text in the window; the package's legacy build, for older WebViews, is copied unmodified into the APK, not into the desktop app |
 | onnxruntime-web | 1.31.1 | MIT; parts of its WebGPU kernels derive from TensorFlow.js, Apache-2.0 | Android only: the U2Net and IS-Net background models in the window; copied unmodified into the APK, not into the desktop app |
 | @resvg/resvg-wasm | 2.6.2 | MPL-2.0, unmodified; source at https://github.com/thx/resvg-js | Android only: drawing SVG pictures for exports, palettes and colour sampling in the window; copied unmodified into the APK, not into the desktop app |
 

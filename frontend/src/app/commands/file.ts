@@ -1,5 +1,5 @@
 import { api } from '../../lib/api';
-import { download, downloadExport } from '../../lib/android';
+import { downloadExport } from '../../lib/android';
 import { t } from '../../lib/i18n';
 import type { Command, Item } from '../../lib/types';
 import { sampleCommand } from '../../ui/sample';
@@ -9,6 +9,7 @@ import { openTemplates, saveAsTemplate } from '../templates';
 import { openCloud } from '../cloud';
 import { $, S, closeOverlays, execute, fit, inputDialog, open, refreshBoards, selected, setInput, setText, start, toast, upload } from '../editor';
 import type { CommandDef } from '../registry';
+import { exportFiles } from '../save-file';
 import { hasBoard, hasImages } from './when';
 
 let missing = { text: '', at: 0 };
@@ -18,16 +19,17 @@ export const recentlyMissing = () => (Date.now() - missing.at < 30000 ? missing.
 
 export async function saveExport(url: string, also = '') {
   missing = { text: '', at: 0 };
-  const { count, names } = await downloadExport(url);
+  const { count, names, saved } = await downloadExport(url);
+  if (saved === '') return;
   if (count) missing = { text: t('Pictures that could not be read and are not in the file: {0} ({1}).', { 0: count, 1: names }), at: Date.now() };
-  const notice = [also, missing.text].filter(Boolean).join(' ');
+  const notice = [saved ? t('Saved {0}.', { 0: saved }) : '', also, missing.text].filter(Boolean).join(' ');
   if (notice) toast(notice);
 }
 
 export function downloadImages(items: Item[]) {
   const images = items.filter(i => i.kind === 'image' && i.asset_id);
   if (!images.length) throw new Error('There are no images to export.');
-  images.forEach((item, index) => download(api.assetUrl(item.asset_id!), item.title || `image_${index + 1}.png`));
+  return exportFiles(images.map((item, index) => ({ href: api.assetUrl(item.asset_id!), name: item.title || `image_${index + 1}.png` })));
 }
 
 async function pasteFromClipboard() {

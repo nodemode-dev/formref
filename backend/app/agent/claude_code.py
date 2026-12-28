@@ -4,6 +4,7 @@ import threading
 import time
 from pathlib import Path
 
+from ..core import android
 from ..core.config import ROOT, settings
 from . import agent_extra, agent_lookup, terminal
 from .service import TOKEN_FOLDER, agents
@@ -37,6 +38,8 @@ def child_env(path: str | None = None, extra: dict | None = None) -> dict:
 
 
 def located(kind: str, fresh: bool = False) -> agent_lookup.Found:
+    if android.on_android():
+        return agent_lookup.Found(kind, agent_lookup.PROGRAMS[kind]["title"])
     found = agent_lookup.find(kind, setting=setting(kind), override_vars=OVERRIDES.get(kind, ()), shell_timeout=10.0, fresh=fresh)
     return agent_lookup.check(found, child_env(found.path), 15.0, fresh)
 
@@ -58,6 +61,8 @@ def info(fresh: bool = False) -> dict:
     if not fresh and _cache["value"] is not None and time.time() - _cache["at"] < 60:
         return _cache["value"]
     _cache["value"], _cache["at"] = agent_lookup.answer(located("claude", fresh), agent_lookup.install("claude"), OTHERWISE["claude"]), time.time()
+    if android.on_android():
+        _cache["value"]["said"] = android.TERMINAL
     return _cache["value"]
 
 

@@ -15,10 +15,27 @@ Decisions and removed code for the Android shell, newest last.
 - `setup/build_android` has six steps: the window, the pydantic-core and rpds-py wheels, formref-core for Android, the staged engine with the window in the `formref_res` package (extracted, so FastAPI serves real files), the notices, Gradle. `setup/android_wheels.py` is format's with pydantic-core and rpds-py. The engine's bundled u2netp model ships in the APK (it was left out in the first pass, when nothing could run it there); the window runs it with ONNX Runtime Web.
 - Removed code: none (new folder).
 
+## v0.51.0 · FormRef opens, saves and wakes up (issue #29)
+
+- The fault behind issue #29. Chaquopy keeps a top-level package that has `__init__.py` inside the APK and unpacks its files when Python first imports it. The window is in `formref_res`, which nothing imported, so the engine answered "Frontend is not built". `formref_android._environment` imports it now, and a build without the window stops with a sentence. The rule was read in Chaquopy's importer (`find_module`, `extract_dir`). Any new package that holds files must be imported before its files are read.
+- `setup/android_start_check` exists because every earlier check had the files on disk. It imitates that rule, Android's platform name, no programs but the board engine and no hard links. `setup/build_android` runs it on the staged engine; CI runs it from source.
+- `Engine.kt` keeps only a good start, so Try again starts the engine anew; an engine that ended by itself is cleared first. A turn number keeps an old start, stop or watcher from overwriting a newer one. `windowScript()` asks `formref_android.window_script()` for each new WebView; it must be added before `loadUrl`.
+- Bridge: `save(token, path, name, mime)` and `saveFolder(token, path)` take paths inside the data folder's Outbox only (`Files.inside`). The type given to the sheet follows the name's ending: a `.formref` board named as a zip would get a second ending. Cancel answers '' in silence; a failed copy shows `save_failed` and answers ''. One sheet at a time: a second `save` answers the first with ''. The older `save` without a type and `/api/` addresses still work.
+- `Files.fetch` writes under a temporary name and clears only files older than an hour. Before, a second save deleted the file the first was still copying. Saved names keep letters outside English.
+- Removed code: the `form` field, replaced by `told`, the last platform script sent, because a change of the keyboard alone was not told to the page.
+- `pointer()` leaves out touch and pen screens, so a tablet with a pen screen is not taken for a computer with a mouse.
+- The WebView is paused in `onStop` and resumed in `onStart`; `form-resume` goes to the page in `onResume`. The engine stops only when the last window has gone.
+- `MetricsOptOut` in the manifest turns off the usage statistics of Google's WebView.
+- pdf.js: the APK takes the legacy build, since the other one needs functions a 2023 WebView lacks. core-js 3.51.0 (MIT) is inside it, so `setup/notices_android.py` lists it.
+- Left open: a failed copy can leave an empty document at the chosen place, and so can Android closing the activity while a sheet is open. If the engine ends while the window is open, the window opens again only with a new activity.
+- Proven on a computer that imitates Android, with a stand-in for this shell; the Kotlin compiles. No APK was built and nothing ran on a device.
+
 ## v0.51.1 · A saved file keeps its title's letters
 
 `Files.fetch` put every name through `unsafe`, which keeps plain Latin letters only, so a title in another script reached the save sheet as underscores. It now replaces control characters and the ones a path or a file system refuses. `bringIn` keeps `unsafe`: its names go into an address (`/api/android/inbox/<name>`) and nobody reads them afterwards.
 
 `fit` came with it. Underscores are one byte each, and the file system allows 255 bytes for a name, so 120 letters of Japanese would have failed to save where they used to work. The part before the extension is cut to 200 bytes, never in the middle of a letter, and the extension stays.
+
+v0.51.0 had replaced the same characters in `saveName`, for the engine's Outbox and for `fetch`. `saveName` now ends in `fit`, so both paths have the limit in bytes, and the second character table is gone. On Android `downloadExport` goes through the Outbox, takes the names of what was left out from the same answer, and says so together with "Saved" once the sheet has closed.
 
 Run on a computer, not on a device: `Files.kt` compiled against small stand-ins for the Android classes and fetched from a local server. No APK was built.

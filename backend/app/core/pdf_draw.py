@@ -41,6 +41,13 @@ FALLBACKS = (
     "C:/Windows/Fonts/malgun.ttf",
     "C:/Windows/Fonts/tahoma.ttf",
     "C:/Windows/Fonts/seguisym.ttf",
+    "/system/fonts/Roboto-Regular.ttf",
+    "/system/fonts/NotoSansCJK-Regular.ttc",
+    "/system/fonts/NotoSansThai-Regular.ttf",
+    "/system/fonts/NotoNaskhArabic-Regular.ttf",
+    "/system/fonts/NotoSansHebrew-Regular.ttf",
+    "/system/fonts/NotoSansDevanagari-VF.ttf",
+    "/system/fonts/NotoSansSymbols-Regular-Subsetted.ttf",
 )
 
 

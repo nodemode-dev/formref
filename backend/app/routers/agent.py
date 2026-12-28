@@ -1,11 +1,11 @@
 import json
 import re
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from ..agent import providers
+from ..agent import providers, relay
 from ..agent.service import agents
 from ..core import keys, window_key
 from ..core.config import settings
@@ -94,10 +94,22 @@ async def provider_models(pid: str, request: Request):
 @router.post("/agent/turns")
 async def start_turn(body: Turn):
     store.get(body.board_id)
+    return _told(relay.Relay(agents.turn(body.board_id, body.message, body.runner)), 0)
 
+
+@router.get("/agent/turns/{turn_id}/events")
+async def follow_turn(turn_id: str, request: Request, after: int = Query(0, ge=0)):
+    _window_settings(request)
+    found = relay.RELAYS.get(turn_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="That turn is no longer known to this session.")
+    return _told(found, after)
+
+
+def _told(turn: relay.Relay, after: int) -> StreamingResponse:
     async def stream():
-        async for event in agents.turn(body.board_id, body.message, body.runner):
-            yield "event: " + event["type"] + "\ndata: " + json.dumps(event, ensure_ascii=False) + "\n\n"
+        async for n, event in turn.follow(after):
+            yield f"id: {n}\nevent: " + event["type"] + "\ndata: " + json.dumps(event, ensure_ascii=False) + "\n\n"
     return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 

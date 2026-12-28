@@ -3,7 +3,9 @@ package ai.nodemode.formref
 import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
+import android.webkit.MimeTypeMap
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -18,8 +20,9 @@ object Files {
     private const val SIZE_MAX = 256L shl 20
     private const val SAVE_MAX = 2L shl 30
     private const val STEM_BYTES = 200
+    private const val STALE_MS = 3_600_000L
     private val unsafe = Regex("[^A-Za-z0-9 ._()-]")
-    private val reserved = Regex("[\\p{Cntrl}/\\\\:*?\"<>|]")
+    private val unsafeOut = Regex("[\\p{Cntrl}/\\\\:*?\"<>|]")
     private val boards = listOf(".formref", ".zip", ".istack", ".json", ".bee")
     private val pictures = listOf(".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".svg")
     private val byType = mapOf(
@@ -40,6 +43,19 @@ object Files {
     fun data(context: Context): File = File(home(context), "FormRef").canonicalFile
 
     fun inbox(context: Context): File = File(data(context), "Inbox").apply { mkdirs() }
+
+    fun outbox(context: Context): File = File(data(context), "Outbox")
+
+    fun inside(context: Context, path: String): File? {
+        val file = runCatching { File(path).canonicalFile }.getOrNull() ?: return null
+        val root = outbox(context).canonicalFile
+        return file.takeIf { (it.isFile || it.isDirectory) && it.startsWith(root) && it != root }
+    }
+
+    fun saveName(given: String, fallback: String): String = fit(unsafeOut.replace(given, "_").trim('.', ' ').ifEmpty { fallback })
+
+    fun mimeOf(name: String): String =
+        MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
 
     fun displayName(context: Context, uri: Uri): String? = runCatching {
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
@@ -97,7 +113,7 @@ object Files {
 
     /** Cuts a name before its extension; the file system counts bytes, and most scripts take several per letter. */
     private fun fit(name: String): String {
-        val ext = name.substringAfterLast('.', "").takeIf { it.length in 1..9 }?.let { ".$it" }.orEmpty()
+        val ext = name.substringAfterLast('.', "").takeIf { it.length in 1..12 }?.let { ".$it" }.orEmpty()
         var stem = name.removeSuffix(ext).take(NAME_MAX - ext.length)
         while (stem.toByteArray().size > STEM_BYTES || stem.lastOrNull()?.isHighSurrogate() == true) stem = stem.dropLast(1)
         return stem + ext
@@ -113,12 +129,12 @@ object Files {
         connection.readTimeout = 600_000
         try {
             if (connection.responseCode != 200) return null
-            val name = (dispositionName(connection.getHeaderField("Content-Disposition")) ?: suggested.ifBlank { "FormRef file" })
-                .let { reserved.replace(it, "_").trim('.', ' ') }.ifEmpty { "FormRef file" }.let(::fit)
+            val name = saveName(dispositionName(connection.getHeaderField("Content-Disposition")) ?: suggested, "FormRef file")
             val mime = connection.contentType?.substringBefore(';')?.trim().orEmpty().ifEmpty { "application/octet-stream" }
             val outbox = File(context.cacheDir, "Outbox").apply { mkdirs() }
-            outbox.listFiles()?.forEach { it.delete() }
-            val target = File(outbox, name)
+            val now = System.currentTimeMillis()
+            outbox.listFiles()?.filter { now - it.lastModified() > STALE_MS }?.forEach { it.delete() }
+            val target = File.createTempFile("save", null, outbox)
             val kept = connection.inputStream.use { input -> FileOutputStream(target).use { copyCapped(input, it, SAVE_MAX) } }
             if (!kept) {
                 target.delete()
@@ -129,6 +145,43 @@ object Files {
             connection.disconnect()
         }
     }.getOrNull()
+
+    class Copied(val done: Int, val of: Int, val name: String)
+
+    fun copyTree(context: Context, from: File, tree: Uri): Copied {
+        val of = from.walkTopDown().onEnter { !isLink(it) }.count { !it.isDirectory || isLink(it) }
+        val resolver = context.contentResolver
+        val top = runCatching {
+            val root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+            DocumentsContract.createDocument(resolver, root, DocumentsContract.Document.MIME_TYPE_DIR, freeName(from.name, childNames(context, tree)))
+        }.getOrNull() ?: return Copied(0, of, from.name)
+        var done = 0
+        fun into(folder: File, parent: Uri) {
+            for (child in folder.listFiles().orEmpty().filterNot(::isLink).sortedBy { it.name }) {
+                val mime = if (child.isDirectory) DocumentsContract.Document.MIME_TYPE_DIR else mimeOf(child.name)
+                val made = runCatching { DocumentsContract.createDocument(resolver, parent, mime, child.name) }.getOrNull() ?: continue
+                if (child.isDirectory) into(child, made) else if (copyOut(context, child, made)) done++
+            }
+        }
+        into(from, top)
+        return Copied(done, of, displayName(context, top) ?: from.name)
+    }
+
+    private fun isLink(file: File): Boolean = java.nio.file.Files.isSymbolicLink(file.toPath())
+
+    private fun childNames(context: Context, tree: Uri): Set<String> = runCatching {
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        context.contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { cursor ->
+            generateSequence { if (cursor.moveToNext()) cursor.getString(0).orEmpty() else null }.map { it.lowercase() }.toSet()
+        }
+    }.getOrNull().orEmpty()
+
+    private fun freeName(name: String, taken: Set<String>): String {
+        var free = name
+        var n = 2
+        while (free.lowercase() in taken) free = "$name (${n++})"
+        return free
+    }
 
     fun copyOut(context: Context, file: File, uri: Uri): Boolean = runCatching {
         context.contentResolver.openOutputStream(uri, "wt")?.use { out -> FileInputStream(file).use { it.copyTo(out) } } != null

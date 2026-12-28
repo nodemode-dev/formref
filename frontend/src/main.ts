@@ -2,6 +2,7 @@ import './app/editor';
 import { bindShell } from './app/commands';
 import { openPalette } from './app/bindings';
 import './app/gestures';
+import './app/touch';
 import './app/comments';
 import './app/labels';
 import './app/cards';

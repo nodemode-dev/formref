@@ -1,4 +1,4 @@
-:root[data-platform="android"] .titlebar { grid-template-columns: auto minmax(0, max-content) minmax(120px, 1fr) auto; }
+:root[data-platform="android"] .titlebar { grid-template-columns: auto minmax(0, max-content) minmax(212px, 1fr) auto; }
 :root[data-platform="android"] .menubar { min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x; }
 :root[data-platform="android"] .menu-btn { flex: none; }
 
@@ -12,6 +12,50 @@
 :root[data-form="phone"] .titlebar { grid-template-columns: auto minmax(0, 1fr) auto; }
 :root[data-form="phone"] .title-context, :root[data-form="phone"] .brand strong, :root[data-form="phone"] .title-actions .button,
 :root[data-form="phone"] .title-actions .divider, :root[data-form="phone"] .title-actions [data-action="undo"], :root[data-form="phone"] .title-actions [data-action="redo"] { display: none; }
+
+:where(:root[data-platform="android"]) button { align-items: normal; }
+:root[data-platform="android"] .stage { overflow: clip; }
+
+:root:is([data-form="tablet"], [data-form="phone"]) :is(.ctx-item, .command-row, .home-nav-item, .board-tab, .panel-tab, .toolbar .button) { height: 40px; }
+:root:is([data-form="tablet"], [data-form="phone"]) .floating-controls .icon-button { width: 40px; height: 40px; }
+:root:is([data-form="tablet"], [data-form="phone"]) :is(.zoom-value, .board-tabs, .floating-controls .button) { height: 40px; }
+:root:is([data-form="tablet"], [data-form="phone"]) :is(.icon-button.small, .board-tab-close) { width: 32px; height: 32px; }
+:root:is([data-form="tablet"], [data-form="phone"]) :is(.field input, .field select, .find-field, .filter-select) { height: 36px; }
+:root:is([data-form="tablet"], [data-form="phone"]) .field input[type="checkbox"] { height: auto; }
+:root:is([data-form="tablet"], [data-form="phone"]) .filter-row { flex-wrap: wrap; }
+:root:is([data-form="tablet"], [data-form="phone"]) .filter-row .filter-select { flex-basis: 100%; }
+:root:is([data-form="tablet"], [data-form="phone"]) .filter-row :is(.color-find, .similar-find, .rating-find, .color-find-clear) { width: 32px; height: 32px; }
+:root:is([data-form="tablet"], [data-form="phone"]) .tag-cloud { height: 32px; }
+:root:is([data-form="tablet"], [data-form="phone"]) .tag-chip { height: 32px; border-radius: 16px; }
+:root:is([data-form="tablet"], [data-form="phone"]) .prefs-dlg .prefs-close { width: 36px; height: 36px; }
+:root:is([data-form="tablet"], [data-form="phone"]) .prefs-dlg input[type="checkbox"], :root:is([data-form="tablet"], [data-form="phone"]) .check-row input[type="checkbox"] { width: 22px; height: 22px; }
+:root:is([data-form="tablet"], [data-form="phone"]) .home-resizer::before { content: ''; position: absolute; inset: 0 -10px; }
+:root:is([data-form="tablet"], [data-form="phone"]) .ft-dock-grip::before { content: ''; position: absolute; inset: 0 0 -10px; }
+:root:is([data-form="tablet"], [data-form="phone"]) :is(.home-nav-hide, .home-nav-show) { width: 28px; }
+:root:is([data-form="tablet"], [data-form="phone"]) .panel-tabs { gap: 0; padding: 0 var(--space-1); }
+:root:is([data-form="tablet"], [data-form="phone"]) .panel-tab { padding: 0 var(--space-2); }
+:root:is([data-form="tablet"], [data-form="phone"]) .panel-tab .count { min-width: 0; margin-left: 0; padding: 0 var(--space-1); }
+:root:is([data-form="tablet"], [data-form="phone"]) .toolbar { overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x; }
+:root:is([data-form="tablet"], [data-form="phone"]) :is(.toolbar .tool, .toolbar .button, .toolbar .icon-button) { flex: none; }
+:root:is([data-form="tablet"], [data-form="phone"]) .dock-left .dock-body { overflow-y: auto; overscroll-behavior: contain; }
+:root:is([data-form="tablet"], [data-form="phone"]) .dock-left .dock-body > :not(.outline) { flex-shrink: 0; }
+:root:is([data-form="tablet"], [data-form="phone"]) .dock-left .outline { flex: 1 0 128px; }
+:root:is([data-form="tablet"], [data-form="phone"]) .modal[open]:not(.reference-dialog, .document-dialog) { max-height: calc(100cqh - var(--space-4)); overflow-y: auto; }
+
+:root:is([data-form="tablet"], [data-form="phone"]) .workspace { position: relative; isolation: isolate; }
+@container page (max-width: 980px) {
+  :root:is([data-form="tablet"], [data-form="phone"]) body { --inspector-w: 0px; }
+  :root:is([data-form="tablet"], [data-form="phone"]) .workspace > .inspector { position: absolute; inset: 0 0 0 auto; z-index: var(--z-dropdown); display: flex; width: min(320px, 88cqw); box-shadow: var(--shadow-lg); }
+  :root[data-form][data-right-dock="collapsed"] .workspace > .inspector { display: none; }
+}
+@container page (max-width: 650px) {
+  :root:is([data-form="tablet"], [data-form="phone"]) body { --sidebar-w: 0px; }
+  :root:is([data-form="tablet"], [data-form="phone"]) .workspace > .sidebar { position: absolute; inset: 0 auto 0 0; z-index: var(--z-dropdown); display: flex; width: min(300px, 88cqw); box-shadow: var(--shadow-lg); }
+  :root[data-form][data-left-dock="collapsed"] .workspace > .sidebar { display: none; }
+  :root:is([data-form="tablet"], [data-form="phone"]) .titlebar .icon-button[data-dock-toggle] { display: inline-flex; }
+  :root:is([data-form="tablet"], [data-form="phone"]) .floating-controls { bottom: var(--space-3); }
+  :root:is([data-form="tablet"], [data-form="phone"]) .floating-controls :is(.divider, .reference-play) { display: none; }
+}
 
 .android-tab { display: flex; flex-direction: column; gap: var(--space-2); height: 100%; min-height: 0; padding: var(--space-2) var(--space-3); overflow-y: auto; }
 .android-tab p, .android-tab ol { margin: 0; }

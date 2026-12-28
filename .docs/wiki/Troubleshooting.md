@@ -39,7 +39,10 @@ Real failure modes, taken from `CHANGELOG.md`, the HASHOUT logs, the [[MCP]] and
 | PDF export says "Not available on Android" | No in-window PDF writer matches the engine's export | Export PNG, or export the PDF on a computer |
 | Click to select is not offered | SAM 2.1 has no window-side runner on Android | Use Remove Background's other models |
 | Agent programs say they are not available | The terminal and the agent programs run on a computer | Start them in Termux from the dock's Termux tab, or use a model provider in the Agent panel |
-| The view cannot be pinched or panned with two fingers | The canvas has no touch gestures | Use the Hand tool (H) to pan and View > Zoom In and Zoom Out |
+| The app shows only `{"detail": "Frontend is not built..."}` | The window's files were in the APK but never unpacked | Fixed in v0.51.0 (issue #29) |
+| "FormRef could not start its engine" | The sentence after it is the engine's own reason | Try again on the same screen; if it stays, send that sentence with a report |
+| An export says nothing | Android's sheet was closed without choosing a place, so nothing was saved | Export again and tap Save; since v0.51.0 the notice names the file once it is saved |
+| The view cannot be pinched or panned with two fingers | Versions before v0.51.0 had no touch gestures on the board | Update, or use the Hand tool (H) to pan and View > Zoom In and Zoom Out |
 
 The Android app has not been checked on a physical device.
 
