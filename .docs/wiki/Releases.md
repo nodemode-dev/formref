@@ -4,7 +4,7 @@ Use `./formref help` for current dispatcher commands, then install/doctor/build 
 
 Confirm portable import/export, restart persistence and the user workflows touched by the release. UI verification includes cold reload under CPU and network throttling; explicitly state when a platform or hardware check was not run. Keep implementation evidence separate from researched competitor capability.
 
-Versions use `v` followed by three dotted integers, such as `v0.1.0`. Frontend/backend/native version metadata, compile branch and deliverable names agree. Commit with author and committer `nodemode-ai` and `mackin@nodemode.ai`, retaining the existing history.
+Versions use `v` followed by three dotted integers, such as `v0.1.0`. Frontend/backend/native version metadata, compile branch and deliverable names agree. nodemode-ai commits its own work, releases included, with author and committer `nodemode-ai` and `mackin@nodemode.ai`, retaining the existing history. A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased.
 
 ## The release flow
 

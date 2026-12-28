@@ -242,7 +242,9 @@ function endGesture(event: PointerEvent, cancel = false) {
     return;
   }
   const { dx, dy } = gestureDelta(g);
-  if (g.type === 'pan') rememberCamera();
+  if (g.type === 'pan') {
+    if (Math.abs(S.camera.x - g.initial.x) >= 1 || Math.abs(S.camera.y - g.initial.y) >= 1) rememberCamera();
+  }
   else if (g.type === 'move' && Math.hypot((g.current.x - g.start.x) * S.camera.zoom, (g.current.y - g.start.y) * S.camera.zoom) >= still()) {
     void execute(moveCommands(g.items, dx, dy, g.current));
   } else if (g.type === 'move') scene.render(S.state.board, selection, matches);

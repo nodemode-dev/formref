@@ -8,6 +8,7 @@
 
 ## Contents
 
+- [v0.51.1 · What an export leaves out, and names in every script](#v0511--what-an-export-leaves-out-and-names-in-every-script)
 - [v0.51.0 · ONNX Runtime does not report to Microsoft](#v0510--onnx-runtime-does-not-report-to-microsoft)
 - [v0.51.0 · Android: the start, the kept settings and the Outbox](#v0510--android-the-start-the-kept-settings-and-the-outbox)
 - [v0.51.0 · Streams that can be asked](#v0510--streams-that-can-be-asked)
@@ -78,6 +79,18 @@
 - [v0.2.0 · Canvas settings and snapping through MCP](#v020--canvas-settings-and-snapping-through-mcp)
 - [v0.1.0 · Local board service and SDK MCP](#v010--local-board-service-and-sdk-mcp)
 - [boot_backend.bat](#boot_backendbat)
+
+## v0.51.1 · What an export leaves out, and names in every script
+
+- refers-to: `app/core/exports.py` :: `safe_name`, `disposition`, `note_skipped`, `skipped_headers`, `portable_export`; `app/core/beeref.py`; `app/core/viewer.py`; `app/routers/cloud.py` :: `save_board`; `app/core/store.py` :: `restore_items`; `app/core/templates.py`
+- kind: fix
+- logged: v0.51.1 · 2026-12-25
+
+`store.asset_bytes` refuses a missing file, and one refusal ended a whole export. It still refuses, since relinking depends on it; the exporters catch it for one picture at a time. PNG, SVG, PDF, the viewer and Markdown then draw the card they already had for a picture without a file. The images ZIP and BeeRef have no place for one and leave it out, as before, but now count it. The count goes in `X-FormRef-Skipped` and up to five titles, percent-encoded, in `X-FormRef-Skipped-Names`. `portable_export` still fails as a whole: a .formref is the person's backup, and one that silently lacks a picture is worse than none. Its message names the item.
+
+`safe_name` listed the characters it kept, which were plain Latin ones. It now lists the ones a path or a file system refuses, and cuts by bytes as well as letters, because a name of 100 Japanese letters is over what most file systems take. The header has two names: the old plain one for clients that read only that, and `filename*` with the real one, which the window and the cloud route read.
+
+A trashed item keeps the label ids it had. `restore_items` drops those the board no longer defines, beside the same repair for a missing parent; the engine's check stays as strict as it was. A template drops `settings.window` when it is saved and again when it is used, since templates saved earlier still hold one.
 
 ## v0.51.0 · ONNX Runtime does not report to Microsoft
 

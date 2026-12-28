@@ -8,6 +8,7 @@
 - [Stacking scale](#stacking-scale)
 - [Verification](#verification)
 - [Scripts](#scripts)
+- [v0.51.1 · Exports are fetched before they are saved, and a drop keeps its good files](#v0511--exports-are-fetched-before-they-are-saved-and-a-drop-keeps-its-good-files)
 - [v0.51.0 · Android's sheets, the live link, fingers and the keyboard](#v0510--androids-sheets-the-live-link-fingers-and-the-keyboard)
 - [v0.50.2 · Right-click does not open the browser's menu](#v0502--right-click-does-not-open-the-browsers-menu)
 - [v0.50.0 · The family's gear, themes, tour, lists, menus and Home's seam](#v0500--the-familys-gear-themes-tour-lists-menus-and-homes-seam)
@@ -93,6 +94,21 @@
 - [v0.4.8 desktop window controls and WebKit icons](#v048-desktop-window-controls-and-webkit-icons)
 - [v0.4.7 synced notes, map cards, inline edit commit](#v047-synced-notes-map-cards-inline-edit-commit)
 - [v0.4.6 GIF frames and document export](#v046-gif-frames-and-document-export)
+
+## v0.51.1 · Exports are fetched before they are saved, and a drop keeps its good files
+
+- refers-to: `src/lib/android.ts` :: downloadExport; `src/app/commands/file.ts` :: saveExport, recentlyMissing; `src/app/bindings.ts`; `src/app/cloud.ts`; `src/app/editor.ts` :: upload; `src/app/gestures.ts` :: endGesture; `src/lib/i18n/tables`
+- kind: rationale
+
+Exports. Save Board and the export dialog clicked a link to the engine's address, and a link shows nothing when the engine refuses. `downloadExport` fetches the file first: a refusal is thrown in the engine's words, and on success the bytes go to the same link through a blob address with the name from the header. A picture's own download (`download` with an asset address) is unchanged. On Android the file has to come from the engine itself, so the export is made twice there: once to learn what the engine says, once for the save sheet.
+
+What was left out comes in the answer's headers. On macOS and Linux the shell's "Saved to the Downloads folder." arrives a moment later and would cover it, so `recentlyMissing` keeps the sentence for 30 seconds and that notice repeats it. The BeeRef sentence about drawn items goes in the same toast.
+
+Drops. `upload` sends each file on its own and collects the failures. A .bee file opens as a board of its own and used to run before the loop with no guard, so a damaged one stopped everything after it; it now fails like any other file. The message names up to three files and counts the rest.
+
+Camera. A pan that ends less than a pixel from where it began is not sent. The wait before the camera is saved stays 400 ms, so closing the window soon after a pan still keeps the view. A second window on the same board keeps its own view.
+
+Translations: four strings in 23 tables, one of them the changed box in the Agent panel. They are mine; no native speaker has read them.
 
 ## v0.51.0 · Android's sheets, the live link, fingers and the keyboard
 

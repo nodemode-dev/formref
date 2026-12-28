@@ -1,5 +1,24 @@
 # FormRef changelog
 
+## v0.51.1 · 2026-12-25
+
+A fix release: undo brings back your work again instead of your panning, and an export or a drop that hits a bad file says so and carries on.
+
+Fixed
+
+- Panning and zooming no longer fill the undo history. Ctrl+Z goes straight to your last real change, and undo and redo leave the view where it is. The view is still remembered with the board.
+- One picture whose file cannot be read no longer stops an export. PNG, SVG, PDF, the phone viewer and Markdown go ahead with a placeholder in its place, All pictures and BeeRef go ahead without it, and FormRef says how many pictures are missing and names them.
+- Save Board (.formref) names the item it could not read instead of doing nothing.
+- Exported files keep the board's title in every script. A board called 参考ボード used to save as "board", and "Référence" as "R_f_rence". On Android too.
+- One file that cannot be added no longer throws away the rest of a drop or paste, and neither does a damaged BeeRef file. The others arrive as one undo step, and the message names what was left out.
+- Items in the Trash that carry a label you have since deleted can be put back. They come back without that label.
+- A board made from a template no longer moves or resizes the window.
+- Deleting the last search saved for all boards no longer leaves the engine answering with an error when an agent asks for the list.
+
+Changed
+
+- The box in the Agent panel now says what it covers: "Ask me before an agent in this panel removes items or moves 10 or more at once". Agents in the terminal dock and agents started outside FormRef were never asked about, and the manual says so too.
+
 ## v0.51.0 · 2026-12-25
 
 FormRef opens on Android, and what you make there can leave the app. On Linux and macOS, a library inside FormRef no longer reports to Microsoft. The Android changes were checked on a computer that imitates Android, not on a phone or tablet.

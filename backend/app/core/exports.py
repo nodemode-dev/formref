@@ -6,6 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 import re
 import textwrap
+from urllib.parse import quote
 import xml.etree.ElementTree as ET
 import zipfile
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -21,8 +22,26 @@ SVG_NS = "http://www.w3.org/2000/svg"
 ET.register_namespace("", SVG_NS)
 
 def safe_name(title, extension):
-    name = re.sub(r"[^A-Za-z0-9_.-]+", "_", title).strip("._")[:100] or "board"
+    name = re.sub(r'[\\/:*?"<>|\x00-\x1f\x7f\ud800-\udfff\s]+', "_", title).strip("._")[:100]
+    # File systems limit a name by bytes, and most scripts take several per letter.
+    name = name.encode("utf-8")[:200].decode("utf-8", "ignore").rstrip("._") or "board"
     return name + "." + extension
+
+def disposition(title, extension):
+    name = safe_name(title, extension)
+    plain = re.sub(r"[^A-Za-z0-9_.-]+", "_", name[: -len(extension) - 1]).strip("._") or "board"
+    return f"attachment; filename=\"{plain}.{extension}\"; filename*=UTF-8''{quote(name, safe='')}"
+
+def note_skipped(skipped, item):
+    if skipped is not None:
+        skipped[item["id"]] = (item.get("title") or "").replace("\n", " ").strip() or "Image"
+
+def skipped_headers(headers, skipped):
+    if skipped:
+        names = [title[:60] for title in skipped.values()]
+        headers["X-FormRef-Skipped"] = str(len(names))
+        headers["X-FormRef-Skipped-Names"] = quote(", ".join(names[:5]) + (", ..." if len(names) > 5 else ""), safe="", errors="replace")
+    return headers
 
 def color(value, fallback="#29262e"):
     # Pillow reads None as "no colour" and would hand it back, so only strings count.
@@ -355,7 +374,7 @@ def group_frames(board):
     return out
 
 
-def png_export(board):
+def png_export(board, skipped=None):
     left, top, world_width, world_height = bounds(board)
     scale = min(1.0, settings.max_export_edge / world_width, settings.max_export_edge / world_height, math.sqrt(settings.max_export_pixels / (world_width * world_height)))
     width, height = max(1, round(world_width * scale)), max(1, round(world_height * scale))
@@ -384,7 +403,13 @@ def png_export(board):
     for item in sorted(board["items"], key=lambda entry: entry["z"]):
         if item.get("hidden") or item.get("opacity", 1) <= 0:
             continue
-        image = item_raster(item, scale)
+        try:
+            image = item_raster(item, scale)
+        except (KeyError, ValueError, OSError):
+            if item["kind"] != "image" or not item.get("asset_id"):
+                raise
+            note_skipped(skipped, item)
+            image = item_raster({**item, "asset_id": None}, scale)
         opacity = max(0, min(1, item.get("opacity", 1)))
         if opacity < 1:
             image.putalpha(image.getchannel("A").point(lambda alpha: round(alpha * opacity)))
@@ -431,7 +456,7 @@ def item_tags(board, item):
     return out
 
 
-def svg_export(board, picture=png_data_uri):
+def svg_export(board, picture=png_data_uri, skipped=None):
     """The board as SVG; `picture(image, item)` turns each processed picture into the href it is embedded with (full-resolution PNG unless a caller such as the phone viewer asks for something lighter)."""
     left, top, width, height = bounds(board)
     root = ET.Element("{" + SVG_NS + "}svg", {"width": str(width), "height": str(height), "viewBox": f"{left} {top} {width} {height}"})
@@ -474,8 +499,14 @@ def svg_export(board, picture=png_data_uri):
             group.set("data-rating", str(stars))
         data = item.get("data", {})
         selected_color = color(item.get("color"))
+        href = None
         if item["kind"] == "image" and item.get("asset_id"):
-            svg_element(group, "image", {"width": width, "height": height, "href": picture(image_source(item), item), "preserveAspectRatio": "none", "style": "image-rendering:pixelated" if data.get("sampling") == "nearest" else "image-rendering:auto"})
+            try:
+                href = picture(image_source(item), item)
+            except (KeyError, ValueError, OSError):
+                note_skipped(skipped, item)
+        if href:
+            svg_element(group, "image", {"width": width, "height": height, "href": href, "preserveAspectRatio": "none", "style": "image-rendering:pixelated" if data.get("sampling") == "nearest" else "image-rendering:auto"})
         elif item["kind"] in {"stroke", "shape"}:
             attributes = {"stroke": selected_color, "stroke-width": data.get("stroke_width", 2), "fill": "none" if data.get("fill", "none") == "none" else color(data["fill"])}
             if data.get("style") in {"dashed", "dotted"}:
@@ -555,12 +586,12 @@ def reading_order(items):
     return [entry for _, row in rows for entry in sorted(row, key=lambda entry: item_box(entry)[0])]
 
 
-def pdf_export(board, layout="board", paper="a4"):
+def pdf_export(board, layout="board", paper="a4", skipped=None):
     """PDF of the board at full resolution: the whole board on one page, one page per top-level item in reading order fitted to the paper, or the board at 100 percent tiled across paper pages for printing large."""
     from .pdf_draw import render, svg_page
 
     page_w, page_h = PAPERS.get(paper, PAPERS["a4"])
-    source = svg_export(board) if layout != "pages" else None
+    source = svg_export(board, skipped=skipped) if layout != "pages" else None
     pages = []
 
     def page(view, width_pt, height_pt, svg=None, caption=""):
@@ -584,7 +615,7 @@ def pdf_export(board, layout="board", paper="a4"):
             vw, vh = pw / scale, ph / scale
             tags = item_tags(board, item)
             caption = " · ".join(part for part in [(item.get("title") or "").replace("\n", " ").strip(), ", ".join(tags)] if part)
-            page((x - (vw - w) / 2, y - (vh - h) / 2, vw, vh), pw, ph, svg_export(alone), caption)
+            page((x - (vw - w) / 2, y - (vh - h) / 2, vw, vh), pw, ph, svg_export(alone, skipped=skipped), caption)
             count += 1
     elif layout == "tiles":
         landscape = width > height
@@ -612,7 +643,15 @@ def portable_export(state):
     # An image with its background removed keeps its original, so Restore still works after import.
     asset_ids |= {item["data"]["cutout"]["original"] for item in board["items"] if isinstance((item.get("data") or {}).get("cutout"), dict) and isinstance(item["data"]["cutout"].get("original"), str)}
     asset_ids = sorted(asset_ids)
-    assets = [store.asset_info(asset_id) for asset_id in asset_ids]
+    def readable(asset_id, read):
+        try:
+            return read(asset_id)
+        except (KeyError, ValueError, OSError) as exc:
+            owner = next((item for item in board["items"] if asset_id in (item.get("asset_id"), ((item.get("data") or {}).get("cutout") or {}).get("original"))), {})
+            title = (owner.get("title") or "").replace("\n", " ").strip() or "Image"
+            raise ValueError(f"The item “{title}” cannot be read from the data folder, so the board was not saved. Replace or remove that item, then try again.") from exc
+
+    assets = [readable(asset_id, store.asset_info) for asset_id in asset_ids]
     manifest = {"format": "formref", "version": 1, "board": board, "assets": assets}
     if state.get("import_report"):
         manifest["import_report"] = state["import_report"]
@@ -620,13 +659,13 @@ def portable_export(state):
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, allow_nan=False, indent=2))
         for asset_id in asset_ids:
-            info, data = store.asset_bytes(asset_id)
+            info, data = readable(asset_id, store.asset_bytes)
             archive.writestr("assets/" + asset_id + ".blob", data)
     return output.getvalue()
 
 IMAGE_EXTENSIONS = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif", "image/bmp": "bmp", "image/svg+xml": "svg", "image/tiff": "tif", "image/avif": "avif", "image/heic": "heic"}
 
-def images_export(board):
+def images_export(board, skipped=None):
     """Every picture on the board as its original file, numbered in reading order; a picture used several times is written once. Tagged or rated pictures carry their labels and tags (from every use), title and highest star rating as XMP: inside JPEG and PNG files, as a .xmp sidecar beside other formats; untagged, unrated pictures are the original bytes."""
     pictures = [item for item in board["items"] if item["kind"] == "image" and item.get("asset_id") and not (item.get("data") or {}).get("unresolved")]
     tags_of: dict[str, list[str]] = {}
@@ -648,6 +687,7 @@ def images_export(board):
             try:
                 info, data = store.asset_bytes(item["asset_id"])
             except (KeyError, ValueError, OSError):
+                note_skipped(skipped, item)
                 continue
             stem = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "_", Path(item.get("title") or info.get("name") or "image").stem).strip(" ._")[:80] or "image"
             extension = IMAGE_EXTENSIONS.get(info.get("mime"), Path(info.get("name") or "").suffix.lstrip(".").lower() or "bin")
@@ -672,7 +712,7 @@ def table_cells(data):
     rows = [[str(value) for value in row[:len(columns)]] + [""] * (len(columns) - len(row)) for row in table.get("rows", []) if isinstance(row, list)]
     return columns, rows
 
-def markdown_export(board):
+def markdown_export(board, skipped=None):
     lines = ["# " + board["title"].replace("\n", " "), ""]
     for item in sorted(board["items"], key=lambda entry: (entry["y"], entry["x"])):
         if item.get("hidden"):
@@ -694,8 +734,13 @@ def markdown_export(board):
             lines.append("")
         elif item["kind"] in {"image", "file"}:
             lines.extend(["## " + (title or "Reference"), ""])
+            info = None
             if item.get("asset_id"):
-                info, data = store.asset_bytes(item["asset_id"])
+                try:
+                    info, data = store.asset_bytes(item["asset_id"])
+                except (KeyError, ValueError, OSError):
+                    note_skipped(skipped, item)
+            if info:
                 prefix = "!" if item["kind"] == "image" else ""
                 lines.extend([prefix + "[" + title.replace("[", "\\[").replace("]", "\\]") + "](data:" + info["mime"] + ";base64," + base64.b64encode(data).decode() + ")", ""])
             else:
@@ -719,42 +764,43 @@ def export_board(state, format, paper="a4", stacks=False):
         # Picture exports may show collapsed groups as their stack cards (v0.32.0); data exports always keep every item.
         from .stacks import stacked
         board = stacked(board)
+    skipped = {}
     if format == "bee":
         from .beeref import export_bee
-        data, count = export_bee(board)
+        data, count = export_bee(board, skipped)
         headers["X-FormRef-Items"] = str(count)
-        headers["Content-Disposition"] = 'attachment; filename="' + safe_name(board["title"], "bee") + '"'
-        return data, "application/vnd.sqlite3", headers
+        headers["Content-Disposition"] = disposition(board["title"], "bee")
+        return data, "application/vnd.sqlite3", skipped_headers(headers, skipped)
     if format == "viewer":
         from .viewer import viewer_export
-        data, count = viewer_export(board)
+        data, count = viewer_export(board, skipped)
         headers["X-FormRef-Items"] = str(count)
-        headers["Content-Disposition"] = 'attachment; filename="' + safe_name(board["title"], "html") + '"'
-        return data, "text/html; charset=utf-8", headers
+        headers["Content-Disposition"] = disposition(board["title"], "html")
+        return data, "text/html; charset=utf-8", skipped_headers(headers, skipped)
     if format == "images":
-        data, count = images_export(board)
+        data, count = images_export(board, skipped)
         if not count:
-            raise ValueError("This board has no pictures to export.")
+            raise ValueError("None of the pictures on this board could be read, so there is nothing to export." if skipped else "This board has no pictures to export.")
         headers["X-FormRef-Items"] = str(count)
-        headers["Content-Disposition"] = 'attachment; filename="' + safe_name(board["title"] + "_images", "zip") + '"'
-        return data, "application/zip", headers
+        headers["Content-Disposition"] = disposition(board["title"] + "_images", "zip")
+        return data, "application/zip", skipped_headers(headers, skipped)
     if format in {"pdf", "pdf-pages", "pdf-tiles"}:
-        data, pages = pdf_export(board, {"pdf": "board", "pdf-pages": "pages", "pdf-tiles": "tiles"}[format], paper)
+        data, pages = pdf_export(board, {"pdf": "board", "pdf-pages": "pages", "pdf-tiles": "tiles"}[format], paper, skipped)
         headers["X-FormRef-Pages"] = str(pages)
-        headers["Content-Disposition"] = 'attachment; filename="' + safe_name(board["title"], "pdf") + '"'
-        return data, "application/pdf", headers
+        headers["Content-Disposition"] = disposition(board["title"], "pdf")
+        return data, "application/pdf", skipped_headers(headers, skipped)
     if format == "portable":
         data, mime, extension = portable_export(state), "application/zip", "formref"
     elif format == "json":
         data, mime, extension = json.dumps(state, ensure_ascii=False, allow_nan=False, indent=2).encode(), "application/json", "json"
     elif format == "png":
-        data, headers = png_export(board)
+        data, headers = png_export(board, skipped)
         mime, extension = "image/png", "png"
     elif format == "svg":
-        data, mime, extension = svg_export(board), "image/svg+xml", "svg"
+        data, mime, extension = svg_export(board, skipped=skipped), "image/svg+xml", "svg"
     elif format == "markdown":
-        data, mime, extension = markdown_export(board), "text/markdown; charset=utf-8", "md"
+        data, mime, extension = markdown_export(board, skipped), "text/markdown; charset=utf-8", "md"
     else:
         raise ValueError("Export format must be portable, json, png, svg, markdown, pdf, pdf-pages, pdf-tiles, bee, images or viewer.")
-    headers["Content-Disposition"] = 'attachment; filename="' + safe_name(board["title"], extension) + '"'
-    return data, mime, headers
+    headers["Content-Disposition"] = disposition(board["title"], extension)
+    return data, mime, skipped_headers(headers, skipped)

@@ -1,4 +1,5 @@
 import { api, request } from '../lib/api';
+import { translateText } from '../lib/i18n';
 import type { Asset, Command, Item, Kind, Point, State, Summary, Viewport } from '../lib/types';
 import { emptyTable } from '../lib/table';
 import { embedUrl } from '../lib/media';
@@ -672,18 +673,30 @@ export async function add(kind: Kind) {
 
 export async function upload(files: File[], at = placement()) {
   if (!S.state || !files.length) return;
+  const failed: string[] = [];
+  const leftOut = (file: File, reason: unknown) => failed.push(`${file.name}: ${translateText(reason instanceof Error ? reason.message : String(reason))}`);
   const boards = files.filter(file => /\.bee$/i.test(file.name));
   for (const file of boards) {
-    const result = await api.import(file);
-    await open(result.board.id, result);
-    toast(`Opened the BeeRef board ${file.name} as a new board.`);
+    try {
+      const result = await api.import(file);
+      await open(result.board.id, result);
+      toast(`Opened the BeeRef board ${file.name} as a new board.`);
+    } catch (reason) {
+      leftOut(file, reason);
+    }
   }
   files = files.filter(file => !boards.includes(file));
-  if (!files.length) return;
-  setText('save-status', 'Importing…');
+  if (files.length) setText('save-status', 'Importing…');
   const assets: { asset: Asset; name: string }[] = [];
-  for (const file of files) assets.push({ asset: await api.upload(file), name: file.name });
+  for (const file of files) {
+    try {
+      assets.push({ asset: await api.upload(file), name: file.name });
+    } catch (reason) {
+      leftOut(file, reason);
+    }
+  }
   await placeAssets(assets, at);
+  if (failed.length) throw new Error(failed.slice(0, 3).join(' · ') + (failed.length > 3 ? ` · +${failed.length - 3}` : ''));
 }
 
 /** Put already-registered assets on the board as images or files, one undo step. */

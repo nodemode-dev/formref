@@ -46,6 +46,7 @@ export function ask(send: (token: string) => void, wait = WAIT_MS): Promise<stri
 
 export interface Outgoing { href: string; name: string }
 export interface SavedFolder { files: number; of: number; name: string }
+export interface Skipped { count: number; names: string }
 
 const SHEET_WAIT_MS = 3600000;
 const PICTURE = /\.(png|jpe?g|webp|gif|svg|avif|bmp)$/i;
@@ -65,7 +66,11 @@ function servedName(response: Response, name: string): string {
   return ending && !PICTURE.test(given) ? `${given}.${ending}` : given;
 }
 
-async function toOutbox(file: Outgoing, into: Record<string, string> = {}): Promise<{ path: string; name: string }> {
+const skippedIn = (response: Response): Skipped => ({
+  count: Number(response.headers.get('X-FormRef-Skipped') || 0), names: decodeURIComponent(response.headers.get('X-FormRef-Skipped-Names') || ''),
+});
+
+async function toOutbox(file: Outgoing, into: Record<string, string> = {}): Promise<{ path: string; name: string; skipped: Skipped }> {
   const response = await fetch(file.href);
   if (!response.ok) {
     const body = await response.json().catch(() => ({})) as { detail?: unknown };
@@ -75,7 +80,7 @@ async function toOutbox(file: Outgoing, into: Record<string, string> = {}): Prom
   const { path } = await request<{ path: string }>(`/android/outbox?${new URLSearchParams({ name, ...into })}`, {
     method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: await response.blob(),
   });
-  return { path, name: path.slice(path.lastIndexOf('/') + 1) };
+  return { path, name: path.slice(path.lastIndexOf('/') + 1), skipped: skippedIn(response) };
 }
 
 let pendingWork: () => Promise<unknown> = () => Promise.resolve();
@@ -92,10 +97,11 @@ async function prepared<T>(work: () => Promise<T>): Promise<T | null> {
   }
 }
 
-async function saveToDevice(file: Outgoing): Promise<string> {
+async function saveToDevice(file: Outgoing, left: (skipped: Skipped) => void = () => undefined): Promise<string> {
   const b = bridge();
   const out = b ? await prepared(() => toOutbox(file)) : null;
   if (!b || !out) return '';
+  left(out.skipped);
   return ask(token => b.save(token, out.path, out.name, MIMES[out.name.split('.').pop()!.toLowerCase()] ?? 'application/octet-stream'), SHEET_WAIT_MS);
 }
 
@@ -125,6 +131,26 @@ export async function download(href: string, name = ''): Promise<string | null> 
   link.download = name;
   link.click();
   return null;
+}
+
+/** Fetches an export before saving it, so the engine's refusal is thrown in its own words instead of being lost in a link; answers what had to be left out, and where it went as `download` does. */
+export async function downloadExport(href: string): Promise<Skipped & { saved: string | null }> {
+  if (onAndroid()) {
+    let skipped: Skipped = { count: 0, names: '' };
+    const saved = await saveToDevice({ href, name: '' }, left => { skipped = left; });
+    return { ...skipped, saved };
+  }
+  const response = await fetch(href, { headers: keyHeaders() });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(typeof body.detail === 'string' ? body.detail : `Request failed (${response.status})`);
+  }
+  const disposition = response.headers.get('Content-Disposition') || '';
+  const encoded = /filename\*=UTF-8''([^;]+)/.exec(disposition)?.[1];
+  const url = URL.createObjectURL(await response.blob());
+  void download(url, encoded ? decodeURIComponent(encoded) : /filename="([^"]+)"/.exec(disposition)?.[1] || '');
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return { ...skippedIn(response), saved: null };
 }
 
 export function gpu(): 'webgpu' | 'webgl2' | 'cpu' {

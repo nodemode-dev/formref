@@ -67,7 +67,7 @@ def _check(search: SharedSearch):
 def read_shared() -> list[dict]:
     try:
         saved = json.loads((settings.data_dir / "searches.json").read_text(encoding="utf-8"))
-        return SharedSearches.model_validate(saved).model_dump(exclude_defaults=True)["searches"]
+        return SharedSearches.model_validate(saved).model_dump(exclude_defaults=True).get("searches", [])
     except (OSError, ValueError):
         return []
 

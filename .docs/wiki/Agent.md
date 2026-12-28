@@ -19,7 +19,7 @@ Each turn takes a snapshot of the board, streams text and every tool call with i
 
 ## Asking before big changes
 
-When an agent tries to remove items, delete the board, or move, pack, sort, align, distribute, snap or resize 10 or more items in one step, the change waits and a Confirm card appears in the panel saying exactly what it wants to do. Allow lets that one change through, Allow all lets this and any further big changes through until the turn ends, and Decline refuses it; the agent is told nothing changed and not to retry. With no answer in five minutes it is declined. Turn this off with "Ask me before an agent removes items or moves 10 or more at once" under the panel.
+When an agent working in the panel tries to remove items, delete the board, or move, pack, sort, align, distribute, snap or resize 10 or more items in one step, the change waits and a Confirm card appears in the panel saying exactly what it wants to do. Allow lets that one change through, Allow all lets this and any further big changes through until the turn ends, and Decline refuses it; the agent is told nothing changed and not to retry. With no answer in five minutes it is declined. Turn this off with "Ask me before an agent in this panel removes items or moves 10 or more at once" under the panel. Agents in the terminal dock and agents started outside FormRef are not asked about.
 
 ## Seeing the board
 

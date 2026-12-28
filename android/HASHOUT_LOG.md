@@ -29,3 +29,13 @@ Decisions and removed code for the Android shell, newest last.
 - pdf.js: the APK takes the legacy build, since the other one needs functions a 2023 WebView lacks. core-js 3.51.0 (MIT) is inside it, so `setup/notices_android.py` lists it.
 - Left open: a failed copy can leave an empty document at the chosen place, and so can Android closing the activity while a sheet is open. If the engine ends while the window is open, the window opens again only with a new activity.
 - Proven on a computer that imitates Android, with a stand-in for this shell; the Kotlin compiles. No APK was built and nothing ran on a device.
+
+## v0.51.1 · A saved file keeps its title's letters
+
+`Files.fetch` put every name through `unsafe`, which keeps plain Latin letters only, so a title in another script reached the save sheet as underscores. It now replaces control characters and the ones a path or a file system refuses. `bringIn` keeps `unsafe`: its names go into an address (`/api/android/inbox/<name>`) and nobody reads them afterwards.
+
+`fit` came with it. Underscores are one byte each, and the file system allows 255 bytes for a name, so 120 letters of Japanese would have failed to save where they used to work. The part before the extension is cut to 200 bytes, never in the middle of a letter, and the extension stays.
+
+v0.51.0 had replaced the same characters in `saveName`, for the engine's Outbox and for `fetch`. `saveName` now ends in `fit`, so both paths have the limit in bytes, and the second character table is gone. On Android `downloadExport` goes through the Outbox, takes the names of what was left out from the same answer, and says so together with "Saved" once the sheet has closed.
+
+Run on a computer, not on a device: `Files.kt` compiled against small stand-ins for the Android classes and fetched from a local server. No APK was built.

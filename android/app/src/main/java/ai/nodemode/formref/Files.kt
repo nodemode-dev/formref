@@ -19,6 +19,7 @@ object Files {
     private const val NAME_MAX = 120
     private const val SIZE_MAX = 256L shl 20
     private const val SAVE_MAX = 2L shl 30
+    private const val STEM_BYTES = 200
     private const val STALE_MS = 3_600_000L
     private val unsafe = Regex("[^A-Za-z0-9 ._()-]")
     private val unsafeOut = Regex("[\\p{Cntrl}/\\\\:*?\"<>|]")
@@ -51,11 +52,7 @@ object Files {
         return file.takeIf { (it.isFile || it.isDirectory) && it.startsWith(root) && it != root }
     }
 
-    fun saveName(given: String, fallback: String): String {
-        val clean = unsafeOut.replace(given, "_").trim('.', ' ').ifEmpty { fallback }
-        val ending = clean.substringAfterLast('.', "").let { if (it.length in 1..12) ".$it" else "" }
-        return if (clean.length <= NAME_MAX) clean else clean.removeSuffix(ending).take(NAME_MAX - ending.length) + ending
-    }
+    fun saveName(given: String, fallback: String): String = fit(unsafeOut.replace(given, "_").trim('.', ' ').ifEmpty { fallback })
 
     fun mimeOf(name: String): String =
         MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
@@ -112,6 +109,14 @@ object Files {
         if (header == null) return null
         Regex("filename\\*=UTF-8''([^;]+)", RegexOption.IGNORE_CASE).find(header)?.let { return runCatching { URLDecoder.decode(it.groupValues[1], "UTF-8") }.getOrNull() }
         return Regex("filename=\"?([^\";]+)\"?", RegexOption.IGNORE_CASE).find(header)?.groupValues?.get(1)
+    }
+
+    /** Cuts a name before its extension; the file system counts bytes, and most scripts take several per letter. */
+    private fun fit(name: String): String {
+        val ext = name.substringAfterLast('.', "").takeIf { it.length in 1..12 }?.let { ".$it" }.orEmpty()
+        var stem = name.removeSuffix(ext).take(NAME_MAX - ext.length)
+        while (stem.toByteArray().size > STEM_BYTES || stem.lastOrNull()?.isHighSurrogate() == true) stem = stem.dropLast(1)
+        return stem + ext
     }
 
     /** A file the engine serves at `origin + path` (an export, a board, an attachment), fetched into the cache folder

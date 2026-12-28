@@ -315,9 +315,13 @@ class BoardStore:
                 self.save_trashed_items(board_id, [e for e in entries if e["id"] != entry_id])
                 raise ValueError("Those items are already back on the board.")
             ids = present | {item["id"] for item in items}
+            defined = {label["id"] for label in (board.get("settings") or {}).get("labels") or []}
             for item in items:
                 if item.get("parent_id") and item["parent_id"] not in ids:
                     item["parent_id"] = None
+                data = item.get("data")
+                if isinstance(data, dict) and isinstance(data.get("labels"), list):
+                    data["labels"] = [label for label in data["labels"] if label in defined]
             links = {link["id"] for link in board.get("connections", [])}
             groups = {item["group_id"] for item in board["items"] + items if item.get("group_id")}
             commands = [{"type": "add", "items": items}] + [{"type": "connect", "connection": link} for link in entry["connections"] if link["id"] not in links and endpoint_present(link["from"], ids, groups) and endpoint_present(link["to"], ids, groups)]

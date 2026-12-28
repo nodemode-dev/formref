@@ -13,7 +13,7 @@ Asking an agent to arrange your board, the terminal dock, and agents started out
 
 The runner list says which runners are ready and why one is not. Keys go to your system's password store (or an encrypted file only your account can read) and only to their own provider.
 
-**Asking before big changes.** When an agent tries to remove items, delete the board, or move, pack, sort, align, distribute, snap or resize 10 or more items in one step, a Confirm card shows what it wants to do: **Allow** lets that one change through, **Allow all** lets the rest of the turn's big changes through, **Decline** refuses it. With no answer in five minutes it is declined. The box "Ask me before an agent removes items or moves 10 or more at once" under the panel turns this off.
+**Asking before big changes.** When an agent working in the Agent panel tries to remove items, delete the board, or move, pack, sort, align, distribute, snap or resize 10 or more items in one step, a Confirm card shows what it wants to do: **Allow** lets that one change through, **Allow all** lets the rest of the turn's big changes through, **Decline** refuses it. With no answer in five minutes it is declined. The box "Ask me before an agent in this panel removes items or moves 10 or more at once" under the panel turns this off. Agents in the terminal dock and agents started outside FormRef are not asked about: once they may edit, their changes go straight through.
 
 ## The terminal dock
 

@@ -98,8 +98,11 @@ def save_template(board_id: str, title: str, description: str = "", replace_id: 
     if replace_id and (replace_id in BUILT_IN or not saved_path(replace_id).is_file()):
         raise ValueError("That template does not exist.")
     template_id = replace_id or "saved-" + uuid.uuid4().hex[:16]
+    kept = copy.deepcopy(board.get("settings"))
+    if isinstance(kept, dict):
+        kept.pop("window", None)
     record = {"id": template_id, "title": title, "description": description.strip()[:400], "saved_at": time.time(),
-              "board": {"items": board["items"], "connections": board.get("connections", []), "background": board.get("background", "#1c1b1d"), "settings": board.get("settings")}}
+              "board": {"items": board["items"], "connections": board.get("connections", []), "background": board.get("background", "#1c1b1d"), "settings": kept}}
     folder().mkdir(parents=True, exist_ok=True)
     store.atomic_write(saved_path(template_id), json.dumps(record, ensure_ascii=False, allow_nan=False).encode("utf-8"))
     return {"id": template_id, "title": title, "built_in": False}
@@ -146,6 +149,8 @@ def use_template(template_id: str, title: str = "") -> dict:
         record = json.loads(path.read_text(encoding="utf-8"))
         name = record["title"]
         background, board_settings = record["board"].get("background", "#1c1b1d"), copy.deepcopy(record["board"].get("settings"))
+        if isinstance(board_settings, dict):
+            board_settings.pop("window", None)
         items, links = fresh_ids(record["board"]["items"], record["board"]["connections"], board_settings)
     board = {"id": "", "title": (title.strip() or name)[:200], "version": 1, "revision": 0, "items": items, "connections": links,
              "viewport": {"x": 0, "y": 0, "zoom": 1}, "background": background}

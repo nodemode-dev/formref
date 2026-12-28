@@ -1,4 +1,5 @@
 import { request } from '../lib/api';
+import { t } from '../lib/i18n';
 import type { State } from '../lib/types';
 import { $, S, applyState, open, toast } from './editor';
 
@@ -156,7 +157,10 @@ $('cloud-save-button').addEventListener('click', () => {
   const button = $<HTMLButtonElement>('cloud-save-button');
   button.disabled = true;
   note(`Saving to ${LABEL[service]}...`);
-  void request<{ name: string }>(`/cloud/${service}/save`, { method: 'POST', body: JSON.stringify({ board_id: S.state.board.id, format: $<HTMLSelectElement>('cloud-format').value }) })
-    .then(saved => note(`Saved ${saved.name} to the formref folder in ${LABEL[service]}.`), error => note(reason(error)))
+  void request<{ name: string; skipped: number; skipped_names: string }>(`/cloud/${service}/save`, { method: 'POST', body: JSON.stringify({ board_id: S.state.board.id, format: $<HTMLSelectElement>('cloud-format').value }) })
+    .then(saved => {
+      note(`Saved ${saved.name} to the formref folder in ${LABEL[service]}.`);
+      if (saved.skipped) toast(t('Pictures that could not be read and are not in the file: {0} ({1}).', { 0: saved.skipped, 1: saved.skipped_names }));
+    }, error => note(reason(error)))
     .finally(() => { button.disabled = false; });
 });

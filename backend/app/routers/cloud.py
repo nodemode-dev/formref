@@ -2,6 +2,7 @@ import asyncio
 import html
 import re
 import uuid
+from urllib.parse import unquote
 
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, JSONResponse
@@ -88,8 +89,9 @@ async def save_board(name: str, body: dict, request: Request):
     try:
         state = await asyncio.to_thread(store.get, str(body.get("board_id", "")))
         data, _mime, headers = await asyncio.to_thread(registry.exporters[fmt], state)
-        filename = re.search(r'filename="([^"]+)"', headers.get("Content-Disposition", "")).group(1)
-        return await asyncio.to_thread(cloud.upload, name, data, filename)
+        filename = unquote(re.search(r"filename\*=UTF-8''([^;]+)", headers.get("Content-Disposition", "")).group(1))
+        saved = await asyncio.to_thread(cloud.upload, name, data, filename)
+        return {**saved, "skipped": int(headers.get("X-FormRef-Skipped", 0)), "skipped_names": unquote(headers.get("X-FormRef-Skipped-Names", ""))}
     except (cloud.CloudError, ValueError) as failure:
         return _failed(failure)
 
