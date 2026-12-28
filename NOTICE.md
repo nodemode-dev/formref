@@ -2,7 +2,7 @@
 
 Version: v0.3.1 · Reviewed: 2026-10-11
 
-FormRef's original source and vector artwork are Apache-2.0. The repository's full license is `LICENSE`. New commits use `nodemode-ai <mackin@nodemode.ai>`.
+FormRef's original source and vector artwork are Apache-2.0. The repository's full license is `LICENSE`. nodemode-ai's own commits use `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email.
 
 ## Reference provenance
 
