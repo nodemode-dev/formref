@@ -109,7 +109,7 @@ async def local_access(request: Request, call_next):
         except ValueError:
             return JSONResponse(status_code=400, content={"detail": "Invalid request content length."})
     client = request.headers.get("x-formref-client")
-    if client and request.method not in {"GET", "HEAD", "OPTIONS"} and not request.url.path.startswith("/api/agent"):
+    if client and (android.on_android() or request.method not in {"GET", "HEAD", "OPTIONS"}) and request.url.path != "/api/health" and not request.url.path.startswith("/api/agent"):
         if not agents.allows(client):
             agents.refuse(request.headers.get("x-formref-agent"), request.method, request.url.path)
             return JSONResponse(status_code=403, content={"detail": "Outside agents are off. Turn them on in FormRef under Agent settings, or start the turn from FormRef's agent panel.", "code": "outside_agents_off"})

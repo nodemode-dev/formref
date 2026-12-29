@@ -1,5 +1,13 @@
 # FormRef changelog
 
+## v0.51.2 · 2026-12-29
+
+A small release for Android. On macOS, Windows and Linux nothing changes.
+
+Changed
+
+- On Android the engine answers only FormRef's own window and the web clipper. An outside agent also needs "Allow outside agents" in the Agent panel to read your boards.
+
 ## v0.51.1 · 2026-12-25
 
 A fix release: undo brings back your work again instead of your panning, and an export or a drop that hits a bad file says so and carries on.

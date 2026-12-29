@@ -39,3 +39,12 @@ Decisions and removed code for the Android shell, newest last.
 v0.51.0 had replaced the same characters in `saveName`, for the engine's Outbox and for `fetch`. `saveName` now ends in `fit`, so both paths have the limit in bytes, and the second character table is gone. On Android `downloadExport` goes through the Outbox, takes the names of what was left out from the same answer, and says so together with "Saved" once the sheet has closed.
 
 Run on a computer, not on a device: `Files.kt` compiled against small stand-ins for the Android classes and fetched from a local server. No APK was built.
+
+## v0.51.2 · The engine answers its own window only (2026-12-29)
+
+- Every app on a device can reach 127.0.0.1. `OwnWindowOnly` in `backend/formref_android.py` wraps the whole app, so whatever is under `/api/`, the terminal's socket too, needs the window key, and a route added later has it. The desktop engine is untouched.
+- Pictures, exports and downloads cannot carry a header. The shell sets the key as a cookie (HttpOnly, SameSite=Strict) before it loads the page, and the check takes it for GET, HEAD and sockets only; a change still needs the header. `Files.fetch` sends the same cookie.
+- Open: `/api/clip`, which has the clipper's own token, and `/api/cloud/google/callback`, which the browser opens after a sign-in and which checks its own state.
+- The MCP tools call this engine over HTTP from inside its process. `formref_android.start` gives them a value made at each start (`mcp_server.INSIDE`), which nothing outside the process can know. On the desktop it is empty.
+- Behind that, an outside agent needs "Outside agents" on Android for reading too (`main.py`). On the desktop reading stays free and only changes need it.
+- Run: the engine started through `formref_android.start` on Linux with formref-core, asked with and without the key and through `/mcp`, and the built window in Chrome with the cookie. No APK was built and no device was tried.
