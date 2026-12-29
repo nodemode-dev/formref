@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
+import android.webkit.CookieManager
 import android.webkit.MimeTypeMap
 import java.io.File
 import java.io.FileInputStream
@@ -127,6 +128,7 @@ object Files {
         connection.instanceFollowRedirects = false
         connection.connectTimeout = 10_000
         connection.readTimeout = 600_000
+        CookieManager.getInstance().getCookie(origin)?.let { connection.setRequestProperty("Cookie", it) }
         try {
             if (connection.responseCode != 200) return null
             val name = saveName(dispositionName(connection.getHeaderField("Content-Disposition")) ?: suggested, "FormRef file")

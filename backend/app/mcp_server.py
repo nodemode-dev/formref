@@ -21,6 +21,7 @@ _api_parts = urlparse(API_URL)
 if _api_parts.scheme != "http" or _api_parts.hostname not in {"localhost", "127.0.0.1", "::1"} or _api_parts.username or _api_parts.password or _api_parts.path not in {"", "/"} or _api_parts.query or _api_parts.fragment:
     raise ValueError("FORMREF_API_URL must be a loopback HTTP service URL.")
 IMPORT_DIR = Path(os.environ.get("FORMREF_MCP_IMPORT_DIR", str(Path.home() / ".formref" / "imports"))).expanduser().resolve()
+INSIDE: dict = {}
 _owned_process = None
 _api_lock = asyncio.Lock()
 _read = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
@@ -30,7 +31,7 @@ _remove = ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHi
 async def ensure_api():
     global _owned_process
     async with _api_lock:
-        async with httpx.AsyncClient(timeout=2, trust_env=False) as client:
+        async with httpx.AsyncClient(timeout=2, trust_env=False, headers=INSIDE) as client:
             try:
                 response = await client.get(API_URL + "/api/health")
                 response.raise_for_status()
@@ -90,7 +91,7 @@ async def api(method, path, **kwargs):
     if name:
         kwargs["headers"]["X-FormRef-Agent"] = name
     # Writes may wait for the person to confirm a deletion or bulk move in the Agent panel (up to five minutes).
-    async with httpx.AsyncClient(timeout=60 if method == "GET" else 330, trust_env=False) as client:
+    async with httpx.AsyncClient(timeout=60 if method == "GET" else 330, trust_env=False, headers=INSIDE) as client:
         response = await client.request(method, API_URL + path, **kwargs)
     if response.is_error:
         try:

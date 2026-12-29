@@ -5,9 +5,12 @@ engine (formref-core, Rust) is carried in the APK as lib/arm64-v8a/libformref_co
 native library folder, the only place Android lets an app run a program from. The window, the notices and the licence
 files are staged in the formref_res package. What has no Android build answers through app/core/android.py."""
 
+import hmac
 import importlib
+import json
 import logging
 import os
+import secrets
 import socket
 import threading
 import time
@@ -15,7 +18,41 @@ from pathlib import Path
 
 START_LIMIT = 120.0
 CORE = "libformref_core.so"
+COOKIE = "formref-window"
+OPEN = ("/api/clip", "/api/cloud/google/callback")
+INSIDE = ("x-formref-inside", secrets.token_urlsafe(32))
 _HELD: dict = {}
+
+
+class OwnWindowOnly:
+    """Every app on the device can reach 127.0.0.1, so what is under /api/ answers only the app's own window here:
+    the window key comes in its header, or for a read or a socket in the cookie the shell sets before the page loads. The MCP
+    tools reach the same address from inside this process and send INSIDE."""
+
+    def __init__(self, app, window_key) -> None:
+        from starlette.requests import cookie_parser
+
+        self.app, self.window_key, self.cookies = app, window_key, cookie_parser
+
+    def admits(self, scope) -> bool:
+        path = "/" + str(scope.get("path", "")).lstrip("/")
+        if not path.startswith("/api/") or path in OPEN:
+            return True
+        headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
+        if self.window_key.valid(headers.get(self.window_key.HEADER)) or hmac.compare_digest(headers.get(INSIDE[0], "").encode("utf-8"), INSIDE[1].encode("utf-8")):
+            return True
+        return (scope["type"] == "websocket" or scope.get("method") in ("GET", "HEAD")) and self.window_key.valid(self.cookies(headers.get("cookie", "")).get(COOKIE))
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] == "lifespan" or self.admits(scope):
+            await self.app(scope, receive, send)
+            return
+        if scope["type"] == "websocket":
+            await send({"type": "websocket.close", "code": 4403})
+            return
+        body = json.dumps({"detail": self.window_key.REFUSED}).encode("utf-8")
+        await send({"type": "http.response.start", "status": 403, "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]})
+        await send({"type": "http.response.body", "body": body})
 
 
 def _free_port(port: int = 0) -> int:
@@ -108,9 +145,10 @@ def start(home: str, native_dir: str, secret_key=None) -> str:
 
     for module in (mcp_server, service, terminal):
         module.API_URL = os.environ["FORMREF_API_URL"]
+    mcp_server.INSIDE = dict([INSIDE])
     log = logging.getLogger("formref")
     failure: list[BaseException] = []
-    server = uvicorn.Server(uvicorn.Config(_noting(app, failure), host="127.0.0.1", port=port, loop="asyncio", http="h11", ws="wsproto",
+    server = uvicorn.Server(uvicorn.Config(OwnWindowOnly(_noting(app, failure), window_key), host="127.0.0.1", port=port, loop="asyncio", http="h11", ws="wsproto",
                                            lifespan="on", log_level="info", access_log=False, timeout_graceful_shutdown=3))
 
     def serve() -> None:
