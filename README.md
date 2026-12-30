@@ -123,6 +123,21 @@ On Linux and Windows FormRef draws its own titlebar: the menus (File, Edit, View
 
 FormRef for Android (Android 14 and newer, arm64) is the same window and engine as the desktop app: the engine runs inside the app on 127.0.0.1 and the Rust board engine runs as its own program. A wide window with a mouse gets the desktop layout, a tablet the same layout touch-sized, a phone one column with the side panels on their rails; every menu stays in its row, which scrolls sideways when narrow. Two fingers move and zoom the board. Board files and pictures shared from other apps open in FormRef, every save and export goes through Android's save or folder sheet, and the theme, language and layout come back at the next start. PDF pages and PDF text (pdf.js), background removal with the U2Net and IS-Net models (ONNX Runtime Web, on WebGPU where the device has it) and SVG pictures in exports (resvg's WebAssembly build) run in the window there, loaded the first time they are used; PDF export and Click to select (SAM 2.1) have no Android build, so PDF export says Not available on Android and Click to select is not offered; the terminal and the agent programs live in Termux, started from the dock's Termux tab once Termux allows it, and Ollama is reached by its address. Build it with `setup/build_android` (see [`android/README.md`](android/README.md)).
 
+<!-- formbench:start -->
+## FormBench
+
+<p>
+  <a href="https://formai.tools/benchmarks/formref/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://formai.tools/benchmarks/formref/score-dark.svg">
+      <img src="https://formai.tools/benchmarks/formref/score.svg" alt="FormRef's current FormBench scores: Parity and Beyond" width="720">
+    </picture>
+  </a>
+</p>
+
+How FormRef compares with what it replaces and with its open rivals, check by check: [formai.tools/benchmarks/formref](https://formai.tools/benchmarks/formref/). The picture always shows the newest scores.
+<!-- formbench:end -->
+
 ## Download
 
 | Platform | Download | Release |
