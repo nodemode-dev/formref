@@ -2,7 +2,7 @@
 
 FormRef combines an infinite image-reference board with notes, links, relationship lines, columns, tasks and nested-board cards in the Form family visual system. Its board engine is Rust, its local service is Python/FastAPI and its frontend is vanilla TypeScript/Vite. It runs in a browser, as a Tauri desktop app, and as an Android app that is still in testing; an Agent panel, a terminal dock and an MCP server let agents arrange the board through the same engine.
 
-**Current version:** v0.49.0 · **Stack:** Rust (board engine), Python and FastAPI (service, MCP), TypeScript and Vite (window), Tauri 2 (desktop shell), Kotlin with Chaquopy (Android shell) · **Platforms:** macOS, Windows, Linux, web (browser), Android (in testing)
+**Current version:** v0.51.2 · **Stack:** Rust (board engine), Python and FastAPI (service, MCP), TypeScript and Vite (window), Tauri 2 (desktop shell), Kotlin with Chaquopy (Android shell) · **Platforms:** macOS, Windows, Linux, web (browser), Android (in testing)
 
 ## Status at a glance
 
@@ -11,11 +11,11 @@ FormRef combines an infinite image-reference board with notes, links, relationsh
 | Boards, cards, pictures, study aids, export | Stable, released |
 | Desktop apps for macOS (Apple silicon and Intel), Windows x64 and Linux x64 | Stable, built and released by formcompiler; no arm64 build for Windows or Linux |
 | Agent panel, terminal dock, MCP over stdio and HTTP | Stable, released; outside agents are off until the person allows them |
-| Model providers in the Agent panel | Working, new in v0.49.0 |
+| Model providers in the Agent panel | Working, since v0.49.0 |
 | Vector tools | Working, off by default (Preferences > Vector tools) |
 | Browser clipper | Working; loads unpacked only, no signed or store build, no Safari build |
 | Google Drive and Dropbox | Working with your own app credentials; opt-in |
-| Android (Android 14 or later, arm64) | **In testing.** Built by formcompiler's experimental job; a v0.49.0 APK is in the download index, but it has not been checked on a physical device. PDF export and Click to select are not available there, and the board has no touch zoom or pan gestures |
+| Android (Android 14 or later, arm64) | **In testing.** Built by formcompiler's experimental job for each release and in the download index. Use v0.51.0 or later: earlier versions did not open their window. Two fingers move and zoom the board. It was checked on a computer that imitates Android, not on a physical device. PDF export and Click to select are not available there |
 | Update checks in the desktop app | **Not built** (no updater is configured) |
 | Real-time collaboration, protected sharing, PureRef `.pur` files | **Not built** |
 
